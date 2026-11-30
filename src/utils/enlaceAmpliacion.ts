@@ -87,6 +87,27 @@ export function originalPorNumero<T extends DatosEnlace>(
   );
 }
 
+/**
+ * ¿Hay en la lista una ampliación hecha a partir de esta matrícula? Se reconoce
+ * por `origenRowId` (Local) o, como en Dataverse, por mismo curso escolar y
+ * mismo nº de orden.
+ */
+export function tieneAmpliacion(
+  original: Pick<MatriculaLocal, "localId" | "origenRowId" | "nOrden" | "cursoEscolar">,
+  pool: Pick<MatriculaLocal, "localId" | "origenRowId" | "nOrden" | "cursoEscolar" | "ampliacion" | "esTemporal">[],
+): boolean {
+  return pool.some(
+    (m) =>
+      m.ampliacion &&
+      !m.esTemporal &&
+      m.localId !== original.localId &&
+      ((!!original.origenRowId && m.origenRowId === original.origenRowId) ||
+        (original.nOrden != null &&
+          m.nOrden === original.nOrden &&
+          (m.cursoEscolar ?? null) === (original.cursoEscolar ?? null))),
+  );
+}
+
 /** rowId → «N,1» de cada ampliación de la lista que ya está enlazada. */
 export function numerosAmpliacion(pool: DatosEnlace[]): Map<string, string> {
   const res = new Map<string, string>();

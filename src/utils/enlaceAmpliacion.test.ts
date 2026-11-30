@@ -9,6 +9,7 @@ import {
   originalPorNumero,
   paresAmpliacion,
   agruparConOriginal,
+  tieneAmpliacion,
   type DatosEnlace,
 } from "./enlaceAmpliacion";
 
@@ -209,5 +210,24 @@ describe("agruparConOriginal", () => {
       ["a1", "o"],
       ["a2", null],
     ]);
+  });
+});
+
+describe("tieneAmpliacion", () => {
+  const original = makeMatricula({ localId: "l-orig", rowId: "orig", origenRowId: "orig", nOrden: 143, cursoEscolar: "26/27", ampliada: true });
+
+  it("sin ninguna ampliación en la lista: no tiene (la marca «ampliada» se puede quitar)", () => {
+    expect(tieneAmpliacion(original, [original])).toBe(false);
+  });
+
+  it("reconoce la ampliación por origenRowId", () => {
+    const amp = makeMatricula({ localId: "l-amp", rowId: null, origenRowId: "orig", nOrden: 143, ampliacion: true });
+    expect(tieneAmpliacion(original, [original, amp])).toBe(true);
+  });
+
+  it("reconoce la ampliación por curso escolar y nº de orden", () => {
+    const amp = makeMatricula({ localId: "l-amp", rowId: "amp", origenRowId: "amp", nOrden: 143, cursoEscolar: "26/27", ampliacion: true });
+    expect(tieneAmpliacion(original, [original, amp])).toBe(true);
+    expect(tieneAmpliacion(original, [original, { ...amp, cursoEscolar: "25/26" }])).toBe(false);
   });
 });

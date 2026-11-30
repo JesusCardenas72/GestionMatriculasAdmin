@@ -9,6 +9,16 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.38.3] - 2026-11-30
+
+### Corregido
+
+- **Editar un campo sin cambiarlo ya no cuenta como edición** en la ficha de Local (`src/utils/cambiosFicha.ts`). Antes, al salir de cualquier campo se volvía a guardar la ficha entera: se cambiaba el formato de los textos (p. ej. «GARCÍA» → «García»), aparecía «Editado» y pedía «Subir a la nube». Ahora solo se guarda el campo que cambia de verdad (sin contar espacios al principio o al final), con su formato; si no cambia nada, no se guarda nada.
+
+### Añadido
+
+- **«Sin ampliación · Quitar marca…»** en la cabecera de una matrícula marcada «Matrícula ampliada» cuya ampliación ya no existe (p. ej. se borró la `,1` con «Borrar»): quita la marca, también en la nube, para poder activar de nuevo «Ampliación de matrícula». No borra nada. Para saber si tiene ampliación se mira también el curso escolar y el nº de orden (`tieneAmpliacion`).
+
 ## [1.38.2] - 2026-11-30
 
 ### Añadido

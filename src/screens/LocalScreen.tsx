@@ -36,7 +36,7 @@ import { ConflictoNubeModal } from "../components/modals/ConflictoNubeModal";
 import ConfirmDialog from "../components/ConfirmDialog";
 import ProgressDialog from "../components/modals/ProgressDialog";
 import EnlazarAmpliacionModal from "../components/modals/EnlazarAmpliacionModal";
-import { candidatasOriginal, enlacesLocalesReconstruidos, enlazarLocal } from "../utils/enlaceAmpliacion";
+import { candidatasOriginal, enlacesLocalesReconstruidos, enlazarLocal, tieneAmpliacion } from "../utils/enlaceAmpliacion";
 import { estaEnEspera } from "../utils/ampliacionEnEspera";
 
 
@@ -685,6 +685,44 @@ export default function LocalScreen({ config }: Props) {
     });
   }
 
+  /**
+   * Matrícula marcada «Matrícula ampliada» cuya ampliación ya no existe (se
+   * borró): le quita la marca y la sube, para poder volver a ampliarla.
+   */
+  function handleQuitarMarcaAmpliada() {
+    if (!selected?.ampliada || selected.ampliacion || isSoloLectura) return;
+    const m = selected;
+    setConfirmDialog({
+      title: "Quitar la marca «Matrícula ampliada»",
+      message:
+        `La matrícula Nº ${m.nOrden ?? "—"} (${m.ensenanzaCurso}) de ${m.nombre} ${m.apellidos} está marcada como ampliada, ` +
+        "pero su ampliación ya no existe.\n\nSe quitará la marca (también en la nube) y podrás activar de nuevo «Ampliación de matrícula». " +
+        "No se borra nada.",
+      confirmLabel: "Quitar la marca",
+      onConfirm: () => void ejecutarQuitarMarcaAmpliada(m),
+    });
+  }
+
+  async function ejecutarQuitarMarcaAmpliada(m: MatriculaLocal) {
+    setConfirmDialog(null);
+    setIsSaving(true);
+    try {
+      const cambios: Partial<MatriculaLocal> = { ampliada: false, _pendienteSubida: true };
+      await actualizar(m.localId, cambios);
+      if (m.rowId) {
+        try {
+          await doSubirNube({ ...m, ...cambios });
+        } catch (e) {
+          window.alert(
+            `La marca se ha quitado en este equipo, pero no se ha podido subir a la nube. Queda pendiente: súbela con «Subir a la nube».\n\n${describirFlowError(e)}`,
+          );
+        }
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   async function ejecutarDeshacerAmpliacion(amp: MatriculaLocal, original: MatriculaLocal | null) {
     setConfirmDialog(null);
     setIsSaving(true);
@@ -1296,12 +1334,7 @@ export default function LocalScreen({ config }: Props) {
   }
 
   const yaTieneAmpliacion = selected
-    ? matriculas.some(
-        (m) =>
-          m.localId !== selected.localId &&
-          m.origenRowId === selected.origenRowId &&
-          m.ampliacion,
-      )
+    ? tieneAmpliacion(selected, matriculas)
     : false;
 
   return (
@@ -1452,6 +1485,7 @@ export default function LocalScreen({ config }: Props) {
                 }}
                 onSubirNube={() => { if (!isSoloLectura) void handleSubirNube(); }}
                 onDeshacerAmpliacion={handleDeshacerAmpliacion}
+                onQuitarMarcaAmpliada={handleQuitarMarcaAmpliada}
                 onSubirNubeTodo={() => { if (!isSoloLectura) void handleSubirNubeTodo(); }}
                 pendingUploads={pendingUploads}
                 onGenerarPdf={() => void handleObtenerPdf()}

@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { EstadoCampoEditado } from "../api/types";
 import { toTitleCase } from "../utils/formatText";
+import { soloCambiados } from "../utils/cambiosFicha";
 import PdfViewer from "./PdfViewer";
 import { cursosStore } from "../api/cursosStore";
 import { useCursoContext } from "../contexts/CursoContextProvider";
@@ -132,6 +133,8 @@ interface Props {
   onSubirNube: () => void;
   /** Ampliación: la borra (también en la nube) y desmarca su original. */
   onDeshacerAmpliacion?: () => void;
+  /** Original marcada «ampliada» sin ampliación: quita la marca. */
+  onQuitarMarcaAmpliada?: () => void;
   onSubirNubeTodo?: () => void;
   pendingUploads?: number;
   onGenerarPdf: () => void;
@@ -191,6 +194,7 @@ export default function LocalDetail({
   onMarcarDiscrepanciaRevisada,
   onSubirNube,
   onDeshacerAmpliacion,
+  onQuitarMarcaAmpliada,
   onSubirNubeTodo,
   pendingUploads = 0,
   onGenerarPdf: _unusedGenerarPdf,
@@ -427,7 +431,7 @@ export default function LocalDetail({
     const n = (v: string): string | null => v.trim() || null;
     const tc = (v: string) => toTitleCase(v.trim()) ?? v.trim();
     const tcn = (v: string) => toTitleCase(v.trim()) || null;
-    onSave({
+    const normalizado: Partial<MatriculaLocal> = {
       nOrden: f.nOrden ? parseInt(f.nOrden, 10) : null,
       nombre: tc(f.nombre),
       apellidos: tc(f.apellidos),
@@ -448,9 +452,12 @@ export default function LocalDetail({
       anulacion: f.anulacion,
       horaSalida: n(f.horaSalida),
       docFaltante: n(f.docFaltante),
-      _pendienteSubida: true,
-      _modificadoEn: now,
-    });
+    };
+    // Solo lo que de verdad cambia: un campo tocado y dejado igual no se guarda
+    // ni se le cambia el formato, y la ficha no pasa a pendiente de subir.
+    const cambios = soloCambiados(initForm(m), f, normalizado, m);
+    if (Object.keys(cambios).length === 0) return;
+    onSave({ ...cambios, _pendienteSubida: true, _modificadoEn: now });
   }
 
   function saveBool<K extends keyof FormData>(key: K, value: FormData[K]) {
@@ -624,6 +631,18 @@ export default function LocalDetail({
                 >
                   Matrícula ampliada
                 </span>
+              )}
+              {m.ampliada && !m.ampliacion && !yaTieneAmpliacion && !readOnly && onQuitarMarcaAmpliada && (
+                <button
+                  type="button"
+                  onClick={onQuitarMarcaAmpliada}
+                  disabled={isSaving}
+                  title="Su ampliación ya no existe: quita la marca para poder volver a ampliarla"
+                  className="text-[11px] font-semibold underline disabled:opacity-50"
+                  style={{ color: "var(--tc-warn-ink)" }}
+                >
+                  Sin ampliación · Quitar marca…
+                </button>
               )}
               {(enEsperaAmpliacion || (puedeActivarAmpliacion && !readOnly)) && (
                 <InterruptorAmpliacion
