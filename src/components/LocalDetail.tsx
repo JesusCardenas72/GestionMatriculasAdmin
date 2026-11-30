@@ -114,7 +114,7 @@ interface Props {
   originalAmpliacion?: MatriculaLocal | null;
   /** Si la ficha es una ampliación del formulario web sin enlazar: abre la ventana para enlazarla. */
   onEnlazarAmpliacion?: () => void;
-  /** Modo Solo Lectura: bloquea Borrar, Crear Ampliación y Subir a la Nube. */
+  /** Modo Solo Lectura: bloquea Borrar, la ampliación y Subir a la Nube. */
   readOnly?: boolean;
   /** Alumnos fantasma pendientes del curso, para el selector "Sustituye a…" en matrículas reales. */
   temporalesPendientes?: MatriculaLocal[];
@@ -129,7 +129,6 @@ interface Props {
   onRomperRelacion?: (temporal: MatriculaLocal) => void;
   /** Marca/desmarca la discrepancia de nombre como revisada en la matrícula real indicada. */
   onMarcarDiscrepanciaRevisada?: (realLocalId: string, revisada: boolean) => void;
-  onAmpliacion: () => void;
   onSubirNube: () => void;
   onSubirNubeTodo?: () => void;
   pendingUploads?: number;
@@ -188,7 +187,6 @@ export default function LocalDetail({
   sustitutoReal,
   onRomperRelacion,
   onMarcarDiscrepanciaRevisada,
-  onAmpliacion,
   onSubirNube,
   onSubirNubeTodo,
   pendingUploads = 0,
@@ -202,7 +200,6 @@ export default function LocalDetail({
 }: Props) {
   const { curso } = useCursoContext();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [confirmAmpliacion, setConfirmAmpliacion] = useState(false);
   // Interruptor «Ampliación de matrícula» (espera a que llegue del formulario web).
   const [showActivarAmpliacion, setShowActivarAmpliacion] = useState(false);
   /** Reenviar el correo de una ampliación en espera (clave nueva). */
@@ -948,16 +945,17 @@ export default function LocalDetail({
                         Descargar todo
                       </button>
                     )}
-                    {!m.esTemporal && !m.ampliacion && !m.anulacion && !yaTieneAmpliacion && !readOnly && (
+                    {puedeActivarAmpliacion && !enEsperaAmpliacion && !readOnly && (
                       <button
                         type="button"
-                        onClick={() => { onAmpliacion(); setMenuOpen(false); }}
+                        onClick={() => { setShowActivarAmpliacion(true); setMenuOpen(false); }}
                         disabled={isSaving}
+                        title="Añade los escaneados al PDF y envía el correo con el enlace personal al formulario web y su clave de acceso"
                         className="w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--tc-bg-panel)]"
                         style={{ color: "var(--tc-violet-ink)" }}
                       >
                         <TrendingUp className="w-4 h-4 shrink-0" />
-                        Crear Ampliación
+                        Ampliación de matrícula…
                       </button>
                     )}
                     {estado != null && !readOnly && (
@@ -1304,37 +1302,13 @@ export default function LocalDetail({
                   checked={m.ampliacion}
                   estado={estadoCampo("ampliacion")}
                   onChange={(v) => {
-                    if (v && !m.ampliacion) {
-                      setConfirmAmpliacion(true);
+                    // Mismo proceso que el interruptor de la cabecera: correo con enlace y clave.
+                    if (v && !m.ampliacion && puedeActivarAmpliacion && !enEsperaAmpliacion) {
+                      setShowActivarAmpliacion(true);
                     }
                   }}
-                  disabled={readOnly}
+                  disabled={readOnly || (!m.ampliacion && (!puedeActivarAmpliacion || enEsperaAmpliacion))}
                 />
-                {confirmAmpliacion && (
-                  <div className="mt-2 p-3 rounded-lg border" style={{ background: "var(--tc-bg-panel)", borderColor: "var(--tc-border-soft)" }}>
-                    <p className="text-xs font-medium mb-2" style={{ color: "var(--tc-ink)" }}>¿Crear ampliación de matrícula?</p>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => {
-                          setConfirmAmpliacion(false);
-                          onAmpliacion();
-                        }}
-                        disabled={isSaving}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40"
-                      >
-                        Sí, ampliar
-                      </button>
-                      <button
-                        onClick={() => setConfirmAmpliacion(false)}
-                        disabled={isSaving}
-                        className="px-3 py-1.5 rounded-lg text-xs disabled:opacity-40"
-                        style={{ color: "var(--tc-ink-soft)" }}
-                      >
-                        Cancelar
-                      </button>
-      </div>
-                  </div>
-                )}
               </div>
               <ToggleField
                 label="Anulación"

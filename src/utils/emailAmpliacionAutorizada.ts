@@ -342,7 +342,7 @@ ${
           <tr>
             <td style="padding:16px 20px;">
               <p style="margin:0;font-size:14px;font-weight:700;color:#c2410c;line-height:1.65;">
-                La ampliación será efectiva cuando la Secretaría reciba su matrícula del nuevo curso${pagar ? " con el justificante de pago de la tasa" : ""}.
+                La matrícula por ampliación quedará formalizada cuando la realice en la matrícula digital (formulario web)${pagar ? " y adjunte en ella el justificante de pago de la tasa, con el botón «Adjuntar documentación»" : ""}. El proceso es el mismo que en la matrícula de comienzo de curso.
               </p>
             </td>
           </tr>

@@ -30,7 +30,7 @@ describe("correo de ampliación autorizada", () => {
     const html = buildAmpliacionAutorizadaEmailHtml({ ...base, situacion: { tipo: "paga" } });
     expect(html).toContain(URL_MODELO_046);
     expect(html).toContain("2032");
-    expect(html).toContain("con el justificante de pago de la tasa");
+    expect(html).toContain("adjunte en ella el justificante de pago de la tasa");
   });
 
   it("si está exento o tiene beca, no habla del Modelo 046", () => {

@@ -9,6 +9,17 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.38.1] - 2026-11-30
+
+### Cambiado
+
+- **Una sola forma de hacer una ampliación de matrícula.** En Local, la opción del menú ⋮ (antes «Crear Ampliación», ahora «Ampliación de matrícula…») y la casilla «Ampliación» del bloque de datos abren el mismo proceso que el interruptor: escaneados al PDF y correo con el **enlace personal al formulario web y su clave de acceso**, con vista previa. Después quedan «Reenviar correo» y «Ver correo enviado».
+- **Texto del aviso de formalización** en el correo de ampliación: la matrícula queda formalizada al hacerla en el formulario web y adjuntar allí el justificante de pago con el botón «Adjuntar documentación»; el proceso es el mismo que en la matrícula de comienzo de curso.
+
+### Eliminado
+
+- El asistente antiguo de ampliación, que creaba la copia `,1` en Local y mandaba un correo con las tasas sin enlace ni clave. Las copias `,1` que ya existen se siguen viendo, generando su PDF y subiendo.
+
 ## [1.38.0] - 2026-11-26
 
 ### Añadido

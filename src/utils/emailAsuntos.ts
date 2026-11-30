@@ -22,10 +22,6 @@ export function asuntoDocumentoAdjuntado(): string {
   return `Documentación incorporada a tu matrícula — ${CENTRO}`;
 }
 
-export function asuntoAmpliacion(nuevoCurso: string): string {
-  return `Ampliación de matrícula al curso ${nuevoCurso} — ${CENTRO}`;
-}
-
 /** Aviso de ampliación autorizada, con el enlace a la matrícula digital. */
 export function asuntoAmpliacionAutorizada(cursoDestino: string): string {
   return `Ampliación de matrícula autorizada: matricúlese en ${cursoDestino} — ${CENTRO}`;

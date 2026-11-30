@@ -12,7 +12,7 @@ import {
 import { cursosStore } from "../api/cursosStore";
 import { describirFlowError } from "../api/client";
 import { actualizarSolicitud, crearAmpliacion, listarAsignaturasSolicitud, obtenerPDF, subirMatriculaEditada } from "../api/solicitudes";
-import { adjuntoDesdeArchivo, enviarEmail, type AdjuntoEmail, type CorreoPreparado } from "../api/email";
+import { enviarEmail, type CorreoPreparado } from "../api/email";
 import { useEstadoYCorreo } from "../hooks/useEstadoYCorreo";
 import { useSolicitudes } from "../hooks/useSolicitudes";
 import { useLocalMatriculas } from "../hooks/useLocalMatriculas";
@@ -21,7 +21,6 @@ import { useAppMode } from "../contexts/AppModeProvider";
 import LocalList from "../components/LocalList";
 import LocalDetail from "../components/LocalDetail";
 import ResizableColumns from "../components/ResizableColumns";
-import AmpliacionWizard, { type CorreoAmpliacion } from "../components/AmpliacionWizard";
 import TramitarEmailModal from "../components/TramitarEmailModal";
 import type { AsignaturaEmail } from "../utils/emailTemplate";
 import type { AmpliacionPdfProps } from "../pdf/buildAmpliacionPdf";
@@ -139,7 +138,7 @@ export default function LocalScreen({ config }: Props) {
   const qc = useQueryClient();
   const { curso } = useCursoContext();
   const { isSoloLectura } = useAppMode();
-  const { matriculas, isLoading, isFetching, refetch, actualizar, guardar, eliminar, marcarSubida, guardarLote } = useLocalMatriculas(curso);
+  const { matriculas, isLoading, isFetching, refetch, actualizar, eliminar, marcarSubida, guardarLote } = useLocalMatriculas(curso);
   const eliminarRef = useRef(eliminar);
   eliminarRef.current = eliminar;
   const actualizarRef = useRef(actualizar);
@@ -152,7 +151,6 @@ export default function LocalScreen({ config }: Props) {
   const isSyncingRef = useRef(false);
   isSyncingRef.current = isSyncing;
   const [isSaving, setIsSaving] = useState(false);
-  const [showAmpliacion, setShowAmpliacion] = useState(false);
   const [showEnlazarAmpliacion, setShowEnlazarAmpliacion] = useState(false);
   const [subirError, setSubirError] = useState<string | null>(null);
   const [isSubiendoTodo, setIsSubiendoTodo] = useState(false);
@@ -642,60 +640,6 @@ export default function LocalScreen({ config }: Props) {
       }
       await cursosStore.guardarPdf(curso, pdfKey, result.base64);
       await actualizar(selected.localId, { _tienePdf: true, _pendienteSubida: true });
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
-  async function handleCrearAmpliacion(nueva: MatriculaLocal, pdfProps: AmpliacionPdfProps, correo: CorreoAmpliacion) {
-    setIsSaving(true);
-    try {
-      // Generar PDF de la ampliación con el mismo formato que la solicitud
-      let pdfBase64: string | null = null;
-      try {
-        const { buildAmpliacionPdfHtml } = await import("../utils/pdfAmpliacion");
-        const html = buildAmpliacionPdfHtml(pdfProps);
-        const result = await window.adminAPI.pdf.generarBase64(html);
-        if (result.success && result.base64) {
-          pdfBase64 = result.base64;
-        } else {
-          console.error("Error generando PDF de ampliación:", result.error);
-        }
-      } catch (e) {
-        console.error("Error generando PDF de ampliación:", e);
-      }
-
-      // Guardar matrícula sin PDF en el JSON; el fichero se guarda aparte
-      const nuevaSinPdf = { ...nueva, _tienePdf: !!pdfBase64 };
-      await guardar(nuevaSinPdf);
-      if (pdfBase64) {
-        await cursosStore.guardarPdf(curso, nueva.localId, pdfBase64);
-      }
-      if (selected) {
-        await actualizar(selected.localId, {
-          ampliada: true,
-          _pendienteSubida: true,
-        });
-      }
-      const adjuntos: AdjuntoEmail[] = [];
-      if (pdfBase64) {
-        const nombrePdf = `Ampliacion_${nueva.nombre} ${nueva.apellidos}`.replace(/[\\/:*?"<>|]/g, "_");
-        adjuntos.push({ Name: `${nombrePdf}.pdf`, ContentBytes: pdfBase64 });
-      }
-      if (correo.adjuntoPersonalizado) adjuntos.push(adjuntoDesdeArchivo(correo.adjuntoPersonalizado));
-      try {
-        await enviarEmail(config, {
-          email: correo.destinatarios,
-          nombre: `${nueva.nombre} ${nueva.apellidos}`,
-          asunto: correo.asunto,
-          emailHtml: correo.emailHtml,
-          adjuntos,
-        });
-      } catch (e) {
-        window.alert(`La ampliación se ha creado, pero el correo no se ha enviado.\n\n${describirFlowError(e)}`);
-      }
-      setShowAmpliacion(false);
-      setSelected(nuevaSinPdf);
     } finally {
       setIsSaving(false);
     }
@@ -1441,10 +1385,6 @@ export default function LocalScreen({ config }: Props) {
                   if (isSoloLectura) return;
                   void actualizar(realLocalId, { discrepanciaRevisada: revisada });
                 }}
-                onAmpliacion={() => {
-                  if (isSoloLectura || yaTieneAmpliacion) return;
-                  setShowAmpliacion(true);
-                }}
                 onSubirNube={() => { if (!isSoloLectura) void handleSubirNube(); }}
                 onSubirNubeTodo={() => { if (!isSoloLectura) void handleSubirNubeTodo(); }}
                 pendingUploads={pendingUploads}
@@ -1502,14 +1442,6 @@ export default function LocalScreen({ config }: Props) {
           confirmLabel="Enlazar"
           onConfirm={(id) => void handleEnlazarAmpliacion(id)}
           onCancel={() => setShowEnlazarAmpliacion(false)}
-        />
-      )}
-      {showAmpliacion && selected && !isSoloLectura && (
-        <AmpliacionWizard
-          matricula={selected}
-          isSaving={isSaving}
-          onClose={() => setShowAmpliacion(false)}
-          onCrear={(nueva, pdfProps, correo) => void handleCrearAmpliacion(nueva, pdfProps, correo)}
         />
       )}
       {showEmailModal && selected && estadoSeleccionado && (
