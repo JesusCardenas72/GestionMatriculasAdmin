@@ -11,7 +11,7 @@ import {
 } from "../api/types";
 import { cursosStore } from "../api/cursosStore";
 import { describirFlowError } from "../api/client";
-import { actualizarSolicitud, crearAmpliacion, listarAsignaturasSolicitud, obtenerPDF, subirMatriculaEditada } from "../api/solicitudes";
+import { actualizarSolicitud, borrarSolicitud, crearAmpliacion, listarAsignaturasSolicitud, obtenerPDF, subirMatriculaEditada } from "../api/solicitudes";
 import { enviarEmail, type CorreoPreparado } from "../api/email";
 import { useEstadoYCorreo } from "../hooks/useEstadoYCorreo";
 import { useSolicitudes } from "../hooks/useSolicitudes";
@@ -164,6 +164,8 @@ export default function LocalScreen({ config }: Props) {
     title: string;
     message: string;
     tone?: "primary" | "danger";
+    confirmLabel?: string;
+    textoConfirmacion?: string;
     onConfirm: () => void;
   } | null>(null);
   const [progressDialog, setProgressDialog] = useState<{
@@ -651,6 +653,69 @@ export default function LocalScreen({ config }: Props) {
     try {
       await eliminar(selected.localId);
       setSelected(null);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  /**
+   * Deshace una ampliación (la copia «,1»): la borra en la nube y en este equipo
+   * y quita la marca «Matrícula ampliada» de su original, que vuelve a poder
+   * ampliarse con el interruptor.
+   */
+  function handleDeshacerAmpliacion() {
+    if (!selected?.ampliacion || isSoloLectura) return;
+    const amp = selected;
+    const original = originalAmpliacion;
+    const numero = amp._nOrdenDisplay ?? (amp.nOrden != null ? String(amp.nOrden) : "");
+    setConfirmDialog({
+      title: "Deshacer ampliación",
+      message:
+        `Se borrará la ampliación ${numero} (${amp.ensenanzaCurso}) de ${amp.nombre} ${amp.apellidos}` +
+        (amp.rowId ? ", también en la nube, y no se puede recuperar" : "") +
+        ".\n\n" +
+        (original
+          ? `La matrícula original Nº ${original.nOrden ?? "—"} (${original.ensenanzaCurso}) no se borra: deja de estar marcada como ampliada y podrá activar de nuevo «Ampliación de matrícula».`
+          : "No se ha encontrado su matrícula original en este equipo: solo se borrará la ampliación.") +
+        "\n\nSi la familia ya hizo esta ampliación por el formulario web, se perderá.",
+      tone: "danger",
+      confirmLabel: "Sí, deshacer ampliación",
+      textoConfirmacion: "DESHACER",
+      onConfirm: () => void ejecutarDeshacerAmpliacion(amp, original),
+    });
+  }
+
+  async function ejecutarDeshacerAmpliacion(amp: MatriculaLocal, original: MatriculaLocal | null) {
+    setConfirmDialog(null);
+    setIsSaving(true);
+    try {
+      if (amp.rowId) {
+        try {
+          await borrarSolicitud(config, { rowId: amp.rowId });
+        } catch (e) {
+          window.alert(`No se ha podido borrar la ampliación en la nube. No se ha cambiado nada.\n\n${describirFlowError(e)}`);
+          return;
+        }
+      }
+      try {
+        await cursosStore.eliminarPdf(curso, amp.rowId ?? amp.localId);
+      } catch {
+        // Sin PDF guardado: nada que borrar.
+      }
+      await eliminar(amp.localId);
+      setSelected(original);
+      if (!original) return;
+      const cambios: Partial<MatriculaLocal> = { ampliada: false, _pendienteSubida: true };
+      await actualizar(original.localId, cambios);
+      if (original.rowId) {
+        try {
+          await doSubirNube({ ...original, ...cambios });
+        } catch (e) {
+          window.alert(
+            `La ampliación se ha borrado, pero la matrícula original no se ha podido subir a la nube. Queda pendiente: súbela con «Subir a la nube».\n\n${describirFlowError(e)}`,
+          );
+        }
+      }
     } finally {
       setIsSaving(false);
     }
@@ -1386,6 +1451,7 @@ export default function LocalScreen({ config }: Props) {
                   void actualizar(realLocalId, { discrepanciaRevisada: revisada });
                 }}
                 onSubirNube={() => { if (!isSoloLectura) void handleSubirNube(); }}
+                onDeshacerAmpliacion={handleDeshacerAmpliacion}
                 onSubirNubeTodo={() => { if (!isSoloLectura) void handleSubirNubeTodo(); }}
                 pendingUploads={pendingUploads}
                 onGenerarPdf={() => void handleObtenerPdf()}
@@ -1469,8 +1535,9 @@ export default function LocalScreen({ config }: Props) {
           title={confirmDialog.title}
           message={confirmDialog.message}
           tone={confirmDialog.tone}
-          confirmLabel="Continuar"
+          confirmLabel={confirmDialog.confirmLabel ?? "Continuar"}
           cancelLabel="Cancelar"
+          textoConfirmacion={confirmDialog.textoConfirmacion}
           onConfirm={() => void confirmDialog.onConfirm()}
           onCancel={() => setConfirmDialog(null)}
         />

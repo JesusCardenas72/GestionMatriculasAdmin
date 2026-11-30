@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 
 interface Props {
@@ -8,6 +9,11 @@ interface Props {
   cancelLabel?: string;
   tone?: "primary" | "danger";
   loading?: boolean;
+  /**
+   * Palabra que hay que escribir para poder confirmar (p. ej. «DESHACER»), en
+   * acciones que no se pueden recuperar. Sin ella basta con pulsar el botón.
+   */
+  textoConfirmacion?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -20,10 +26,15 @@ export default function ConfirmDialog({
   cancelLabel = "Cancelar",
   tone = "primary",
   loading,
+  textoConfirmacion,
   onConfirm,
   onCancel,
 }: Props) {
+  const [escrito, setEscrito] = useState("");
   if (!open) return null;
+
+  const falta =
+    !!textoConfirmacion && escrito.trim().toUpperCase() !== textoConfirmacion.trim().toUpperCase();
 
   const confirmBg = tone === "danger" ? "var(--tc-danger-ink)" : "var(--tc-primary)";
   const confirmHoverBg = tone === "danger" ? "var(--tc-danger-border)" : "var(--tc-primary-dark)";
@@ -44,6 +55,24 @@ export default function ConfirmDialog({
             <p className="mt-2 text-sm whitespace-pre-wrap" style={{ color: "var(--tc-ink-soft)" }}>
               {message}
             </p>
+            {textoConfirmacion && (
+              <label className="block mt-4 text-sm" style={{ color: "var(--tc-ink)" }}>
+                Para confirmar, escribe <strong>{textoConfirmacion}</strong>:
+                <input
+                  type="text"
+                  value={escrito}
+                  onChange={(e) => setEscrito(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !falta && !loading) onConfirm();
+                  }}
+                  autoFocus
+                  disabled={loading}
+                  aria-label={`Escribe ${textoConfirmacion} para confirmar`}
+                  className="mt-1.5 w-full px-3 py-2 rounded-md text-sm border outline-none"
+                  style={{ borderColor: "var(--tc-border)", background: "var(--tc-card)", color: "var(--tc-ink)" }}
+                />
+              </label>
+            )}
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-2">
@@ -59,7 +88,7 @@ export default function ConfirmDialog({
           </button>
           <button
             onClick={onConfirm}
-            disabled={loading}
+            disabled={loading || falta}
             className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-md text-white disabled:opacity-50"
             style={{ background: confirmBg }}
             onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = confirmHoverBg; }}

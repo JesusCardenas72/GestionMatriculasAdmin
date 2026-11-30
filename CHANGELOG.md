@@ -9,6 +9,13 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.38.2] - 2026-11-30
+
+### Añadido
+
+- **«Deshacer ampliación»** en el menú ⋮ de las fichas de ampliación (`,1`) de Local: borra la ampliación (también en la nube, con su PDF) y quita la marca «Matrícula ampliada» de la original, que se sube a la nube y vuelve a poder ampliarse con el interruptor. Sirve para rehacer con enlace y clave las ampliaciones creadas con el asistente antiguo.
+- **Confirmación escrita**: para deshacer hay que escribir **DESHACER**; hasta entonces el botón «Sí, deshacer ampliación» no se puede pulsar.
+
 ## [1.38.1] - 2026-11-30
 
 ### Cambiado

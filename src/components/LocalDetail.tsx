@@ -130,6 +130,8 @@ interface Props {
   /** Marca/desmarca la discrepancia de nombre como revisada en la matrícula real indicada. */
   onMarcarDiscrepanciaRevisada?: (realLocalId: string, revisada: boolean) => void;
   onSubirNube: () => void;
+  /** Ampliación: la borra (también en la nube) y desmarca su original. */
+  onDeshacerAmpliacion?: () => void;
   onSubirNubeTodo?: () => void;
   pendingUploads?: number;
   onGenerarPdf: () => void;
@@ -188,6 +190,7 @@ export default function LocalDetail({
   onRomperRelacion,
   onMarcarDiscrepanciaRevisada,
   onSubirNube,
+  onDeshacerAmpliacion,
   onSubirNubeTodo,
   pendingUploads = 0,
   onGenerarPdf: _unusedGenerarPdf,
@@ -956,6 +959,19 @@ export default function LocalDetail({
                       >
                         <TrendingUp className="w-4 h-4 shrink-0" />
                         Ampliación de matrícula…
+                      </button>
+                    )}
+                    {m.ampliacion && !readOnly && onDeshacerAmpliacion && (
+                      <button
+                        type="button"
+                        onClick={() => { onDeshacerAmpliacion(); setMenuOpen(false); }}
+                        disabled={isSaving}
+                        title="Borra esta ampliación (también en la nube) y deja la matrícula original lista para volver a ampliarla"
+                        className="w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--tc-bg-panel)]"
+                        style={{ color: "var(--tc-danger-ink)" }}
+                      >
+                        <Undo2 className="w-4 h-4 shrink-0" />
+                        Deshacer ampliación
                       </button>
                     )}
                     {estado != null && !readOnly && (
