@@ -9,6 +9,11 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.38.5] - 2026-12-01
+
+### Añadido
+- **Local**: nuevo filtro «Amplia.» junto a «2Espec» y «Anul.». Muestra solo las matrículas ampliadas: la matrícula de origen y su ampliación.
+
 ## [1.38.4] - 2026-12-01
 
 ### Cambiado

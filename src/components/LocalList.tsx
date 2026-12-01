@@ -373,6 +373,8 @@ export default function LocalList({
   const [filterSustitucion, setFilterSustitucion] = useState<SustitucionFilter>("all");
   // 2Espec: solo alumnos con el mismo nombre y dos instrumentos (dos especialidades).
   const [filter2Espec, setFilter2Espec] = useState(false);
+  // Amplia.: solo matrículas con ampliación (la original ampliada y la ampliación).
+  const [filterAmpliacion, setFilterAmpliacion] = useState(false);
   // Anulación: «all» (desactivado) › solo anuladas › solo no anuladas.
   const [filterAnulacion, setFilterAnulacion] = useState<AnulacionFilter>("all");
   const [sort, setSort] = useState<{ field: SortField | null; dir: SortDir }>({
@@ -510,6 +512,7 @@ export default function LocalList({
       }
       if (filter2Espec && !nombresDosEspec.has(`${m.apellidos ?? ""} ${m.nombre ?? ""}`.trim().toLowerCase()))
         return false;
+      if (filterAmpliacion && !m.ampliacion && !m.ampliada) return false;
       if (needle && !`${m.nombre} ${m.apellidos} ${m.dni}`.toLowerCase().includes(needle))
         return false;
       return true;
@@ -533,7 +536,7 @@ export default function LocalList({
           return sign * ((a.nOrden ?? Infinity) - (b.nOrden ?? Infinity));
       }
     });
-  }, [data, q, filterEnsenanza, filterEspecialidad, filterRepetidor, filterFantasma, filterSustitucion, filter2Espec, filterAnulacion, nombresDosEspec, nuevoEstadoPorId, discrepanciaPorId, sort]);
+  }, [data, q, filterEnsenanza, filterEspecialidad, filterRepetidor, filterFantasma, filterSustitucion, filter2Espec, filterAmpliacion, filterAnulacion, nombresDosEspec, nuevoEstadoPorId, discrepanciaPorId, sort]);
 
   const grouped = useMemo(() => groupPairs(filtered), [filtered]);
 
@@ -826,6 +829,18 @@ export default function LocalList({
             }
           >
             2Espec
+          </button>
+          <button
+            onClick={() => setFilterAmpliacion((v) => !v)}
+            title="Solo matrículas ampliadas: la matrícula de origen y su ampliación"
+            className={
+              "flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all " +
+              (filterAmpliacion
+                ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-primary)]"
+                : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]")
+            }
+          >
+            Amplia.
           </button>
           <button
             onClick={handleAnulacionClick}
