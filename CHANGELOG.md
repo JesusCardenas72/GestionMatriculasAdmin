@@ -9,6 +9,12 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.38.4] - 2026-12-01
+
+### Cambiado
+
+- **Botón «Sin enlazar · Enlazar con su matrícula» más visible** en la cabecera de las ampliaciones que aún no están enlazadas con la matrícula que amplían (fichas de Solicitudes y de Local). Antes era un texto pequeño subrayado; ahora es un botón rojo con borde e icono de enlace (`src/components/BotonEnlazarAmpliacion.tsx`). Hace lo mismo: abre la búsqueda para enlazarla.
+
 ## [1.38.3] - 2026-11-30
 
 ### Corregido

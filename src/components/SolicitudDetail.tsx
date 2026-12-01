@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import QuickPrintBar from "./QuickPrintBar";
+import BotonEnlazarAmpliacion from "./BotonEnlazarAmpliacion";
 import {
   AlertCircle,
   CheckCircle2,
@@ -868,15 +869,11 @@ export default function SolicitudDetail({
             </span>
           )}
           {solicitud.ampliacion && !originalAmpliacion && (
-            <button
+            <BotonEnlazarAmpliacion
               onClick={() => { setErrorEnlace(null); setEnlace({ siguiente: null }); }}
               disabled={isSoloLectura}
-              title={isSoloLectura ? "No disponible en modo Solo Lectura" : "Buscar la matrícula que se amplía"}
-              className="text-[11px] font-semibold underline disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ color: "var(--tc-warn-ink)" }}
-            >
-              Sin enlazar con su matrícula · Enlazar…
-            </button>
+              title={isSoloLectura ? "No disponible en modo Solo Lectura" : undefined}
+            />
           )}
           {solicitud.repetidor && (
             <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-600 border border-red-200">

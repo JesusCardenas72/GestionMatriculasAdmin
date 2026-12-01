@@ -76,6 +76,7 @@ import HerramientasPdf from "./HerramientasPdf";
 import ActivarAmpliacionModal from "./modals/ActivarAmpliacionModal";
 import CorreosEnviadosAmpliacionModal from "./modals/CorreosEnviadosAmpliacionModal";
 import ConfirmDialog from "./ConfirmDialog";
+import BotonEnlazarAmpliacion from "./BotonEnlazarAmpliacion";
 import { enviosDe, estaEnEspera, motivoNoAmpliable } from "../utils/ampliacionEnEspera";
 
 type AsignaturaEdit = AsignaturaLocal & { _deleted?: boolean };
@@ -615,14 +616,7 @@ export default function LocalDetail({
                 </span>
               )}
               {m.ampliacion && onEnlazarAmpliacion && (
-                <button
-                  onClick={onEnlazarAmpliacion}
-                  title="Buscar la matrícula que se amplía"
-                  className="text-[11px] font-semibold underline"
-                  style={{ color: "var(--tc-warn-ink)" }}
-                >
-                  Sin enlazar con su matrícula · Enlazar…
-                </button>
+                <BotonEnlazarAmpliacion onClick={onEnlazarAmpliacion} />
               )}
               {m.ampliada && !m.ampliacion && (
                 <span
