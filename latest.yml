@@ -1,0 +1,8 @@
+version: 1.39.1
+files:
+  - url: GestionMatriculas-v1.39.1-Instalador.exe
+    sha512: GAnIoHaNy0BdkSgFWB2b8nsW/hmtLxrgSWiNwXOwJMlhHvdhyyTYovhjbR5W1ayj5hfOHQfRZnkhB2QBbhBFRQ==
+    size: 89684092
+path: GestionMatriculas-v1.39.1-Instalador.exe
+sha512: GAnIoHaNy0BdkSgFWB2b8nsW/hmtLxrgSWiNwXOwJMlhHvdhyyTYovhjbR5W1ayj5hfOHQfRZnkhB2QBbhBFRQ==
+releaseDate: '2026-12-04T10:09:25.300Z'
