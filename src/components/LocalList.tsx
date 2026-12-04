@@ -14,10 +14,18 @@ import {
   Search,
   Upload,
   X,
+  Euro,
+  Wallet,
 } from "lucide-react";
 import type { MatriculaLocal } from "../api/types";
 import { nombresTemporalRealCoinciden } from "../utils/temporales";
 import { estaEnEspera } from "../utils/ampliacionEnEspera";
+import {
+  categoriaFormaPago,
+  situacionSegundoPago,
+  type CategoriaFormaPago,
+  type PagosFraccionados,
+} from "../utils/pagosFraccionados";
 import BloqueAmpliacion from "./BloqueAmpliacion";
 
 type SortField = "nOrden" | "nombre" | "ensenanza" | "especialidad";
@@ -25,6 +33,18 @@ type SortDir = "asc" | "desc";
 type RepetidorFilter = "all" | "repetidor" | "noRepetidor";
 type FantasmaFilter = "no" | "si" | "todo";
 type AnulacionFilter = "all" | "anuladas" | "noAnuladas";
+/** 2.º pago (pago fraccionado): «all» (desactivado) › pendientes › pagados. */
+type SegundoPagoFilter = "all" | "pendiente" | "pagado";
+const SIN_PAGOS: PagosFraccionados = {};
+/** Filtro de forma de pago: cada clic pasa a la siguiente y vuelve a «todas». */
+const CICLO_FORMA_PAGO: (CategoriaFormaPago | "all")[] = ["all", "unico", "solicitaBeca", "becado", "fraccionado"];
+const ETIQUETA_FORMA_PAGO: Record<CategoriaFormaPago | "all", string> = {
+  all: "F. pago",
+  unico: "Pago total",
+  solicitaBeca: "Sol. beca",
+  becado: "Becado",
+  fraccionado: "Fraccionado",
+};
 type SustitucionFilter = "all" | "pendiente" | "vinculado" | "sustituido" | "sinEstado" | "discrepancia";
 
 type SustitucionEstado = "pendiente" | "vinculado" | "sustituido" | "sinEstado";
@@ -354,6 +374,8 @@ interface Props {
   onRefresh: () => void;
   /** Curso escolar activo: para leer la «Fecha programada» del Asistente de Alumnos Fantasmas. */
   curso: string;
+  /** Marcas del 2.º pago de los de pago fraccionado (filtro «2.º pago»). */
+  pagos?: PagosFraccionados;
 }
 
 export default function LocalList({
@@ -364,6 +386,7 @@ export default function LocalList({
   onSelect,
   onRefresh,
   curso,
+  pagos = SIN_PAGOS,
 }: Props) {
   const [q, setQ] = useState("");
   const [filterEnsenanza, setFilterEnsenanza] = useState("");
@@ -377,6 +400,8 @@ export default function LocalList({
   const [filterAmpliacion, setFilterAmpliacion] = useState(false);
   // Anulación: «all» (desactivado) › solo anuladas › solo no anuladas.
   const [filterAnulacion, setFilterAnulacion] = useState<AnulacionFilter>("all");
+  const [filterSegundoPago, setFilterSegundoPago] = useState<SegundoPagoFilter>("all");
+  const [filterFormaPago, setFilterFormaPago] = useState<CategoriaFormaPago | "all">("all");
   const [sort, setSort] = useState<{ field: SortField | null; dir: SortDir }>({
     field: null,
     dir: "desc",
@@ -513,6 +538,8 @@ export default function LocalList({
       if (filter2Espec && !nombresDosEspec.has(`${m.apellidos ?? ""} ${m.nombre ?? ""}`.trim().toLowerCase()))
         return false;
       if (filterAmpliacion && !m.ampliacion && !m.ampliada) return false;
+      if (filterSegundoPago !== "all" && situacionSegundoPago(m, pagos) !== filterSegundoPago) return false;
+      if (filterFormaPago !== "all" && categoriaFormaPago(m.formaPago) !== filterFormaPago) return false;
       if (needle && !`${m.nombre} ${m.apellidos} ${m.dni}`.toLowerCase().includes(needle))
         return false;
       return true;
@@ -536,7 +563,7 @@ export default function LocalList({
           return sign * ((a.nOrden ?? Infinity) - (b.nOrden ?? Infinity));
       }
     });
-  }, [data, q, filterEnsenanza, filterEspecialidad, filterRepetidor, filterFantasma, filterSustitucion, filter2Espec, filterAmpliacion, filterAnulacion, nombresDosEspec, nuevoEstadoPorId, discrepanciaPorId, sort]);
+  }, [data, q, filterEnsenanza, filterEspecialidad, filterRepetidor, filterFantasma, filterSustitucion, filter2Espec, filterAmpliacion, filterAnulacion, filterSegundoPago, filterFormaPago, pagos, nombresDosEspec, nuevoEstadoPorId, discrepanciaPorId, sort]);
 
   const grouped = useMemo(() => groupPairs(filtered), [filtered]);
 
@@ -643,6 +670,37 @@ export default function LocalList({
       if (prev === "anuladas") return "noAnuladas";
       return "all";
     });
+  }
+
+  // Cuántos de pago fraccionado han hecho ya el 2.º pago y cuántos no.
+  const cuentaSegundoPago = useMemo(() => {
+    let pendiente = 0;
+    let pagado = 0;
+    for (const m of data) {
+      const s = situacionSegundoPago(m, pagos);
+      if (s === "pendiente") pendiente++;
+      else if (s === "pagado") pagado++;
+    }
+    return { pendiente, pagado };
+  }, [data, pagos]);
+
+  // Cuántas matrículas hay de cada forma de pago (sin temporales).
+  const cuentaFormaPago = useMemo(() => {
+    const c: Record<CategoriaFormaPago, number> = { unico: 0, solicitaBeca: 0, becado: 0, fraccionado: 0 };
+    for (const m of data) {
+      if (m.esTemporal) continue;
+      const cat = categoriaFormaPago(m.formaPago);
+      if (cat) c[cat]++;
+    }
+    return c;
+  }, [data]);
+
+  function handleFormaPagoClick() {
+    setFilterFormaPago((prev) => CICLO_FORMA_PAGO[(CICLO_FORMA_PAGO.indexOf(prev) + 1) % CICLO_FORMA_PAGO.length]);
+  }
+
+  function handleSegundoPagoClick() {
+    setFilterSegundoPago((prev) => (prev === "all" ? "pendiente" : prev === "pendiente" ? "pagado" : "all"));
   }
 
   function handleSustitucionClick() {
@@ -858,6 +916,44 @@ export default function LocalList({
             {filterAnulacion === "all" && "Anul."}
             {filterAnulacion === "anuladas" && "Anuladas"}
             {filterAnulacion === "noAnuladas" && "No anul."}
+          </button>
+          <button
+            onClick={handleFormaPagoClick}
+            title={
+              "Forma de pago: Todas › Pago total › Solicita beca › Becado › Fraccionado\n" +
+              `Total: ${cuentaFormaPago.unico} · Sol. beca: ${cuentaFormaPago.solicitaBeca} · ` +
+              `Becado: ${cuentaFormaPago.becado} · Fraccionado: ${cuentaFormaPago.fraccionado}`
+            }
+            className={
+              "flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all " +
+              (filterFormaPago !== "all"
+                ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-primary)]"
+                : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]")
+            }
+          >
+            <Wallet className="w-3.5 h-3.5 shrink-0" />
+            {ETIQUETA_FORMA_PAGO[filterFormaPago]}
+            {filterFormaPago !== "all" && ` (${cuentaFormaPago[filterFormaPago]})`}
+          </button>
+          <button
+            onClick={handleSegundoPagoClick}
+            title={
+              "2.º pago de la tasa (pago fraccionado): Desactivado › Pendientes › Pagados\n" +
+              `Pendientes: ${cuentaSegundoPago.pendiente} · Pagados: ${cuentaSegundoPago.pagado}`
+            }
+            className={
+              "flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all " +
+              (filterSegundoPago === "pendiente"
+                ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-warn-ink)]"
+                : filterSegundoPago === "pagado"
+                  ? "bg-[var(--tc-card)] shadow-sm text-emerald-600"
+                  : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]")
+            }
+          >
+            <Euro className="w-3.5 h-3.5 shrink-0" />
+            {filterSegundoPago === "all" && "2.º pago"}
+            {filterSegundoPago === "pendiente" && `Pendientes (${cuentaSegundoPago.pendiente})`}
+            {filterSegundoPago === "pagado" && `Pagados (${cuentaSegundoPago.pagado})`}
           </button>
         </div>
 

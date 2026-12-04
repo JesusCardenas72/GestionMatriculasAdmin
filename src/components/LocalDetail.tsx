@@ -49,6 +49,8 @@ const REDUCCIONES_TASAS_REVERSE: Record<string, string> = {
 };
 import { ContadorEmails } from "./ContadorEmails";
 import MenuEmails from "./MenuEmails";
+import SegundoPagoChip from "./SegundoPagoChip";
+import type { SituacionSegundoPago } from "../utils/pagosFraccionados";
 import { AlertTriangle, Check, ChevronDown, ChevronUp, Cloud, CloudDownload, Eye, FileText, Link2Off, Loader2, Mail, MoreHorizontal, Plus, Trash2, TrendingUp, Undo2 } from "lucide-react";
 import {
   ESTADO_ASIGNATURA,
@@ -146,6 +148,9 @@ interface Props {
   onCorreoGenerico: () => void;
   /** Recordatorio masivo del 2.º plazo a los de pago fraccionado. */
   onRecordatorioFraccionado: () => void;
+  /** 2.º pago de la tasa (solo con pago fraccionado); null si no tiene. */
+  segundoPago?: { situacion: Exclude<SituacionSegundoPago, null>; fecha: string | null } | null;
+  onMarcarSegundoPago?: (pagado: boolean, fecha?: string) => void;
   /** Enviar el correo de horario (el mismo de la pestaña Horarios Individuales). */
   onEnviarHorario: () => void;
   /** Certificado de horario firmado por Secretaría, para imprimir o guardar. */
@@ -208,6 +213,8 @@ export default function LocalDetail({
   onEnviarCorreo,
   onCorreoGenerico,
   onRecordatorioFraccionado,
+  segundoPago,
+  onMarcarSegundoPago,
   onEnviarHorario,
   onCertificadoHorario,
   onDescargarNube,
@@ -899,6 +906,15 @@ export default function LocalDetail({
                 <span className="font-bold uppercase tracking-wide" style={{ fontSize: 13, color: "var(--tc-ink-mute)" }}>Forma de Pago</span>
                 <span className="font-semibold" style={{ color: "var(--tc-ink)" }}>{form.formaPago || "—"}</span>
               </span>
+              {segundoPago && onMarcarSegundoPago && (
+                <SegundoPagoChip
+                  situacion={segundoPago.situacion}
+                  fecha={segundoPago.fecha}
+                  readOnly={readOnly}
+                  disabled={isSaving}
+                  onCambiar={onMarcarSegundoPago}
+                />
+              )}
             {!m.esTemporal && (
               <MenuEmails
                 readOnly={readOnly}

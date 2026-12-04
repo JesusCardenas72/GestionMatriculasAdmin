@@ -23,6 +23,7 @@ import type {
   DecisionesNotasGuardadas,
   NotasAnterioresGuardadas,
 } from "./notas-anteriores-store";
+import type { PagoFraccionado, PagosFraccionados } from "./pagos-fraccionados-store";
 
 import type { EstadoActualizacion } from "./actualizador";
 import type { FirmaCertificado } from "./certificado-store";
@@ -256,6 +257,14 @@ const adminAPI = {
       decision: unknown,
     ): Promise<DecisionesNotasGuardadas> =>
       ipcRenderer.invoke("notasAnteriores:guardarDecision", curso, rowId, decision),
+  },
+  /** 2.º pago de la tasa (pago fraccionado), por curso. Solo en este equipo. */
+  pagosFraccionados: {
+    obtener: (curso: string): Promise<PagosFraccionados> =>
+      ipcRenderer.invoke("pagosFraccionados:obtener", curso),
+    /** `pago` null quita la marca. Devuelve todas las marcas del curso. */
+    marcar: (curso: string, clave: string, pago: PagoFraccionado | null): Promise<PagosFraccionados> =>
+      ipcRenderer.invoke("pagosFraccionados:marcar", curso, clave, pago),
   },
   profesorado: {
     /** Ficha completa de todo el profesorado + fecha y archivo de la última carga. */

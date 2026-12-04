@@ -160,6 +160,15 @@ export const CAMPOS_NOTAS_ANTERIOR: CampoMeta[] = [
   { key: 'na_media',          label: 'Nota media',             tipo: 'numero'   },
 ];
 
+/**
+ * 2.º pago de la tasa (pago fraccionado), marcado en la ficha de Local. Salen
+ * en el grupo «Matrícula» de los dos modos de alumnado.
+ */
+export const CAMPOS_PAGO: CampoMeta[] = [
+  { key: 'pagado2Plazo', label: 'Pagado 2.º plazo', tipo: 'texto', valorType: 'select_data' },
+  { key: 'fecha2Plazo',  label: 'Fecha 2.º pago',   tipo: 'fecha' },
+];
+
 /** Claves del modo profesorado (ficha + carga docente + horario complementario). */
 export const PROFESORADO_KEYS = new Set<CampoKey>(
   [...CAMPOS_PROFESORADO, ...CAMPOS_PROFESORADO_CARGA, ...CAMPOS_PROFESORADO_COMPLEMENTARIO].map(c => c.key),
@@ -181,6 +190,7 @@ export const CAMPO_MAP = new Map<CampoKey, CampoMeta>(
     ...CAMPOS_ASIGNATURA,
     ...CAMPOS_HORARIO,
     ...CAMPOS_TUTORIA,
+    ...CAMPOS_PAGO,
     ...CAMPOS_PROFESORADO,
     ...CAMPOS_PROFESORADO_CARGA,
     ...CAMPOS_PROFESORADO_COMPLEMENTARIO,
@@ -202,8 +212,8 @@ export function camposDeModo(modo: ConfigInforme['modo']): CampoMeta[] {
     return [...CAMPOS_PROFESORADO, ...CAMPOS_PROFESORADO_CARGA, ...CAMPOS_PROFESORADO_COMPLEMENTARIO];
   }
   return modo === 'asignatura'
-    ? [...CAMPOS_ASIGNATURA, ...CAMPOS_HORARIO, ...CAMPOS_TUTORIA, ...CAMPOS_META]
-    : [...CAMPOS_TUTORIA, ...CAMPOS_META];
+    ? [...CAMPOS_ASIGNATURA, ...CAMPOS_HORARIO, ...CAMPOS_TUTORIA, ...CAMPOS_META, ...CAMPOS_PAGO]
+    : [...CAMPOS_TUTORIA, ...CAMPOS_META, ...CAMPOS_PAGO];
 }
 
 /**

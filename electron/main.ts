@@ -63,6 +63,11 @@ import {
   type NotasAnterioresGuardadas,
 } from "./notas-anteriores-store";
 import {
+  pagosFraccionadosMarcar,
+  pagosFraccionadosObtener,
+  type PagoFraccionado,
+} from "./pagos-fraccionados-store";
+import {
   campanyas_listar,
   campanyas_guardar,
   campanyas_eliminar,
@@ -584,6 +589,15 @@ function registerIpcHandlers() {
     "notasAnteriores:guardarDecision",
     (_e, curso: string, rowId: string, decision: unknown) =>
       notasAnterioresGuardarDecision(curso, rowId, decision),
+  );
+
+  ipcMain.handle("pagosFraccionados:obtener", (_e, curso: string) =>
+    pagosFraccionadosObtener(curso),
+  );
+  ipcMain.handle(
+    "pagosFraccionados:marcar",
+    (_e, curso: string, clave: string, pago: PagoFraccionado | null) =>
+      pagosFraccionadosMarcar(curso, clave, pago),
   );
 
   ipcMain.handle("profesorado:obtener", () => profesoradoObtener());

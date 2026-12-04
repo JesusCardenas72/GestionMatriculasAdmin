@@ -281,6 +281,25 @@ describe("backup-store", () => {
     });
   });
 
+  it("las marcas del 2.º pago viajan con las matrículas de su curso", async () => {
+    escribirJson("cursos/matriculas-26-27.json", [{ localId: "x", rowId: "r1" }]);
+    const p1 = { fecha: "2026-12-02", marcadoEn: "a" };
+    escribirJson("cursos/pagos-fraccionados-26-27.json", { r1: p1 });
+    const zip = path.join(userDataDir, "copia.gmbackup");
+    await crearBackup({ matriculas: { cursos: ["26/27"], conPdfs: false } }, zip);
+
+    // Fusionar: añade las de la copia sin pisar las del equipo.
+    const p1Equipo = { fecha: "2026-12-05", marcadoEn: "b" };
+    const p2 = { fecha: "2026-12-04", marcadoEn: "c" };
+    escribirJson("cursos/pagos-fraccionados-26-27.json", { r1: p1Equipo, r2: p2 });
+    await restaurarBackup(zip, { matriculas: { cursos: ["26/27"], conPdfs: false } }, "fusionar");
+    expect(leerJson("cursos/pagos-fraccionados-26-27.json")).toEqual({ r1: p1Equipo, r2: p2 });
+
+    // Reemplazar: quedan exactamente las de la copia.
+    await restaurarBackup(zip, { matriculas: { cursos: ["26/27"], conPdfs: false } }, "reemplazar");
+    expect(leerJson("cursos/pagos-fraccionados-26-27.json")).toEqual({ r1: p1 });
+  });
+
   it("el inventario refleja lo disponible en userData", () => {
     escribirJson("informes-presets.json", [{ id: "a" }]);
     escribirJson("horarios-config.json", { profesores: ["Ana", "Luis"] });

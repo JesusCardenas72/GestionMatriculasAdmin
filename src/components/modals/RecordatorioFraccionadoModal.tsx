@@ -14,6 +14,7 @@ import {
   type AlumnoSegundoPlazo,
 } from "../../utils/recordatorioFraccionado";
 import { CampoAsunto } from "../CampoAsunto";
+import { pagoDe, type PagosFraccionados } from "../../utils/pagosFraccionados";
 
 interface Props {
   config: AppConfig;
@@ -21,6 +22,8 @@ interface Props {
   curso: string;
   /** Matrículas locales del curso. */
   matriculas: MatriculaLocal[];
+  /** Marcas del 2.º pago: quien ya pagó no recibe el recordatorio. */
+  pagos: PagosFraccionados;
   onCerrar: () => void;
 }
 
@@ -31,8 +34,11 @@ type EstadoEnvio = { tipo: "ok" } | { tipo: "error"; motivo: string };
  * la tasa a quienes eligieron pago fraccionado, con el importe de cada uno.
  * Se envía uno a uno; quien ya lo recibió queda marcado en este equipo.
  */
-export default function RecordatorioFraccionadoModal({ config, curso, matriculas, onCerrar }: Props) {
-  const { alumnos, excluidos } = useMemo(() => alumnosSegundoPlazo(matriculas), [matriculas]);
+export default function RecordatorioFraccionadoModal({ config, curso, matriculas, pagos, onCerrar }: Props) {
+  const { alumnos, excluidos } = useMemo(
+    () => alumnosSegundoPlazo(matriculas, (m) => !!pagoDe(m, pagos)),
+    [matriculas, pagos],
+  );
   const [enviadosAntes, setEnviadosAntes] = useState(() => leerEnviados(curso));
   const [marcados, setMarcados] = useState<Set<string>>(
     () => new Set(alumnos.filter((a) => !enviadosAntes[a.clave]).map((a) => a.clave)),

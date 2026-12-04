@@ -240,6 +240,12 @@ export type CampoKeyHorario =
  */
 export type CampoKeyTutoria = 'tutor' | 'unidad';
 /**
+ * 2.º pago de la tasa (pago fraccionado): «Sí»/«No» y su fecha. Se marcan en
+ * la ficha de Local y solo viven en este equipo (no vienen de Dataverse).
+ * Vacíos en quien no tiene 2.º pago (pago único, beca, exento…).
+ */
+export type CampoKeyPago = 'pagado2Plazo' | 'fecha2Plazo';
+/**
  * Campos del modo «profesorado»: una fila por profesor/a. Los `prof_*` de ficha
  * salen del almacén de profesorado y los de carga docente (clases, alumnos,
  * tutorías, horas, asignaturas, aulas y días) se calculan cruzando esa ficha
@@ -276,6 +282,7 @@ export type CampoKey =
   | CampoKeyAsignatura
   | CampoKeyHorario
   | CampoKeyTutoria
+  | CampoKeyPago
   | CampoKeyProfesorado
   | CampoKeyCalculado;
 
@@ -321,6 +328,11 @@ export interface FilaInforme extends Solicitud, TramosComplementarioFila {
   tutor?: string | null;
   /** Unidad de la matrícula, heredada de la ficha de su tutor. */
   unidad?: string | null;
+  // ── 2.º pago (pago fraccionado; solo en este equipo) ──
+  /** «Sí» / «No»; null si la matrícula no tiene 2.º pago. */
+  pagado2Plazo?: string | null;
+  /** Fecha del 2.º pago (YYYY-MM-DD) si está hecho. */
+  fecha2Plazo?: string | null;
   /** Combinado legible del primer tramo: "Día Entrada–Salida". */
   horario1?: string | null;
   /** Combinado legible del segundo tramo. */

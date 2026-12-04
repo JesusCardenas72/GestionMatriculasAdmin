@@ -2,6 +2,7 @@ import { app } from "electron";
 import fs from "node:fs";
 import path from "node:path";
 import JSZip from "jszip";
+import { rutaPagosFraccionados } from "./pagos-fraccionados-store";
 import {
   escribirStore,
   fichaDesdeNombre,
@@ -238,6 +239,8 @@ export async function crearBackup(
       const registros = leerJson<unknown[]>(file, []);
       totalMatriculas += registros.length;
       zip.file(`cursos/matriculas-${cursoSafe(curso)}.json`, fs.readFileSync(file));
+      // 2.º pago de los de pago fraccionado (solo vive en este equipo).
+      addFileIfExists(zip, rutaPagosFraccionados(curso), `cursos/pagos-fraccionados-${cursoSafe(curso)}.json`);
 
       if (conPdfs) {
         const pdfDir = pdfsDir(curso);
@@ -606,6 +609,19 @@ export async function restaurarBackup(
           if (r.rowId) rowIds.add(r.rowId);
         }
         fs.writeFileSync(destFile, JSON.stringify(merged), "utf-8");
+      }
+
+      // 2.º pago (pago fraccionado): Reemplazar pone las marcas de la copia;
+      // Fusionar añade las que falten sin tocar las del equipo.
+      const bufPagos = await zipFileBuffer(zip, `cursos/pagos-fraccionados-${cursoSafe(curso)}.json`);
+      if (bufPagos) {
+        const pagosCopia = JSON.parse(bufPagos.toString("utf-8")) as Record<string, unknown>;
+        const destPagos = rutaPagosFraccionados(curso);
+        const pagos = modo === "reemplazar"
+          ? pagosCopia
+          : { ...pagosCopia, ...leerJson<Record<string, unknown>>(destPagos, {}) };
+        ensureDir(path.dirname(destPagos));
+        fs.writeFileSync(destPagos, JSON.stringify(pagos), "utf-8");
       }
 
       // PDFs: añadir/sobrescribir los presentes en la copia (nunca borra los locales).

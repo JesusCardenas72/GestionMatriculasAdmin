@@ -9,6 +9,16 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.39.1] - 2026-12-04
+
+### Añadido
+- **Local — 2.º pago**: en las matrículas con pago fraccionado, junto a «Forma de Pago», una etiqueta «2.º pago pendiente» que con un clic queda como pagado (con fecha, que se puede cambiar o quitar). Se guarda solo en este equipo, no se pierde al descargar de la nube y entra en la copia de seguridad.
+- **Local — filtros**: «2.º pago» (Pendientes › Pagados) y «F. pago» cíclico (Todas › Pago total › Solicita beca › Becado › Fraccionado), con el número de fichas.
+- **Informes**: campos «Pagado 2.º plazo» (Sí/No) y «Fecha 2.º pago» en el grupo Matrícula, para filtrar y listar.
+
+### Cambiado
+- **Recordatorio del 2.º plazo**: ya no se envía a quien tiene marcado el 2.º pago.
+
 ## [1.39.0] - 2026-12-04
 
 ### Añadido

@@ -16,6 +16,8 @@ import { enviarEmail, type CorreoPreparado } from "../api/email";
 import { useEstadoYCorreo } from "../hooks/useEstadoYCorreo";
 import { useSolicitudes } from "../hooks/useSolicitudes";
 import { useLocalMatriculas } from "../hooks/useLocalMatriculas";
+import { usePagosFraccionados } from "../hooks/usePagosFraccionados";
+import { pagoDe, situacionSegundoPago } from "../utils/pagosFraccionados";
 import { useCursoContext } from "../contexts/CursoContextProvider";
 import { useAppMode } from "../contexts/AppModeProvider";
 import LocalList from "../components/LocalList";
@@ -141,6 +143,7 @@ export default function LocalScreen({ config }: Props) {
   const { curso } = useCursoContext();
   const { isSoloLectura } = useAppMode();
   const { matriculas, isLoading, isFetching, refetch, actualizar, eliminar, marcarSubida, guardarLote } = useLocalMatriculas(curso);
+  const pagosFraccionados = usePagosFraccionados(curso);
   const eliminarRef = useRef(eliminar);
   eliminarRef.current = eliminar;
   const actualizarRef = useRef(actualizar);
@@ -1356,6 +1359,7 @@ export default function LocalScreen({ config }: Props) {
               <LocalList
                 data={matriculas}
                 curso={curso}
+                pagos={pagosFraccionados.pagos}
                 isLoading={isLoading || isFetching}
                 isSyncing={isSyncing}
                 selectedId={selected?.localId ?? null}
@@ -1498,6 +1502,16 @@ export default function LocalScreen({ config }: Props) {
                 onEnviarCorreo={() => void handleEnviarCorreo()}
                 onCorreoGenerico={() => { if (!isSoloLectura) setShowCorreoGenerico(true); }}
                 onRecordatorioFraccionado={() => { if (!isSoloLectura) setShowRecordatorioFraccionado(true); }}
+                segundoPago={(() => {
+                  const situacion = situacionSegundoPago(selected, pagosFraccionados.pagos);
+                  return situacion ? { situacion, fecha: pagoDe(selected, pagosFraccionados.pagos)?.fecha ?? null } : null;
+                })()}
+                onMarcarSegundoPago={(pagado, fecha) => {
+                  if (isSoloLectura) return;
+                  pagosFraccionados.marcar(selected, pagado, fecha).catch((e: unknown) =>
+                    window.alert(`No se ha podido guardar la marca del 2.º pago.\n\n${e instanceof Error ? e.message : String(e)}`),
+                  );
+                }}
                 onEnviarHorario={() => { if (!isSoloLectura) handleEnviarHorario(); }}
                 onCertificadoHorario={() => void handleCertificadoHorario()}
                 onDescargarNube={() => void handleDescargarNube()}
@@ -1539,6 +1553,7 @@ export default function LocalScreen({ config }: Props) {
           config={config}
           curso={curso}
           matriculas={matriculas}
+          pagos={pagosFraccionados.pagos}
           onCerrar={() => setShowRecordatorioFraccionado(false)}
         />
       )}

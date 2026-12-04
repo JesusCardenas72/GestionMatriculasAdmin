@@ -51,10 +51,14 @@ export function formatoEuros(n: number): string {
 
 /**
  * Matrículas del curso con pago fraccionado, agrupadas por alumno. Quedan fuera
- * (con su motivo) las exentas, las que no tienen correo y las que no permiten
- * calcular la tasa. No cuentan los temporales ni las anuladas.
+ * (con su motivo) las exentas, las que ya han hecho el 2.º pago (`yaPagado`),
+ * las que no tienen correo y las que no permiten calcular la tasa. No cuentan
+ * los temporales ni las anuladas.
  */
-export function alumnosSegundoPlazo(matriculas: MatriculaLocal[]): {
+export function alumnosSegundoPlazo(
+  matriculas: MatriculaLocal[],
+  yaPagado: (m: MatriculaLocal) => boolean = () => false,
+): {
   alumnos: AlumnoSegundoPlazo[];
   excluidos: ExcluidoSegundoPlazo[];
 } {
@@ -70,6 +74,7 @@ export function alumnosSegundoPlazo(matriculas: MatriculaLocal[]): {
     const cuantia = calcularCuantiaDetalle(m.ensenanzaCurso ?? "", m.reduccionTasas);
     if (!cuantia) { excluir("No se puede calcular la tasa de su curso"); continue; }
     if (cuantia.esExento || cuantia.total <= 0) { excluir("Exento de tasas"); continue; }
+    if (yaPagado(m)) { excluir("Ya ha hecho el 2.º pago"); continue; }
     if (separarEmails(m.email).length === 0) { excluir("Sin correo electrónico"); continue; }
 
     const clave = normNombre(nombreCompleto) || m.localId;

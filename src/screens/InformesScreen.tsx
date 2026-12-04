@@ -1,3 +1,5 @@
+import { usePagosFraccionados } from "../hooks/usePagosFraccionados";
+import { enriquecerFilasConPago } from "../utils/pagosFraccionados";
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -917,6 +919,8 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
   const { profesores: profesorado, store: storeProfesorado } = useProfesorado();
   // Notas del curso anterior (CSV de Delphos cargado desde el engranaje).
   const { notas: notasAnteriores } = useNotasAnteriores(curso);
+  // 2.º pago de los de pago fraccionado (marcado en la ficha de Local).
+  const { pagos: pagosFraccionados } = usePagosFraccionados(curso);
 
   const solicitudesRemotas = useMemo(
     () => [
@@ -946,12 +950,20 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
         // Volcamos las columnas de horario (profesor, aula, día, horas…) desde el
         // almacén, reutilizando el mismo emparejamiento por ID/texto/herencia.
         const conHorario = enriquecerFilasConHorario(filas, entriesHorario, matriculas);
-        return enriquecerFilasConTutor(conHorario, entriesHorario, profesorado);
+        return enriquecerFilasConPago(
+          enriquecerFilasConTutor(conHorario, entriesHorario, profesorado),
+          matriculas,
+          pagosFraccionados,
+        );
       }
       const filas = buildFilasAlumno(solicitudesRemotas, matriculas);
-      return enriquecerFilasConTutor(filas, entriesHorario, profesorado);
+      return enriquecerFilasConPago(
+        enriquecerFilasConTutor(filas, entriesHorario, profesorado),
+        matriculas,
+        pagosFraccionados,
+      );
     },
-    [solicitudesRemotas, matriculas, informe.modo, entriesHorario, profesorado, storeProfesorado.complementario, curso, notasAnteriores.data],
+    [solicitudesRemotas, matriculas, informe.modo, entriesHorario, profesorado, storeProfesorado.complementario, curso, notasAnteriores.data, pagosFraccionados],
   );
 
   const selectOptions = useMemo((): Map<CampoKey, string[]> => {
