@@ -32,6 +32,8 @@ import { buscarHorarioDeMatricula } from "../utils/certificadoHorario";
 import { construirCargaDesdeStore } from "../utils/horariosPersistencia";
 import type { HorarioAlumno } from "../horarios/types";
 import { CertificadoHorarioModal } from "../components/modals/CertificadoHorarioModal";
+import CorreoGenericoModal from "../components/modals/CorreoGenericoModal";
+import RecordatorioFraccionadoModal from "../components/modals/RecordatorioFraccionadoModal";
 import { ConflictoNubeModal } from "../components/modals/ConflictoNubeModal";
 import ConfirmDialog from "../components/ConfirmDialog";
 import ProgressDialog from "../components/modals/ProgressDialog";
@@ -801,6 +803,9 @@ export default function LocalScreen({ config }: Props) {
     );
   }
 
+  const [showCorreoGenerico, setShowCorreoGenerico] = useState(false);
+  const [showRecordatorioFraccionado, setShowRecordatorioFraccionado] = useState(false);
+
   const [certificado, setCertificado] = useState<{
     alumno: HorarioAlumno;
     nombre: string;
@@ -1491,6 +1496,8 @@ export default function LocalScreen({ config }: Props) {
                 onGenerarPdf={() => void handleObtenerPdf()}
                 onBorrar={() => { if (!isSoloLectura) void handleBorrar(); }}
                 onEnviarCorreo={() => void handleEnviarCorreo()}
+                onCorreoGenerico={() => { if (!isSoloLectura) setShowCorreoGenerico(true); }}
+                onRecordatorioFraccionado={() => { if (!isSoloLectura) setShowRecordatorioFraccionado(true); }}
                 onEnviarHorario={() => { if (!isSoloLectura) handleEnviarHorario(); }}
                 onCertificadoHorario={() => void handleCertificadoHorario()}
                 onDescargarNube={() => void handleDescargarNube()}
@@ -1517,6 +1524,24 @@ export default function LocalScreen({ config }: Props) {
           </div>
         }
       />
+      {showCorreoGenerico && selected && !isSoloLectura && (
+        <CorreoGenericoModal
+          key={selected.localId}
+          config={config}
+          curso={curso}
+          matricula={selected}
+          onEnviado={() => setShowCorreoGenerico(false)}
+          onCancel={() => setShowCorreoGenerico(false)}
+        />
+      )}
+      {showRecordatorioFraccionado && !isSoloLectura && (
+        <RecordatorioFraccionadoModal
+          config={config}
+          curso={curso}
+          matriculas={matriculas}
+          onCerrar={() => setShowRecordatorioFraccionado(false)}
+        />
+      )}
       {certificado && (
         <CertificadoHorarioModal
           alumno={certificado.alumno}

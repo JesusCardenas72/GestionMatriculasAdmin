@@ -9,6 +9,16 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.39.0] - 2026-12-04
+
+### Añadido
+- **Local**: nuevo botón «e-Mail's» junto a los tres puntos, con todos los correos al alumno: Genérico, Situación de la matrícula, Horario y Certificado horario. Esas opciones salen del menú de los tres puntos.
+- **Correo genérico**: mensaje libre para cualquier aviso del curso, con archivos adjuntos y una casilla para adjuntar el PDF de la matrícula con sus documentos (si no está en el equipo, se trae de la nube).
+- **Recordatorio del 2.º plazo de la tasa**: envío a todos los alumnos con pago fraccionado, cada uno con su importe (40 % de la tasa), el plazo de pago y cómo entregar el justificante (respondiendo al correo con el PDF o en Secretaría). Recuerda en este equipo a quién se le ha enviado.
+
+### Cambiado
+- **Local**: «Forma de Pago» se muestra en la carátula junto al botón «e-Mail's», alineada a la derecha.
+
 ## [1.38.5] - 2026-12-01
 
 ### Añadido

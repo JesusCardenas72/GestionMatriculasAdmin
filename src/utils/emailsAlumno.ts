@@ -1,0 +1,261 @@
+import { formatoEuros, type ConceptoSegundoPlazo } from "./recordatorioFraccionado";
+
+/**
+ * Plantillas de los correos al alumno del menú «e-Mail's» de la pestaña Local:
+ * el correo genérico (texto libre) y el recordatorio del 2.º plazo de la tasa.
+ * Ambos se pueden contestar: el Flow añade «(Secretaría)» al asunto y así las
+ * respuestas llegan filtradas a Secretaría.
+ */
+
+function esc(s: string | null | undefined): string {
+  return (s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** Texto escrito a mano → párrafos HTML (línea en blanco = párrafo nuevo). */
+export function textoAParrafos(texto: string, color = "#334155"): string {
+  return texto
+    .replace(/\r\n/g, "\n")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map(
+      (p) =>
+        `<p style="margin:0 0 14px;font-size:15px;color:${color};line-height:1.75;">${esc(p).replace(/\n/g, "<br>")}</p>`,
+    )
+    .join("");
+}
+
+interface Tema {
+  oscuro: string;
+  medio: string;
+  claro: string;
+  fondo: string;
+  borde: string;
+  textoCabecera: string;
+}
+
+const TEMA_GENERICO: Tema = {
+  oscuro: "#1e3a8a", medio: "#2563eb", claro: "#60a5fa",
+  fondo: "#eff6ff", borde: "#bfdbfe", textoCabecera: "#dbeafe",
+};
+
+const TEMA_PAGO: Tema = {
+  oscuro: "#78350f", medio: "#b45309", claro: "#f59e0b",
+  fondo: "#fffbeb", borde: "#fde68a", textoCabecera: "#fef3c7",
+};
+
+function fichaAlumno(t: Tema, nombre: string, ensenanza: string): string {
+  return `
+    <tr>
+      <td style="padding:24px 40px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+          style="background:${t.fondo};border:1.5px solid ${t.borde};border-radius:12px;">
+          <tr>
+            <td style="padding:18px 24px;">
+              <span style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;">Alumno/a</span><br>
+              <span style="font-size:17px;color:${t.oscuro};font-weight:800;margin-top:4px;display:block;">${esc(nombre)}</span>
+              ${ensenanza ? `<span style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;display:block;margin-top:12px;">Enseñanza · Especialidad</span>
+              <span style="font-size:15px;color:${t.medio};font-weight:700;margin-top:4px;display:block;">${ensenanza}</span>` : ""}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>`;
+}
+
+function marco(p: {
+  tema: Tema;
+  titulo: string;
+  icono: string;
+  encabezado: string;
+  subtitulo: string;
+  cuerpo: string;
+  pie: string;
+}): string {
+  const t = p.tema;
+  const hoy = new Date().toLocaleDateString("es-ES", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+  });
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${esc(p.titulo)}</title>
+</head>
+<body style="margin:0;padding:0;background:${t.fondo};font-family:Arial,Helvetica,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${t.fondo};">
+<tr><td align="center" style="padding:40px 16px;">
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0"
+    style="max-width:600px;width:100%;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 8px 40px rgba(15,23,42,0.10);">
+    <tr>
+      <td style="background:linear-gradient(135deg,${t.oscuro} 0%,${t.medio} 55%,${t.claro} 100%);padding:44px 40px 38px;text-align:center;">
+        <div style="display:inline-block;width:72px;height:72px;background:rgba(255,255,255,0.18);border-radius:50%;margin-bottom:18px;line-height:72px;text-align:center;">
+          <span style="font-size:36px;line-height:72px;display:inline-block;">${p.icono}</span>
+        </div>
+        <h1 style="margin:0;color:#ffffff;font-size:26px;font-weight:800;letter-spacing:-0.4px;">${esc(p.encabezado)}</h1>
+        ${p.subtitulo ? `<p style="margin:8px 0 0;color:${t.textoCabecera};font-size:15px;font-weight:600;">${esc(p.subtitulo)}</p>` : ""}
+        <p style="margin:8px 0 0;color:${t.textoCabecera};font-size:13px;opacity:0.85;">${esc(hoy)}</p>
+      </td>
+    </tr>
+${p.cuerpo}
+    <tr>
+      <td style="padding:28px 40px 28px;text-align:center;">
+        <div style="width:56px;height:3px;background:${t.claro};margin:0 auto 22px;border-radius:2px;"></div>
+        <p style="margin:0;font-size:14px;color:#64748b;line-height:1.75;">
+          Para cualquier duda puede contactar con la Secretaría del Centro:
+        </p>
+        <p style="margin:12px 0 0;font-size:14px;color:#64748b;">
+          📞 <strong style="color:#374151;">926 27 41 54</strong> &nbsp;|&nbsp;
+          ✉️ <a href="mailto:13004341.cpm@educastillalamancha.es" style="color:${t.medio};font-weight:600;">13004341.cpm@educastillalamancha.es</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px 40px;background:${t.fondo};border-top:1px solid ${t.borde};text-align:center;">
+        <div style="display:inline-block;padding:5px 18px;background:${t.borde};border-radius:20px;margin-bottom:12px;">
+          <span style="font-size:12px;color:${t.oscuro};font-weight:800;letter-spacing:0.5px;">Secretaría · CPM Marcos Redondo · Ciudad Real</span>
+        </div>
+        <p style="margin:0;font-size:11px;color:${t.medio};line-height:1.6;">${p.pie}</p>
+      </td>
+    </tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+function textoEnsenanza(ensenanzaCurso: string, especialidad: string | null): string {
+  return `${esc(ensenanzaCurso)}${especialidad ? " &nbsp;·&nbsp; " + esc(especialidad) : ""}`;
+}
+
+/** Correo genérico: saludo, el texto que escriba Secretaría y la firma. */
+export function buildCorreoGenericoHtml(p: {
+  nombre: string;
+  apellidos: string;
+  ensenanzaCurso: string;
+  especialidad: string | null;
+  titulo: string;
+  mensaje: string;
+  /** Mostrar la ficha con el alumno y su enseñanza. */
+  conFicha: boolean;
+}): string {
+  const nombre = `${p.nombre} ${p.apellidos}`.trim();
+  const mensaje = p.mensaje.trim()
+    ? textoAParrafos(p.mensaje)
+    : `<p style="margin:0 0 14px;font-size:15px;color:#94a3b8;font-style:italic;">(Escriba aquí el mensaje)</p>`;
+  const cuerpo = `
+    <tr>
+      <td style="padding:34px 40px 0;">
+        <p style="margin:0 0 16px;font-size:18px;color:#0f172a;font-weight:700;">Estimado/a ${esc(nombre)}:</p>
+        ${mensaje}
+        <p style="margin:6px 0 0;font-size:15px;color:#334155;line-height:1.75;">Un cordial saludo,<br><strong>Secretaría del CPM Marcos Redondo</strong></p>
+      </td>
+    </tr>
+${p.conFicha ? fichaAlumno(TEMA_GENERICO, nombre, textoEnsenanza(p.ensenanzaCurso, p.especialidad)) : ""}`;
+  return marco({
+    tema: TEMA_GENERICO,
+    titulo: p.titulo || "Comunicación de Secretaría",
+    icono: "✉️",
+    encabezado: p.titulo.trim() || "Comunicación de Secretaría",
+    subtitulo: "Conservatorio Profesional de Música Marcos Redondo",
+    cuerpo,
+    pie: "Si necesita contestar, puede responder directamente a este correo.",
+  });
+}
+
+/** Recordatorio del 2.º plazo de la tasa, con el importe de cada alumno. */
+export function buildRecordatorioSegundoPlazoHtml(p: {
+  nombre: string;
+  apellidos: string;
+  curso: string;
+  conceptos: ConceptoSegundoPlazo[];
+  segundoPagoTotal: number;
+  /** «la primera semana de diciembre de 2026». */
+  plazo: string;
+  /** Texto añadido por Secretaría (opcional). */
+  notaAdicional?: string;
+}): string {
+  const t = TEMA_PAGO;
+  const nombre = `${p.nombre} ${p.apellidos}`.trim();
+  const filas = p.conceptos
+    .map(
+      (c) => `
+          <tr>
+            <td style="padding:12px 20px;border-top:1px solid ${t.borde};font-size:14px;color:#334155;line-height:1.5;">
+              <strong style="color:${t.oscuro};">${textoEnsenanza(c.ensenanzaCurso, c.especialidad)}</strong>${c.ampliacion ? ` <span style="font-size:11px;color:${t.medio};font-weight:700;">(ampliación)</span>` : ""}<br>
+              <span style="font-size:12px;color:#64748b;">Tasa total ${formatoEuros(c.total)} · 1.<sup>er</sup> pago (60 %) ${formatoEuros(Math.round(c.total * 0.6 * 100) / 100)}</span>
+            </td>
+            <td style="padding:12px 20px;border-top:1px solid ${t.borde};font-size:15px;color:${t.oscuro};font-weight:800;text-align:right;white-space:nowrap;">${formatoEuros(c.segundoPago)}</td>
+          </tr>`,
+    )
+    .join("");
+
+  const cuerpo = `
+    <tr>
+      <td style="padding:34px 40px 0;">
+        <p style="margin:0 0 14px;font-size:18px;color:#0f172a;font-weight:700;">Estimado/a ${esc(nombre)}:</p>
+        <p style="margin:0;font-size:15px;color:#475569;line-height:1.75;">
+          Le recordamos que, al haber elegido el <strong style="color:${t.oscuro};">pago fraccionado</strong> de la tasa de
+          matrícula del curso ${esc(p.curso)}, durante <strong style="color:${t.oscuro};">${esc(p.plazo)}</strong>
+          debe realizar el <strong style="color:${t.oscuro};">pago del 2.º plazo</strong> (el 40 % restante de la tasa).
+        </p>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:24px 40px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+          style="border-radius:12px;overflow:hidden;border:1.5px solid ${t.borde};">
+          <tr>
+            <td colspan="2" style="background:linear-gradient(135deg,${t.medio},${t.claro});padding:12px 20px;">
+              <p style="margin:0;font-size:12px;font-weight:800;color:#ffffff;text-transform:uppercase;letter-spacing:1.2px;">💶 &nbsp;Importe del 2.º plazo</p>
+            </td>
+          </tr>
+          ${filas}
+          <tr>
+            <td style="padding:16px 20px;background:${t.fondo};border-top:1.5px solid ${t.borde};font-size:14px;color:${t.oscuro};font-weight:800;text-transform:uppercase;letter-spacing:0.6px;">Cantidad a pagar</td>
+            <td style="padding:16px 20px;background:${t.fondo};border-top:1.5px solid ${t.borde};font-size:22px;color:${t.oscuro};font-weight:800;text-align:right;white-space:nowrap;">${formatoEuros(p.segundoPagoTotal)}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:24px 40px 0;">
+        <p style="margin:0 0 12px;font-size:15px;color:#334155;line-height:1.75;">
+          Una vez realizado el pago, <strong>debe aportar el justificante</strong> de una de estas dos formas:
+        </p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="padding:14px 18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;color:#334155;line-height:1.65;">
+              📧 &nbsp;<strong style="color:${t.oscuro};">De forma telemática:</strong> respondiendo a este correo y adjuntando el justificante del pago en PDF.
+            </td>
+          </tr>
+          <tr><td style="height:10px;"></td></tr>
+          <tr>
+            <td style="padding:14px 18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;color:#334155;line-height:1.65;">
+              🏫 &nbsp;<strong style="color:${t.oscuro};">De forma presencial:</strong> entregándolo en la Secretaría del Centro.
+            </td>
+          </tr>
+        </table>
+        ${p.notaAdicional?.trim() ? `<div style="margin-top:18px;">${textoAParrafos(p.notaAdicional)}</div>` : ""}
+        <p style="margin:18px 0 0;font-size:15px;color:#334155;line-height:1.75;">Un cordial saludo,<br><strong>Secretaría del CPM Marcos Redondo</strong></p>
+      </td>
+    </tr>`;
+
+  return marco({
+    tema: t,
+    titulo: "Recordatorio del 2.º plazo de la tasa",
+    icono: "🔔",
+    encabezado: "Recordatorio de pago",
+    subtitulo: `2.º plazo de la tasa de matrícula · Curso ${p.curso}`,
+    cuerpo,
+    pie: "Puede responder a este correo para enviarnos el justificante del pago en PDF.",
+  });
+}

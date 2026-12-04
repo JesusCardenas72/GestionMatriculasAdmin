@@ -48,7 +48,8 @@ const REDUCCIONES_TASAS_REVERSE: Record<string, string> = {
   "Ingreso Mínimo de Solidaridad": "ingreso_minimo",
 };
 import { ContadorEmails } from "./ContadorEmails";
-import { AlertTriangle, Award, CalendarClock, Check, ChevronDown, ChevronUp, Cloud, CloudDownload, Eye, FileText, Link2Off, Loader2, Mail, MoreHorizontal, Plus, Trash2, TrendingUp, Undo2 } from "lucide-react";
+import MenuEmails from "./MenuEmails";
+import { AlertTriangle, Check, ChevronDown, ChevronUp, Cloud, CloudDownload, Eye, FileText, Link2Off, Loader2, Mail, MoreHorizontal, Plus, Trash2, TrendingUp, Undo2 } from "lucide-react";
 import {
   ESTADO_ASIGNATURA,
   ESTADO_ASIGNATURA_LABEL,
@@ -141,6 +142,10 @@ interface Props {
   onGenerarPdf: () => void;
   onBorrar: () => void;
   onEnviarCorreo: () => void;
+  /** Correo libre al alumno (menú e-Mail's → Genérico). */
+  onCorreoGenerico: () => void;
+  /** Recordatorio masivo del 2.º plazo a los de pago fraccionado. */
+  onRecordatorioFraccionado: () => void;
   /** Enviar el correo de horario (el mismo de la pestaña Horarios Individuales). */
   onEnviarHorario: () => void;
   /** Certificado de horario firmado por Secretaría, para imprimir o guardar. */
@@ -201,6 +206,8 @@ export default function LocalDetail({
   onGenerarPdf: _unusedGenerarPdf,
   onBorrar,
   onEnviarCorreo,
+  onCorreoGenerico,
+  onRecordatorioFraccionado,
   onEnviarHorario,
   onCertificadoHorario,
   onDescargarNube,
@@ -216,6 +223,20 @@ export default function LocalDetail({
   const [showCorreosAmpliacion, setShowCorreosAmpliacion] = useState(false);
   const [confirmDesactivarAmpliacion, setConfirmDesactivarAmpliacion] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Ancho de la fila Forma de Pago + e-Mail's + ⋮ (está en posición absoluta):
+  // las líneas de Curso y Tutor/a dejan ese hueco a la derecha para no pisarla.
+  const filaAccionesRef = useRef<HTMLDivElement>(null);
+  const [anchoAcciones, setAnchoAcciones] = useState(0);
+  useEffect(() => {
+    const el = filaAccionesRef.current;
+    if (!el) return;
+    const medir = () => setAnchoAcciones(Math.ceil(el.getBoundingClientRect().width));
+    medir();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [allOpen, setAllOpen] = useState(true);
   const [form, setForm] = useState<FormData>(() => initForm(m));
   const [items, setItems] = useState<AsignaturaEdit[]>(() => m.asignaturas.map((a) => ({ ...a })));
@@ -767,10 +788,10 @@ export default function LocalDetail({
 
             {/* Meta */}
             {/* Línea 1: Curso | Especialidad (tamaño intermedio entre el meta y el nombre) */}
-            {/* paddingRight deja libre el hueco del botón de tres puntos (posición absoluta) */}
+            {/* paddingRight deja libre la fila de Forma de Pago + e-Mail's + ⋮ (posición absoluta) */}
             <div
               className="flex flex-wrap items-center gap-x-2.5 gap-y-1"
-              style={{ color: "var(--tc-ink-soft)", fontSize: 19, paddingRight: m.esTemporal ? 0 : 46 }}
+              style={{ color: "var(--tc-ink-soft)", fontSize: 19, paddingRight: anchoAcciones ? anchoAcciones + 12 : 0 }}
             >
               <span className="font-bold uppercase tracking-wide" style={{ fontSize: 13, color: "var(--tc-ink-mute)" }}>Curso</span>
               <span
@@ -782,13 +803,11 @@ export default function LocalDetail({
               <span style={{ color: "var(--tc-border)" }}>|</span>
               <span className="font-bold uppercase tracking-wide" style={{ fontSize: 13, color: "var(--tc-ink-mute)" }}>Esp.</span>
               <span className="font-semibold" style={{ color: "var(--tc-ink)" }}>{m.especialidad ?? "—"}</span>
-              <span className="ml-auto font-bold uppercase tracking-wide whitespace-nowrap" style={{ fontSize: 13, color: "var(--tc-ink-mute)" }}>Forma de Pago</span>
-              <span className="font-semibold whitespace-nowrap" style={{ color: "var(--tc-ink)" }}>{form.formaPago || "—"}</span>
             </div>
 
             {/* Línea 2: Tutor/a | Unidad (tamaño anterior + 2 pt) */}
             {(tutor || unidad) && (
-              <div className="flex items-center gap-2 mt-1" style={{ color: "var(--tc-ink-soft)", fontSize: 14.5 }}>
+              <div className="flex items-center gap-2 mt-1" style={{ color: "var(--tc-ink-soft)", fontSize: 14.5, paddingRight: anchoAcciones ? anchoAcciones + 12 : 0 }}>
                 {tutor && (
                   <>
                     <span className="font-bold uppercase tracking-wide" style={{ fontSize: 12.5 }}>Tutor/a</span>
@@ -874,8 +893,23 @@ export default function LocalDetail({
             )}
           </div>
 
-            {/* Menú tres puntos (sin PDF/Nube para temporales) */}
-            <div className="mt-auto">
+            {/* Forma de Pago, menús e-Mail's y tres puntos (sin PDF/Nube para temporales) */}
+            <div ref={filaAccionesRef} className="mt-auto flex items-center justify-end gap-2">
+              <span className="flex items-baseline gap-2.5 whitespace-nowrap mr-1" style={{ fontSize: 19 }}>
+                <span className="font-bold uppercase tracking-wide" style={{ fontSize: 13, color: "var(--tc-ink-mute)" }}>Forma de Pago</span>
+                <span className="font-semibold" style={{ color: "var(--tc-ink)" }}>{form.formaPago || "—"}</span>
+              </span>
+            {!m.esTemporal && (
+              <MenuEmails
+                readOnly={readOnly}
+                disabled={isSaving}
+                onGenerico={onCorreoGenerico}
+                onSituacion={estado != null ? onEnviarCorreo : null}
+                onHorario={onEnviarHorario}
+                onCertificadoHorario={onCertificadoHorario}
+                onRecordatorioFraccionado={onRecordatorioFraccionado}
+              />
+            )}
             {!m.esTemporal && (
             <div
               className="relative"
@@ -987,48 +1021,6 @@ export default function LocalDetail({
                         Deshacer ampliación
                       </button>
                     )}
-                    {estado != null && !readOnly && (
-                      <button
-                        type="button"
-                        onClick={() => { onEnviarCorreo(); setMenuOpen(false); }}
-                        disabled={isSaving}
-                        title={
-                          estado === 856530001
-                            ? "Abrir email de documentación requerida (Pendiente de Validación)"
-                            : estado === 856530002
-                              ? "Abrir email de matrícula tramitada (Tramitado)"
-                              : "Enviar email de situación de la matrícula"
-                        }
-                        className="w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--tc-bg-panel)]"
-                        style={{ color: "var(--tc-ink)" }}
-                      >
-                        <Mail className="w-4 h-4 shrink-0" />
-                        Enviar email Situación Matrícula
-                      </button>
-                    )}
-                    {!readOnly && (
-                      <button
-                        type="button"
-                        onClick={() => { onEnviarHorario(); setMenuOpen(false); }}
-                        disabled={isSaving}
-                        title="Enviar al alumno su horario (el mismo correo de la pestaña Horarios Individuales)"
-                        className="w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--tc-bg-panel)]"
-                        style={{ color: "var(--tc-ink)" }}
-                      >
-                        <CalendarClock className="w-4 h-4 shrink-0" />
-                        Enviar email Horario
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => { onCertificadoHorario(); setMenuOpen(false); }}
-                      title="Certificado del horario firmado por Secretaría, listo para imprimir"
-                      className="w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors hover:bg-[var(--tc-bg-panel)]"
-                      style={{ color: "var(--tc-ink)" }}
-                    >
-                      <Award className="w-4 h-4 shrink-0" />
-                      Certificado de horario
-                    </button>
                   </div>
                 </div>
               )}

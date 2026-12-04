@@ -46,3 +46,13 @@ export function asuntoCCP(curso: string): string {
 export function asuntoProfesorado(curso: string): string {
   return `Comunicación al profesorado — Curso ${curso}`;
 }
+
+/** Correo libre a un alumno (menú e-Mail's → Genérico). */
+export function asuntoGenerico(): string {
+  return `Comunicación sobre tu matrícula — ${CENTRO}`;
+}
+
+/** Recordatorio del 2.º plazo de la tasa a quien eligió pago fraccionado. */
+export function asuntoRecordatorioSegundoPlazo(curso: string): string {
+  return `Recordatorio: pago del 2.º plazo de la tasa de matrícula — Curso ${curso}`;
+}
