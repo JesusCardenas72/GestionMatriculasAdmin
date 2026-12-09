@@ -1,6 +1,6 @@
 import type { PagoFraccionado, PagosFraccionados } from "../../electron/pagos-fraccionados-store";
 import type { MatriculaLocal } from "../api/types";
-import { calcularCuantiaDetalle } from "./ampliacionUtils";
+import { calcularSegundoPago } from "./ampliacionUtils";
 import { esPagoFraccionado } from "./recordatorioFraccionado";
 
 export type { PagoFraccionado, PagosFraccionados };
@@ -22,11 +22,12 @@ export function pagoDe(m: ConClave, pagos: PagosFraccionados): PagoFraccionado |
 
 /** ¿Tiene que hacer el 2.º pago? (fraccionado, con tasa que pagar, no anulada ni temporal) */
 export function debeSegundoPago(
-  m: Pick<MatriculaLocal, "formaPago" | "ensenanzaCurso" | "reduccionTasas" | "anulacion" | "esTemporal">,
+  m: Pick<MatriculaLocal, "formaPago" | "ensenanzaCurso" | "reduccionTasas" | "anulacion" | "esTemporal"> &
+    Partial<Pick<MatriculaLocal, "repetidor" | "asignaturas">>,
 ): boolean {
   if (m.esTemporal || m.anulacion || !esPagoFraccionado(m.formaPago)) return false;
-  const cuantia = calcularCuantiaDetalle(m.ensenanzaCurso ?? "", m.reduccionTasas);
-  return !!cuantia && !cuantia.esExento && cuantia.total > 0;
+  const cuantia = calcularSegundoPago(m);
+  return !!cuantia && cuantia.segundoPago > 0;
 }
 
 export type SituacionSegundoPago = "pagado" | "pendiente" | null;
@@ -66,15 +67,17 @@ export function enriquecerFilasConPago<
 >(filas: F[], matriculas: MatriculaLocal[], pagos: PagosFraccionados): F[] {
   const porLocalId = new Map(matriculas.map((m) => [m.localId, m] as const));
   return filas.map((f) => {
+    const m = f._localId ? porLocalId.get(f._localId) : undefined;
     const debe = debeSegundoPago({
       formaPago: f.formaPago,
       ensenanzaCurso: f.ensenanzaCurso,
       reduccionTasas: f.reduccionTasas,
       anulacion: !!f.anulacion,
       esTemporal: !!f.esTemporal,
+      repetidor: m?.repetidor,
+      asignaturas: m?.asignaturas,
     });
     if (!debe) return { ...f, pagado2Plazo: null, fecha2Plazo: null };
-    const m = f._localId ? porLocalId.get(f._localId) : undefined;
     const pago = pagoDe(m ?? { rowId: f.rowId, localId: f.rowId }, pagos);
     return { ...f, pagado2Plazo: pago ? "Sí" : "No", fecha2Plazo: pago?.fecha ?? null };
   });

@@ -1,12 +1,13 @@
 import type { MatriculaLocal } from "../api/types";
-import { calcularCuantiaDetalle } from "./ampliacionUtils";
+import { calcularSegundoPago } from "./ampliacionUtils";
 import { separarEmails } from "./emails";
 import { normNombre } from "./horarioEnvio";
 
 /**
  * Recordatorio del 2.º plazo de la tasa (pago fraccionado): quién lo recibe y
- * cuánto le toca pagar. El reparto es el mismo que el del PDF de la matrícula:
- * 60 % al matricularse y 40 % en el 2.º plazo (primera semana de diciembre).
+ * cuánto le toca pagar. El cálculo es el del formulario matriculacion-digital
+ * (`calcularSegundoPago`): el 2.º plazo es la mitad de la parte académica de
+ * la tasa (primera semana de diciembre).
  */
 
 export interface ConceptoSegundoPlazo {
@@ -14,9 +15,9 @@ export interface ConceptoSegundoPlazo {
   ensenanzaCurso: string;
   especialidad: string | null;
   ampliacion: boolean;
-  /** Importe total de la tasa de esa matrícula. */
-  total: number;
-  /** Lo que falta por pagar: el 40 %. */
+  /** Parte académica de la tasa de esa matrícula (ya con reducciones). */
+  parteAcademica: number;
+  /** Lo que falta por pagar: la mitad de la parte académica. */
   segundoPago: number;
 }
 
@@ -71,9 +72,9 @@ export function alumnosSegundoPlazo(
     const excluir = (motivo: string) =>
       excluidos.push({ localId: m.localId, nombre: nombreCompleto, ensenanzaCurso: m.ensenanzaCurso, motivo });
 
-    const cuantia = calcularCuantiaDetalle(m.ensenanzaCurso ?? "", m.reduccionTasas);
+    const cuantia = calcularSegundoPago(m);
     if (!cuantia) { excluir("No se puede calcular la tasa de su curso"); continue; }
-    if (cuantia.esExento || cuantia.total <= 0) { excluir("Exento de tasas"); continue; }
+    if (cuantia.segundoPago <= 0) { excluir("Exento de tasas"); continue; }
     if (yaPagado(m)) { excluir("Ya ha hecho el 2.º pago"); continue; }
     if (separarEmails(m.email).length === 0) { excluir("Sin correo electrónico"); continue; }
 
@@ -83,8 +84,8 @@ export function alumnosSegundoPlazo(
       ensenanzaCurso: m.ensenanzaCurso,
       especialidad: m.especialidad,
       ampliacion: !!m.ampliacion,
-      total: cuantia.total,
-      segundoPago: redondear(cuantia.total * 0.4),
+      parteAcademica: cuantia.parteAcademica,
+      segundoPago: cuantia.segundoPago,
     };
     const previo = porClave.get(clave);
     if (previo) {

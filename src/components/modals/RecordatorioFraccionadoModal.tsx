@@ -32,7 +32,7 @@ type FiltroDestinatarios = "pendientes" | "todos";
 type EstadoEnvio ={ tipo: "ok" } | { tipo: "error"; motivo: string };
 
 /**
- * Envío masivo (última semana de noviembre) del recordatorio del 2.º plazo de
+ * Envío masivo del recordatorio del 2.º plazo de
  * la tasa a quienes eligieron pago fraccionado, con el importe de cada uno.
  * Se envía uno a uno; quien ya lo recibió queda marcado en este equipo.
  */
@@ -144,7 +144,7 @@ export default function RecordatorioFraccionadoModal({ config, curso, matriculas
             <div>
               <h2 className="text-base font-semibold" style={{ color: "var(--tc-ink)" }}>Recordatorio del 2.º plazo de la tasa · Curso {curso}</h2>
               <p className="text-xs" style={{ color: "var(--tc-ink-mute)" }}>
-                Alumnos con pago fraccionado: {alumnos.length} · cada uno recibe su importe (40 % de la tasa)
+                Alumnos con pago fraccionado: {alumnos.length} · cada uno recibe su importe (50 % de la parte académica)
               </p>
             </div>
           </div>

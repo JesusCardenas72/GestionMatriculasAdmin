@@ -169,6 +169,9 @@ ${p.conFicha ? fichaAlumno(TEMA_GENERICO, nombre, textoEnsenanza(p.ensenanzaCurs
   });
 }
 
+const MODELO_046_URL =
+  "https://modelos-tributos.jccm.es/webgreco/modelos/jsp/cumplimentacion/GreJspModelo046_2012_P.jsp";
+
 /** Recordatorio del 2.º plazo de la tasa, con el importe de cada alumno. */
 export function buildRecordatorioSegundoPlazoHtml(p: {
   nombre: string;
@@ -189,7 +192,7 @@ export function buildRecordatorioSegundoPlazoHtml(p: {
           <tr>
             <td style="padding:12px 20px;border-top:1px solid ${t.borde};font-size:14px;color:#334155;line-height:1.5;">
               <strong style="color:${t.oscuro};">${textoEnsenanza(c.ensenanzaCurso, c.especialidad)}</strong>${c.ampliacion ? ` <span style="font-size:11px;color:${t.medio};font-weight:700;">(ampliación)</span>` : ""}<br>
-              <span style="font-size:12px;color:#64748b;">Tasa total ${formatoEuros(c.total)} · 1.<sup>er</sup> pago (60 %) ${formatoEuros(Math.round(c.total * 0.6 * 100) / 100)}</span>
+              <span style="font-size:12px;color:#64748b;">Parte académica de la tasa ${formatoEuros(c.parteAcademica)} · 2.º pago (50 %)</span>
             </td>
             <td style="padding:12px 20px;border-top:1px solid ${t.borde};font-size:15px;color:${t.oscuro};font-weight:800;text-align:right;white-space:nowrap;">${formatoEuros(c.segundoPago)}</td>
           </tr>`,
@@ -203,7 +206,7 @@ export function buildRecordatorioSegundoPlazoHtml(p: {
         <p style="margin:0;font-size:15px;color:#475569;line-height:1.75;">
           Le recordamos que, al haber elegido el <strong style="color:${t.oscuro};">pago fraccionado</strong> de la tasa de
           matrícula del curso ${esc(p.curso)}, durante <strong style="color:${t.oscuro};">${esc(p.plazo)}</strong>
-          debe realizar el <strong style="color:${t.oscuro};">pago del 2.º plazo</strong> (el 40 % restante de la tasa).
+          debe realizar el <strong style="color:${t.oscuro};">pago del 2.º plazo</strong> (la mitad de la parte académica de la tasa).
         </p>
       </td>
     </tr>
@@ -221,6 +224,40 @@ export function buildRecordatorioSegundoPlazoHtml(p: {
           <tr>
             <td style="padding:16px 20px;background:${t.fondo};border-top:1.5px solid ${t.borde};font-size:14px;color:${t.oscuro};font-weight:800;text-transform:uppercase;letter-spacing:0.6px;">Cantidad a pagar</td>
             <td style="padding:16px 20px;background:${t.fondo};border-top:1.5px solid ${t.borde};font-size:22px;color:${t.oscuro};font-weight:800;text-align:right;white-space:nowrap;">${formatoEuros(p.segundoPagoTotal)}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:24px 40px 0;">
+        <p style="margin:0 0 12px;font-size:15px;color:#334155;line-height:1.75;">
+          El pago se realiza mediante el <strong style="color:${t.oscuro};">Modelo 046</strong> de la Junta de Comunidades de Castilla-La Mancha:
+        </p>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px;">
+          <tr>
+            <td style="background:${t.medio};border-radius:10px;">
+              <a href="${MODELO_046_URL}" target="_blank" style="display:inline-block;padding:13px 26px;font-size:14px;font-weight:800;color:#ffffff;text-decoration:none;text-transform:uppercase;letter-spacing:0.8px;">Ir al Modelo 046 ➜</a>
+            </td>
+          </tr>
+        </table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="padding:14px 18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;color:#334155;line-height:1.7;">
+              <strong style="color:${t.oscuro};">Cómo rellenarlo:</strong>
+              <ul style="margin:8px 0 0;padding-left:18px;">
+                <li><strong>Consejería u Organismo Autónomo:</strong> CONSEJERÍA DE EDUCACIÓN, CULTURA Y DEPORTES.</li>
+                <li><strong>Órgano Gestor:</strong> DELG. PROV. DE EDUCACIÓN, CULTURA Y DEP. CIUDAD REAL.</li>
+                <li><strong>Denominación del Concepto:</strong> 2032 – PRECIO PÚBLICO DE ENSEÑANZAS DE IDIOMAS, MÚSICA, DANZA Y DISEÑO.</li>
+                <li>Pulse el botón <strong>«CUMPLIMENTAR el MODELO 046»</strong>.</li>
+                <li><strong>Fecha de devengo (pto. 2):</strong> el día en el que va a rellenar el modelo y a realizar el pago.</li>
+                <li>En la nueva ventana, introduzca los datos del pagador <strong>(ptos. 5 al 18)</strong>.</li>
+                <li><strong>Descripción (pto. 57):</strong> Enseñanzas Elementales o Profesionales de Música, especialidad y curso, y si tiene algún tipo de bonificación o exención.</li>
+                <li><strong>Total a ingresar (pto. 80):</strong> la cantidad a pagar indicada en este correo (${formatoEuros(p.segundoPagoTotal)}).</li>
+                <li><strong>Lugar de firma (pto. D):</strong> la localidad desde la que realiza el pago.</li>
+                <li><strong>Validar → Pagar (SIN CERTIFICADO ELECTRÓNICO).</strong></li>
+              </ul>
+            </td>
           </tr>
         </table>
       </td>

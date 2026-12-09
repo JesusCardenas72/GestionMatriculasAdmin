@@ -9,6 +9,16 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.39.3] - 2026-12-09
+
+### Corregido
+- **Recordatorio del 2.º plazo**: el importe se calcula ahora como en el formulario web (matriculacion-digital): la mitad de la parte académica de la tasa (curso, pendientes +20 %, convalidadas, repetidor y reducción), sin los gastos administrativos. Antes se tomaba el 40 % de la tasa total. Lo mismo para quién cuenta como «2.º pago» en Local e Informes. Límite: la matrícula de honor no se guarda en Local y no se descuenta.
+
+### Añadido
+- **Correo del recordatorio**: botón «Ir al Modelo 046» y cuadro «Cómo rellenarlo» con los datos de cada campo y el total a ingresar de ese alumno.
+
+---
+
 ## [1.39.2] - 2026-12-09
 
 ### Añadido
