@@ -27,7 +27,9 @@ interface Props {
   onCerrar: () => void;
 }
 
-type EstadoEnvio = { tipo: "ok" } | { tipo: "error"; motivo: string };
+type FiltroDestinatarios = "pendientes" | "todos";
+
+type EstadoEnvio ={ tipo: "ok" } | { tipo: "error"; motivo: string };
 
 /**
  * Envío masivo (última semana de noviembre) del recordatorio del 2.º plazo de
@@ -35,15 +37,32 @@ type EstadoEnvio = { tipo: "ok" } | { tipo: "error"; motivo: string };
  * Se envía uno a uno; quien ya lo recibió queda marcado en este equipo.
  */
 export default function RecordatorioFraccionadoModal({ config, curso, matriculas, pagos, onCerrar }: Props) {
+  const [filtro, setFiltro] = useState<FiltroDestinatarios>("pendientes");
   const { alumnos, excluidos } = useMemo(
-    () => alumnosSegundoPlazo(matriculas, (m) => !!pagoDe(m, pagos)),
-    [matriculas, pagos],
+    () => alumnosSegundoPlazo(matriculas, filtro === "pendientes" ? (m) => !!pagoDe(m, pagos) : () => false),
+    [matriculas, pagos, filtro],
   );
+  /** Alumnos cuyas matrículas fraccionadas ya tienen el 2.º pago marcado. */
+  const clavesPagadas = useMemo(() => {
+    const pagadas = new Set(matriculas.filter((m) => pagoDe(m, pagos)).map((m) => m.localId));
+    return new Set(alumnos.filter((a) => a.conceptos.every((c) => pagadas.has(c.localId))).map((a) => a.clave));
+  }, [matriculas, pagos, alumnos]);
   const [enviadosAntes, setEnviadosAntes] = useState(() => leerEnviados(curso));
   const [marcados, setMarcados] = useState<Set<string>>(
     () => new Set(alumnos.filter((a) => !enviadosAntes[a.clave]).map((a) => a.clave)),
   );
   const [vistaClave, setVistaClave] = useState<string | null>(alumnos[0]?.clave ?? null);
+
+  function cambiarFiltro(nuevo: FiltroDestinatarios) {
+    if (nuevo === filtro) return;
+    const { alumnos: lista } = alumnosSegundoPlazo(
+      matriculas,
+      nuevo === "pendientes" ? (m) => !!pagoDe(m, pagos) : () => false,
+    );
+    setFiltro(nuevo);
+    setMarcados(new Set(lista.filter((a) => !enviadosAntes[a.clave]).map((a) => a.clave)));
+    setVistaClave(lista[0]?.clave ?? null);
+  }
   const [asunto, setAsunto] = useState(asuntoRecordatorioSegundoPlazo(curso));
   const [plazo, setPlazo] = useState(plazoPorDefecto(curso));
   const [nota, setNota] = useState("");
@@ -137,6 +156,29 @@ export default function RecordatorioFraccionadoModal({ config, curso, matriculas
         <div className="flex flex-1 overflow-hidden min-h-0">
           {/* Ajustes del correo */}
           <div className="w-72 shrink-0 flex flex-col p-5 gap-4 overflow-y-auto" style={{ borderRight: "1px solid var(--tc-border)" }}>
+            <fieldset disabled={enviando} className="min-w-0">
+              <legend className={etiqueta} style={{ color: "var(--tc-ink-soft)" }}>Destinatarios</legend>
+              <label className="flex items-start gap-2 text-sm mb-1.5 cursor-pointer" style={{ color: "var(--tc-ink)" }}>
+                <input
+                  type="radio"
+                  name="filtro-destinatarios"
+                  checked={filtro === "pendientes"}
+                  onChange={() => cambiarFiltro("pendientes")}
+                  className="mt-1"
+                />
+                <span>Solo con el 2.º pago pendiente <span className="text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>(quien ya pagó no lo recibe)</span></span>
+              </label>
+              <label className="flex items-start gap-2 text-sm cursor-pointer" style={{ color: "var(--tc-ink)" }}>
+                <input
+                  type="radio"
+                  name="filtro-destinatarios"
+                  checked={filtro === "todos"}
+                  onChange={() => cambiarFiltro("todos")}
+                  className="mt-1"
+                />
+                <span>Todos los de pago fraccionado <span className="text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>(pendientes y pagados)</span></span>
+              </label>
+            </fieldset>
             <CampoAsunto value={asunto} onChange={setAsunto} disabled={enviando} />
             <div>
               <label htmlFor="plazo-pago" className={etiqueta} style={{ color: "var(--tc-ink-soft)" }}>Plazo de pago</label>
@@ -193,7 +235,9 @@ export default function RecordatorioFraccionadoModal({ config, curso, matriculas
             <ul className="flex-1 overflow-y-auto">
               {alumnos.length === 0 && (
                 <li className="p-6 text-sm text-center" style={{ color: "var(--tc-ink-mute)" }}>
-                  No hay matrículas con pago fraccionado y tasa pendiente en este curso.
+                  {filtro === "pendientes"
+                    ? "No hay matrículas con pago fraccionado y tasa pendiente en este curso."
+                    : "No hay matrículas con pago fraccionado en este curso."}
                 </li>
               )}
               {alumnos.map((a) => {
@@ -230,6 +274,11 @@ export default function RecordatorioFraccionadoModal({ config, curso, matriculas
                       <div className="text-[11px] truncate" style={{ color: "var(--tc-ink-mute)" }}>
                         {a.conceptos.map((c) => c.ensenanzaCurso + (c.ampliacion ? " (ampl.)" : "")).join(" + ")} · {a.email}
                       </div>
+                      {clavesPagadas.has(a.clave) && (
+                        <div className="text-[11px] mt-0.5 font-medium" style={{ color: "var(--tc-warn-ink)" }}>
+                          Ya ha hecho el 2.º pago
+                        </div>
+                      )}
                       {estado?.tipo === "ok" ? (
                         <div className="flex items-center gap-1 text-[11px] mt-0.5" style={{ color: "var(--tc-success-ink)" }}>
                           <CheckCircle2 className="w-3 h-3" /> Enviado ahora

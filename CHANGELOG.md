@@ -9,6 +9,14 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.39.2] - 2026-12-09
+
+### Añadido
+- **Recordatorio del 2.º plazo**: selector «Destinatarios» en la ventana: solo con el 2.º pago pendiente (por defecto, para nuevos recordatorios) o todos los de pago fraccionado (los que ya pagaron aparecen señalados).
+- **Correo del recordatorio**: al final, en letra pequeña, «Información complementaria» con la normativa del pago fraccionado (Orden 68/2022, arts. 5.5.b, 6.3 y 6.4).
+
+---
+
 ## [1.39.1] - 2026-12-04
 
 ### Añadido

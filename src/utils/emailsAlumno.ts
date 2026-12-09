@@ -247,6 +247,18 @@ export function buildRecordatorioSegundoPlazoHtml(p: {
         ${p.notaAdicional?.trim() ? `<div style="margin-top:18px;">${textoAParrafos(p.notaAdicional)}</div>` : ""}
         <p style="margin:18px 0 0;font-size:15px;color:#334155;line-height:1.75;">Un cordial saludo,<br><strong>Secretaría del CPM Marcos Redondo</strong></p>
       </td>
+    </tr>
+
+    <tr>
+      <td style="padding:24px 40px 0;">
+        <div style="border-top:1px solid #e2e8f0;padding-top:14px;font-size:11px;color:#64748b;line-height:1.6;">
+          <p style="margin:0 0 6px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">Información complementaria</p>
+          <p style="margin:0 0 6px;"><strong>Normativa:</strong> Orden 68/2022, de 25 de marzo, de la Consejería de Educación, Cultura y Deportes, publicada en el DOCM el día 1 de abril de 2022 (AÑO XLI Núm. 64).</p>
+          <p style="margin:0 0 6px;"><strong>art. 5.5.b)</strong> Fraccionado en dos pagos de igual cuantía: El primero, al formalizar la matrícula, y el segundo, entre los días 1 al 20 de diciembre.</p>
+          <p style="margin:0 0 6px;"><strong>art. 6.3</strong> El impago parcial de los precios públicos, en caso de haber optado por el pago fraccionado, motivará que el centro requiera al interesado para que en el plazo improrrogable de diez días realice el pago íntegro a que viene obligado, advirtiéndole que el impago motivará la anulación de oficio de la matrícula y la pérdida de las cantidades abonadas. A tal efecto, el centro comunicará al interesado la anulación de la matrícula en el plazo de cinco días desde la finalización del requerimiento.</p>
+          <p style="margin:0;"><strong>art. 6.4.</strong> En caso de haber cuantías pendientes de pago, la anulación o la renuncia de la matrícula, de oficio o de parte, no eximen del pago de la cuantía adeudada hasta el total de los precios públicos asociados a la matriculación, se haya optado por el pago único o fraccionado. El centro requerirá al interesado para que en el plazo de diez días realice el pago íntegro a que viene obligado, advirtiéndole que la deuda por precios públicos podrá exigirse por el procedimiento administrativo de apremio y que el alumnado con deudas pendientes de matrícula no podrá matricularse de las mismas enseñanzas en cualquier centro incluido en el ámbito de aplicación de esta orden hasta que abone la cuantía adeudada.</p>
+        </div>
+      </td>
     </tr>`;
 
   return marco({
