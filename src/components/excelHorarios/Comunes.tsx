@@ -5,7 +5,7 @@ import { AlertTriangle, CheckCircle } from "lucide-react";
 
 export function MensajeOk({ texto }: { texto: string }) {
   return (
-    <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12px] text-emerald-700 flex items-start gap-2">
+    <div className="rounded-lg border border-[var(--tc-success-border)] bg-[var(--tc-success-bg)] px-3 py-2 text-[12px] text-[var(--tc-success-ink)] flex items-start gap-2">
       <CheckCircle className="w-4 h-4 shrink-0 mt-0.5" />
       <span className="whitespace-pre-line">{texto}</span>
     </div>
@@ -14,7 +14,7 @@ export function MensajeOk({ texto }: { texto: string }) {
 
 export function MensajeError({ texto }: { texto: string }) {
   return (
-    <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700 flex items-start gap-2">
+    <div className="rounded-lg border border-[var(--tc-danger-border)] bg-[var(--tc-danger-bg)] px-3 py-2 text-[12px] text-[var(--tc-danger-ink)] flex items-start gap-2">
       <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
       <span className="whitespace-pre-line">{texto}</span>
     </div>

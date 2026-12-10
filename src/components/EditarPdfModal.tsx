@@ -226,7 +226,7 @@ export default function EditarPdfModal({
                           <img
                             src={`data:image/jpeg;base64,${m.jpgBase64}`}
                             alt={`Hoja ${n}`}
-                            className="w-full h-auto rounded shadow-sm bg-white"
+                            className="w-full h-auto rounded shadow-sm bg-[var(--tc-surface)]"
                             style={{ opacity: marcada ? 0.35 : 1 }}
                             draggable={false}
                           />

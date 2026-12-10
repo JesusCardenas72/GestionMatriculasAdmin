@@ -84,8 +84,8 @@ export function ConflictoNubeModal({
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--tc-border)] shrink-0 gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-amber-50">
-              <AlertTriangle className="w-4 h-4 text-amber-600" />
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[var(--tc-warn-bg)]">
+              <AlertTriangle className="w-4 h-4 text-[var(--tc-warn-ink)]" />
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-[var(--tc-ink)]">Conflicto con la nube</h3>
@@ -104,9 +104,9 @@ export function ConflictoNubeModal({
 
         {/* Body */}
         <div className="px-5 py-4 overflow-y-auto flex-1 space-y-4">
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-800">
+          <div className="rounded-lg border border-[var(--tc-warn-border)] bg-[var(--tc-warn-bg)] px-3 py-2.5 text-sm text-[var(--tc-warn-ink)]">
             <p className="font-medium mb-0.5">Esta matrícula ha sido modificada en la nube</p>
-            <p className="text-xs text-amber-700">
+            <p className="text-xs text-[var(--tc-warn-ink)]">
               Otro usuario actualizó los datos en Dataverse el <strong>{nubeDate}</strong>.
               {hayDiferencias
                 ? " Los campos resaltados en naranja difieren entre tu versión local y la de la nube."
@@ -126,10 +126,10 @@ export function ConflictoNubeModal({
                 </thead>
                 <tbody className="divide-y divide-[var(--tc-border-soft)]">
                   {camposDiferentes.map((c) => (
-                    <tr key={c.label} className="bg-amber-50/50">
+                    <tr key={c.label} className="bg-[var(--tc-warn-bg)]/50">
                       <td className="px-3 py-1.5 text-[var(--tc-ink-mute)]">{c.label}</td>
                       <td className="px-3 py-1.5 text-[var(--tc-ink)] font-medium">{fmt(c.local, c.tipo)}</td>
-                      <td className="px-3 py-1.5 text-amber-700 font-medium">{fmt(c.nube, c.tipo)}</td>
+                      <td className="px-3 py-1.5 text-[var(--tc-warn-ink)] font-medium">{fmt(c.nube, c.tipo)}</td>
                     </tr>
                   ))}
                 </tbody>

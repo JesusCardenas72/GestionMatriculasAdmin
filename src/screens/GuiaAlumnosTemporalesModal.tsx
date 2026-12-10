@@ -34,8 +34,8 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
         {/* Body */}
         <div className="px-6 py-6 overflow-y-auto space-y-4 flex-1">
           {/* Introducción */}
-          <div className="rounded-lg bg-blue-50 border border-blue-200 p-4">
-            <p className="text-[13px] text-blue-900 leading-relaxed">
+          <div className="rounded-lg bg-[var(--tc-info-bg)] border border-[var(--tc-info-border)] p-4">
+            <p className="text-[13px] text-[var(--tc-info-ink)] leading-relaxed">
               <strong>Para qué sirve esta guía:</strong> el proceso de alumnos fantasma se usa una vez al año, durante la matriculación. Aquí está todo el flujo de principio a fin. Todo se hace en <strong>Horarios → Excel de Horarios</strong>, cuyos apartados van numerados en el orden en que se trabaja.
             </p>
           </div>
@@ -82,7 +82,7 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
                 <p className="text-[12px] text-[var(--tc-ink-mute)] mt-2 italic">Se generan: PDTE. 1 — Canto EP1, PDTE. 2 — Canto EP1…</p>
               </div>
 
-              <div className="border-l-4 border-blue-400 pl-3 py-1">
+              <div className="border-l-4 border-[var(--tc-info-border)] pl-3 py-1">
                 <h4 className="text-sm font-semibold text-[var(--tc-ink)] mb-2">Opción B — Importar desde Excel o CSV</h4>
                 <p className="text-[13px] text-[var(--tc-ink-soft)] mb-2">Pulsa <strong>«Importar desde Excel o CSV»</strong>. El archivo debe tener una primera fila con estas 4 columnas:</p>
                 <div className="bg-[var(--tc-bg-panel)] rounded p-2 mb-2 overflow-x-auto">
@@ -131,7 +131,7 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
               ✓ Los alumnos fantasma salen con <strong>fondo naranja</strong><br />
               ✓ Los profesores rellenan el horario (profesor, aula, día, horas) usando desplegables
             </div>
-            <div className="rounded bg-green-50 border border-green-200 p-2 text-[12px] text-green-900">
+            <div className="rounded bg-[var(--tc-success-bg)] border border-[var(--tc-success-border)] p-2 text-[12px] text-[var(--tc-success-ink)]">
               Cada vez que generas el Excel, los alumnos fantasma que ya tengan una <strong>matrícula real vinculada</strong> (en Local) se <strong>sustituyen</strong> por ella y <strong>heredan su horario</strong>. Las clases que ya rellenó el profesorado se <strong>conservan intactas</strong>. No hay un paso aparte de «ejecutar» ni de «fusionar».
             </div>
           </Seccion>
@@ -149,10 +149,10 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
               <li>Al final, <strong>debajo de Provincia</strong>, está el desplegable <strong>«Sustituye al alumno fantasma»</strong></li>
               <li>Elige el alumno fantasma (solo muestra los pendientes del mismo curso y especialidad)</li>
             </ol>
-            <div className="rounded bg-blue-50 border border-blue-200 p-2 text-[12px] text-blue-900 mt-3">
-              El alumno fantasma pasa a estado <span className="font-bold text-blue-600">Vinculado</span>. Se convierte en <span className="font-bold text-slate-500">Sustituido</span> al generar el Excel (apartado 2).
+            <div className="rounded bg-[var(--tc-info-bg)] border border-[var(--tc-info-border)] p-2 text-[12px] text-[var(--tc-info-ink)] mt-3">
+              El alumno fantasma pasa a estado <span className="font-bold text-[var(--tc-info-ink)]">Vinculado</span>. Se convierte en <span className="font-bold text-[var(--tc-ink-soft)]">Sustituido</span> al generar el Excel (apartado 2).
             </div>
-            <div className="rounded bg-amber-50 border border-amber-200 p-2 text-[12px] text-amber-900 mt-2 flex gap-2">
+            <div className="rounded bg-[var(--tc-warn-bg)] border border-[var(--tc-warn-border)] p-2 text-[12px] text-[var(--tc-warn-ink)] mt-2 flex gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>El selector solo aparece dentro del <strong>rango de fechas</strong> que fijes en el apartado 1, en <strong>«Sustitución por alumnado real»</strong> («Mostrar selector desde … hasta»). Fuera de ese rango no se muestra; puedes cambiar las fechas cuando quieras.</span>
             </div>
@@ -173,7 +173,7 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
               <li>Al lado está el botón <strong>Historial de envíos</strong>, con los correos de horarios enviados.</li>
               <li>Puedes repetir el ciclo: cada nuevo Excel relleno se añade al historial sin borrar lo anterior.</li>
             </ul>
-            <div className="rounded bg-blue-50 border border-blue-200 p-2 text-[12px] text-blue-900 mt-3">
+            <div className="rounded bg-[var(--tc-info-bg)] border border-[var(--tc-info-border)] p-2 text-[12px] text-[var(--tc-info-ink)] mt-3">
               El envío de horarios por email se hace desde <strong>Horarios → Horarios Individuales</strong> (etiquetas <strong>NUEVO</strong> y <strong>FANTASMA</strong>, filtros y selección por grupo).
             </div>
           </Seccion>
@@ -189,12 +189,12 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
               La app <strong>recuerda sola</strong> todos los horarios. Cada vez que generas o cargas un Excel de horarios, guarda internamente lo que han rellenado los profesores (por curso escolar). Así, al generar un Excel nuevo, <strong>los horarios ya conocidos se rellenan automáticamente</strong> y los alumnos fantasma sustituidos <strong>heredan</strong> el horario de su plaza.
             </p>
 
-            <div className="rounded bg-green-50 border border-green-200 p-3 mb-3">
-              <h4 className="text-sm font-semibold text-green-900 mb-1 flex items-center gap-1.5">
+            <div className="rounded bg-[var(--tc-success-bg)] border border-[var(--tc-success-border)] p-3 mb-3">
+              <h4 className="text-sm font-semibold text-[var(--tc-success-ink)] mb-1 flex items-center gap-1.5">
                 <CheckCircle className="w-4 h-4" />
                 Tus datos están seguros
               </h4>
-              <p className="text-[12px] text-green-800">
+              <p className="text-[12px] text-[var(--tc-success-ink)]">
                 Cada carga y cada generación quedan en el <strong>Historial de horarios</strong>. Al cargar un Excel, sus horarios <strong>pasan a ser los guardados</strong> (lo que no venga en él se quita), pero el estado anterior <strong>se conserva</strong> en el historial y puedes restaurarlo cuando quieras. Por eso conviene cargar siempre el Excel completo, no uno parcial.
               </p>
             </div>
@@ -209,7 +209,7 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
               <li><strong>Restaurar:</strong> vuelve al estado de cualquier momento anterior. Se crea una entrada nueva de «Restauración» (no se pierde nada).</li>
               <li><strong>Eliminar:</strong> borra una entrada concreta del histórico si ya no la necesitas.</li>
             </ul>
-            <div className="rounded bg-blue-50 border border-blue-200 p-2 text-[12px] text-blue-900 mt-3">
+            <div className="rounded bg-[var(--tc-info-bg)] border border-[var(--tc-info-border)] p-2 text-[12px] text-[var(--tc-info-ink)] mt-3">
               El único borrado de horarios es <strong>manual desde aquí</strong>. Mientras no lo hagas tú, todos los estados se pueden recuperar.
             </div>
           </Seccion>
@@ -234,22 +234,22 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
               <li>Comprueba el resumen («se cambiarán N clases») y pulsa <strong>«Aplicar sustituciones»</strong></li>
             </ol>
 
-            <div className="rounded bg-blue-50 border border-blue-200 p-3 mb-3">
-              <h4 className="text-sm font-semibold text-blue-900 mb-1 flex items-center gap-1.5">
+            <div className="rounded bg-[var(--tc-info-bg)] border border-[var(--tc-info-border)] p-3 mb-3">
+              <h4 className="text-sm font-semibold text-[var(--tc-info-ink)] mb-1 flex items-center gap-1.5">
                 <UserCog className="w-4 h-4" />
                 Qué cambia exactamente
               </h4>
-              <p className="text-[12px] text-blue-800">
+              <p className="text-[12px] text-[var(--tc-info-ink)]">
                 El nombre del profesor está en <strong>dos sitios a la vez</strong> y la sustitución toca los dos: (1) <strong>las clases ya guardadas</strong> de este curso, que es lo que se vuelca al Excel cuando lo generas; y (2) <strong>la lista del desplegable «Profesor»</strong>, de donde sale quien se va y entra quien llega.
               </p>
             </div>
 
-            <div className="rounded bg-amber-50 border border-amber-200 p-3 mb-3">
-              <h4 className="text-sm font-semibold text-amber-900 mb-1 flex items-center gap-1.5">
+            <div className="rounded bg-[var(--tc-warn-bg)] border border-[var(--tc-warn-border)] p-3 mb-3">
+              <h4 className="text-sm font-semibold text-[var(--tc-warn-ink)] mb-1 flex items-center gap-1.5">
                 <AlertCircle className="w-4 h-4" />
                 Por qué no vale con borrarlo de la lista
               </h4>
-              <p className="text-[12px] text-amber-800">
+              <p className="text-[12px] text-[var(--tc-warn-ink)]">
                 Si solo lo borras en <strong>«Ver profesorado»</strong>, las clases guardadas <strong>siguen con el nombre antiguo</strong>. En el Excel esas celdas salen con un profesor que ya no está en el desplegable (Excel las da por no válidas) y, al cargar el Excel de vuelta, te pedirá corregir <strong>uno por uno</strong> todos esos nombres.
               </p>
             </div>
@@ -263,7 +263,7 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
               <li><strong>Un profesor nuevo del todo</strong> se puede escribir directamente aquí; no hace falta volver a cargar el archivo de profesorado.</li>
             </ul>
 
-            <div className="rounded bg-green-50 border border-green-200 p-2 text-[12px] text-green-900">
+            <div className="rounded bg-[var(--tc-success-bg)] border border-[var(--tc-success-border)] p-2 text-[12px] text-[var(--tc-success-ink)]">
               Después de sustituir, <strong>genera otra vez el Excel (apartado 2)</strong>: verás las clases del profesor antiguo ya a nombre del nuevo, sin celdas marcadas como erróneas.
             </div>
           </Seccion>
@@ -328,11 +328,11 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
           </Seccion>
 
           {/* Tips */}
-          <div className="rounded-lg bg-green-50 border border-green-200 p-4 flex gap-3">
-            <Lightbulb className="w-5 h-5 shrink-0 text-green-600 mt-0.5" />
+          <div className="rounded-lg bg-[var(--tc-success-bg)] border border-[var(--tc-success-border)] p-4 flex gap-3">
+            <Lightbulb className="w-5 h-5 shrink-0 text-[var(--tc-success-ink)] mt-0.5" />
             <div>
-              <h4 className="text-sm font-semibold text-green-900 mb-1">Consejo</h4>
-              <p className="text-[13px] text-green-800">
+              <h4 className="text-sm font-semibold text-[var(--tc-success-ink)] mb-1">Consejo</h4>
+              <p className="text-[13px] text-[var(--tc-success-ink)]">
                 Los ciclos se pueden repetir: si después llegan más matrículas, vincúlalas en Local y vuelve a generar el Excel (apartado 2: sustituye y fusiona de una vez). Cada Excel relleno que cargues se añade al Historial de horarios.
               </p>
             </div>
@@ -405,19 +405,19 @@ function EstadosTemporales() {
         </div>
         <p className="text-[11px] text-orange-800">Esperando matrícula real</p>
       </div>
-      <div className="rounded p-2 bg-blue-50 border border-blue-200">
+      <div className="rounded p-2 bg-[var(--tc-info-bg)] border border-[var(--tc-info-border)]">
         <div className="flex items-center gap-1.5 mb-1">
-          <AlertCircle className="w-4 h-4 text-blue-600" />
-          <span className="text-xs font-bold text-blue-900">Vinculado</span>
+          <AlertCircle className="w-4 h-4 text-[var(--tc-info-ink)]" />
+          <span className="text-xs font-bold text-[var(--tc-info-ink)]">Vinculado</span>
         </div>
-        <p className="text-[11px] text-blue-800">Matrícula real apuntando</p>
+        <p className="text-[11px] text-[var(--tc-info-ink)]">Matrícula real apuntando</p>
       </div>
-      <div className="rounded p-2 bg-slate-50 border border-slate-200">
+      <div className="rounded p-2 bg-[var(--tc-bg)] border border-[var(--tc-border)]">
         <div className="flex items-center gap-1.5 mb-1">
-          <CheckCircle className="w-4 h-4 text-slate-600" />
-          <span className="text-xs font-bold text-slate-900">Sustituido</span>
+          <CheckCircle className="w-4 h-4 text-[var(--tc-ink-soft)]" />
+          <span className="text-xs font-bold text-[var(--tc-ink)]">Sustituido</span>
         </div>
-        <p className="text-[11px] text-slate-800">Sustitución ejecutada</p>
+        <p className="text-[11px] text-[var(--tc-ink)]">Sustitución ejecutada</p>
       </div>
     </div>
   );
@@ -428,14 +428,14 @@ function Problema({ síntoma, causa, solución }: { síntoma: string; causa: str
     <div className="rounded border border-[var(--tc-border)] p-2 bg-[var(--tc-bg-panel)]">
       <div className="text-[12px] space-y-1">
         <div>
-          <span className="font-bold text-red-600">Síntoma:</span>{" "}
+          <span className="font-bold text-[var(--tc-danger-ink)]">Síntoma:</span>{" "}
           <span className="text-[var(--tc-ink-soft)]">{síntoma}</span>
         </div>
         <div>
-          <span className="font-bold text-amber-600">Causa:</span> <span className="text-[var(--tc-ink-soft)]">{causa}</span>
+          <span className="font-bold text-[var(--tc-warn-ink)]">Causa:</span> <span className="text-[var(--tc-ink-soft)]">{causa}</span>
         </div>
         <div>
-          <span className="font-bold text-green-600">Solución:</span>{" "}
+          <span className="font-bold text-[var(--tc-success-ink)]">Solución:</span>{" "}
           <span className="text-[var(--tc-ink-soft)]">{solución}</span>
         </div>
       </div>

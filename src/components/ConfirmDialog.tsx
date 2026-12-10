@@ -49,7 +49,7 @@ export default function ConfirmDialog({
         style={{ background: "var(--tc-surface)", border: "1px solid var(--tc-border)" }}
       >
         <div className="flex items-start gap-3">
-          <AlertTriangle className="w-6 h-6 text-amber-500 mt-0.5" />
+          <AlertTriangle className="w-6 h-6 text-[var(--tc-warn-ink)] mt-0.5" />
           <div className="flex-1">
             <h3 className="text-lg font-semibold" style={{ color: "var(--tc-ink)" }}>{title}</h3>
             <p className="mt-2 text-sm whitespace-pre-wrap" style={{ color: "var(--tc-ink-soft)" }}>

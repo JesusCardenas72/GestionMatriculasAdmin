@@ -1428,7 +1428,7 @@ export default function LocalScreen({ config }: Props) {
                   </button>
                 )}
                 {subirTodoError && (
-                  <p className="text-xs text-red-500 text-center">{subirTodoError}</p>
+                  <p className="text-xs text-[var(--tc-danger-ink)] text-center">{subirTodoError}</p>
                 )}
                 <button
                   onClick={() => void handleDescargarTodo()}
@@ -1457,7 +1457,7 @@ export default function LocalScreen({ config }: Props) {
                   )}
                 </button>
                 {descargarTodoError && (
-                  <p className="text-xs text-red-500 text-center">{descargarTodoError}</p>
+                  <p className="text-xs text-[var(--tc-danger-ink)] text-center">{descargarTodoError}</p>
                 )}
               </div>
             )}

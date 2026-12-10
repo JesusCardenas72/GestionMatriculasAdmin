@@ -451,7 +451,7 @@ function SolicitudRow({ solicitud: s, numero: numeroAmpliacion, isSelected, onSe
             {s.nombre} {s.apellidos}
           </span>
           {s.repetidor && (
-            <span className="shrink-0 px-1 py-px rounded text-[9px] font-bold bg-red-100 text-red-600">REP</span>
+            <span className="shrink-0 px-1 py-px rounded text-[9px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)]">REP</span>
           )}
           {s.tieneConvalidacion && (
             <span className="shrink-0 px-1 py-px rounded text-[9px] font-bold bg-violet-100 text-violet-600">CONV</span>
@@ -494,7 +494,7 @@ function SolicitudRow({ solicitud: s, numero: numeroAmpliacion, isSelected, onSe
                 <span className="text-xs truncate" style={{ color: "var(--tc-ink-mute)" }}>{s.especialidad}</span>
               )}
               {s.repetidor && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-600 border border-red-200">REPETIDOR</span>
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">REPETIDOR</span>
               )}
               {s.tieneConvalidacion && (
                 <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-600 border border-violet-200">CONVALIDACIÓN</span>

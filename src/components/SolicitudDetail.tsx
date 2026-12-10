@@ -876,7 +876,7 @@ export default function SolicitudDetail({
             />
           )}
           {solicitud.repetidor && (
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-600 border border-red-200">
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">
               REPETIDOR
             </span>
           )}
@@ -1231,7 +1231,7 @@ export default function SolicitudDetail({
             </div>
           )}
           {asignaturasQuery.isError && (
-            <div className="flex items-center gap-2 text-sm text-red-600">
+            <div className="flex items-center gap-2 text-sm text-[var(--tc-danger-ink)]">
               <AlertCircle className="w-4 h-4" /> Error al cargar las asignaturas
             </div>
           )}
@@ -1336,7 +1336,7 @@ export default function SolicitudDetail({
                 Guardar cambios
               </button>
               {guardarMutation.error && (
-                <span className="text-xs text-red-600">{(guardarMutation.error as Error).message}</span>
+                <span className="text-xs text-[var(--tc-danger-ink)]">{(guardarMutation.error as Error).message}</span>
               )}
             </div>
           )}
@@ -1378,7 +1378,7 @@ export default function SolicitudDetail({
                 lineHeight: 1.55,
               }}
             />
-            {validationError && <p className="mt-1 text-xs text-red-600">{validationError}</p>}
+            {validationError && <p className="mt-1 text-xs text-[var(--tc-danger-ink)]">{validationError}</p>}
           </div>
         </div>
 
@@ -1417,12 +1417,12 @@ export default function SolicitudDetail({
               </div>
             )}
             {pdfQuery.error && !pdfVacio && !localPdfBase64 && (
-              <div className="p-4 text-sm text-red-600 flex items-start gap-2">
+              <div className="p-4 text-sm text-[var(--tc-danger-ink)] flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                 <div>
                   <div>{(pdfQuery.error as Error).message}</div>
                   {pdfQuery.error instanceof FlowError && pdfQuery.error.body && (
-                    <pre className="mt-1 text-xs text-red-500 whitespace-pre-wrap break-all">{pdfQuery.error.body}</pre>
+                    <pre className="mt-1 text-xs text-[var(--tc-danger-ink)] whitespace-pre-wrap break-all">{pdfQuery.error.body}</pre>
                   )}
                 </div>
               </div>
@@ -1470,7 +1470,7 @@ export default function SolicitudDetail({
           </button>
         )}
         {(mutation.error || borrarMutation.error) && (
-          <span className="text-xs text-red-600 mr-auto flex items-center gap-1">
+          <span className="text-xs text-[var(--tc-danger-ink)] mr-auto flex items-center gap-1">
             <AlertCircle className="w-3.5 h-3.5" />
             {((mutation.error ?? borrarMutation.error) as Error).message}
           </span>

@@ -69,7 +69,7 @@ export default function PdfViewer({ contentBase64, fileName, pagina }: Props) {
   }, [url]);
 
   return (
-    <div ref={containerRef} className="border border-slate-200 rounded-lg overflow-hidden bg-slate-100 w-full h-full">
+    <div ref={containerRef} className="border border-[var(--tc-border)] rounded-lg overflow-hidden bg-[var(--tc-bg-panel)] w-full h-full">
       {url ? (
         <iframe
           src={urlConAjuste(url, pagina)}
@@ -78,7 +78,7 @@ export default function PdfViewer({ contentBase64, fileName, pagina }: Props) {
           style={{ height: "100%", border: "none" }}
         />
       ) : (
-        <div className="flex items-center gap-2 text-sm text-slate-500 p-4">
+        <div className="flex items-center gap-2 text-sm text-[var(--tc-ink-soft)] p-4">
           <Loader2 className="w-4 h-4 animate-spin" /> Cargando PDF...
         </div>
       )}

@@ -112,7 +112,7 @@ export default function CorreosEnviadosAmpliacionModal({ envios, alumno, onCerra
               <iframe
                 srcDoc={envio.emailHtml}
                 title="Correo enviado"
-                className="w-full rounded-xl shadow bg-white"
+                className="w-full rounded-xl shadow bg-[var(--tc-surface)]"
                 style={{ minHeight: 640, border: "1px solid var(--tc-border)" }}
                 sandbox="allow-same-origin"
               />

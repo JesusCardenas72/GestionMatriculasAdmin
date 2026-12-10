@@ -181,12 +181,12 @@ export default function LocalEditModal({ matricula, isSaving, onClose, onSave }:
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+      <div className="bg-[var(--tc-surface)] rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-200">
+        <div className="flex items-start justify-between px-6 py-4 border-b border-[var(--tc-border)]">
           <div>
-            <h2 className="text-lg font-semibold text-slate-800">Editar matrícula local</h2>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <h2 className="text-lg font-semibold text-[var(--tc-ink)]">Editar matrícula local</h2>
+            <p className="text-sm text-[var(--tc-ink-soft)] mt-0.5">
               {matricula.nombre} {matricula.apellidos} · {matricula.ensenanzaCurso}
               {especialidad ? ` · ${especialidad}` : ""}
             </p>
@@ -194,14 +194,14 @@ export default function LocalEditModal({ matricula, isSaving, onClose, onSave }:
           <button
             onClick={onClose}
             disabled={isSaving}
-            className="p-1 rounded-md text-slate-400 hover:bg-slate-100 disabled:opacity-50"
+            className="p-1 rounded-md text-[var(--tc-ink-mute)] hover:bg-[var(--tc-bg-panel)] disabled:opacity-50"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-slate-200 px-6">
+        <div className="flex border-b border-[var(--tc-border)] px-6">
           {(["datos", "asignaturas"] as Tab[]).map((t) => (
             <button
               key={t}
@@ -210,7 +210,7 @@ export default function LocalEditModal({ matricula, isSaving, onClose, onSave }:
                 "px-4 py-2.5 text-sm font-medium border-b-2 transition-colors -mb-px " +
                 (tab === t
                   ? "border-indigo-600 text-indigo-600"
-                  : "border-transparent text-slate-500 hover:text-slate-700")
+                  : "border-transparent text-[var(--tc-ink-soft)] hover:text-[var(--tc-ink)]")
               }
             >
               {t === "datos" ? "Datos" : `Asignaturas (${listaVisible.length})`}
@@ -320,14 +320,14 @@ export default function LocalEditModal({ matricula, isSaving, onClose, onSave }:
                     />
                   </div>
                   <div className="col-span-2">
-                    <label className="block text-xs text-slate-500 mb-1">
+                    <label className="block text-xs text-[var(--tc-ink-soft)] mb-1">
                       Observaciones / Documentación faltante
                     </label>
                     <textarea
                       value={form.docFaltante}
                       onChange={(e) => setField("docFaltante", e.target.value)}
                       rows={3}
-                      className="w-full text-sm border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                      className="w-full text-sm border border-[var(--tc-border)] rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
                     />
                   </div>
                 </div>
@@ -338,23 +338,23 @@ export default function LocalEditModal({ matricula, isSaving, onClose, onSave }:
           {tab === "asignaturas" && (
             <div className="space-y-3">
               {listaVisible.length === 0 && !showAdd && (
-                <p className="text-sm text-slate-400 italic">Sin asignaturas</p>
+                <p className="text-sm text-[var(--tc-ink-mute)] italic">Sin asignaturas</p>
               )}
 
               {listaVisible.map((item) => (
                 <div
                   key={item.localId}
-                  className="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50"
+                  className="flex items-center gap-3 p-3 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)]"
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-slate-800 truncate">{item.nombre}</p>
+                    <p className="text-sm font-medium text-[var(--tc-ink)] truncate">{item.nombre}</p>
                   </div>
                   <select
                     value={item.estado}
                     onChange={(e) =>
                       cambiarEstadoAsig(item.localId, Number(e.target.value) as EstadoAsignatura)
                     }
-                    className="text-xs border border-slate-300 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                    className="text-xs border border-[var(--tc-border)] rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-[var(--tc-surface)]"
                   >
                     {Object.entries(ESTADO_ASIGNATURA).map(([, val]) => (
                       <option key={val} value={val}>
@@ -364,7 +364,7 @@ export default function LocalEditModal({ matricula, isSaving, onClose, onSave }:
                   </select>
                   <button
                     onClick={() => eliminarAsig(item.localId)}
-                    className="p-1 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                    className="p-1 rounded-md text-[var(--tc-ink-mute)] hover:text-[var(--tc-danger-ink)] hover:bg-[var(--tc-danger-bg)] transition-colors"
                     title="Eliminar asignatura"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -381,7 +381,7 @@ export default function LocalEditModal({ matricula, isSaving, onClose, onSave }:
                       setAddEstado(Number(e.target.value) as EstadoAsignatura);
                       setAddCodigo("");
                     }}
-                    className="w-full text-sm border border-slate-300 rounded-md px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                    className="w-full text-sm border border-[var(--tc-border)] rounded-md px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-[var(--tc-surface)]"
                   >
                     {Object.entries(ESTADO_ASIGNATURA).map(([, val]) => (
                       <option key={val} value={val}>
@@ -391,7 +391,7 @@ export default function LocalEditModal({ matricula, isSaving, onClose, onSave }:
                   </select>
 
                   {!especialidad ? (
-                    <p className="text-xs text-amber-600">
+                    <p className="text-xs text-[var(--tc-warn-ink)]">
                       La matrícula no tiene especialidad definida.
                     </p>
                   ) : (
@@ -399,7 +399,7 @@ export default function LocalEditModal({ matricula, isSaving, onClose, onSave }:
                       <select
                         value={addCodigo}
                         onChange={(e) => setAddCodigo(e.target.value)}
-                        className="w-full text-sm border border-slate-300 rounded-md px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                        className="w-full text-sm border border-[var(--tc-border)] rounded-md px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-[var(--tc-surface)]"
                       >
                         <option value="">— Selecciona una asignatura —</option>
                         {gruposCatalogo.map((g) => (
@@ -413,7 +413,7 @@ export default function LocalEditModal({ matricula, isSaving, onClose, onSave }:
                         ))}
                       </select>
                       {catalogoFiltrado.length === 0 && (
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-[var(--tc-ink-soft)]">
                           No hay asignaturas disponibles para añadir.
                         </p>
                       )}
@@ -433,7 +433,7 @@ export default function LocalEditModal({ matricula, isSaving, onClose, onSave }:
                         setShowAdd(false);
                         setAddCodigo("");
                       }}
-                      className="px-3 py-1.5 text-sm rounded-md text-slate-600 hover:bg-slate-100"
+                      className="px-3 py-1.5 text-sm rounded-md text-[var(--tc-ink-soft)] hover:bg-[var(--tc-bg-panel)]"
                     >
                       Cancelar
                     </button>
@@ -452,12 +452,12 @@ export default function LocalEditModal({ matricula, isSaving, onClose, onSave }:
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-2 px-6 py-4 border-t border-slate-200">
+        <div className="flex justify-end gap-2 px-6 py-4 border-t border-[var(--tc-border)]">
           <button
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="px-4 py-2 text-sm rounded-md text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            className="px-4 py-2 text-sm rounded-md text-[var(--tc-ink)] hover:bg-[var(--tc-bg-panel)] disabled:opacity-50"
           >
             Cancelar
           </button>
@@ -478,7 +478,7 @@ export default function LocalEditModal({ matricula, isSaving, onClose, onSave }:
 function FieldGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
+      <h3 className="text-xs font-semibold text-[var(--tc-ink-soft)] uppercase tracking-wide mb-2">
         {label}
       </h3>
       {children}
@@ -506,16 +506,16 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <label className="block text-xs text-slate-500 mb-1">
+      <label className="block text-xs text-[var(--tc-ink-soft)] mb-1">
         {label}
-        {required && <span className="text-red-500 ml-0.5">*</span>}
+        {required && <span className="text-[var(--tc-danger-ink)] ml-0.5">*</span>}
         {extra}
       </label>
       <input
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full text-sm border border-slate-300 rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        className="w-full text-sm border border-[var(--tc-border)] rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
       />
     </div>
   );
@@ -540,9 +540,9 @@ function SelectField({
   return (
     <div className={className}>
       <div className="flex items-center gap-2 mb-1">
-        <label className="block text-xs text-slate-500">{label}</label>
+        <label className="block text-xs text-[var(--tc-ink-soft)]">{label}</label>
         {editado && (
-          <span className="text-xs font-semibold text-red-600 bg-red-100 px-1.5 py-0.5 rounded">
+          <span className="text-xs font-semibold text-[var(--tc-danger-ink)] bg-[var(--tc-danger-bg)] px-1.5 py-0.5 rounded">
             Editado
           </span>
         )}
@@ -553,8 +553,8 @@ function SelectField({
         className={
           "w-full text-sm border rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 transition-colors " +
           (editado
-            ? "border-red-400 bg-red-50 focus:ring-red-400"
-            : "border-slate-300 bg-white focus:ring-indigo-500")
+            ? "border-[var(--tc-danger-border)] bg-[var(--tc-danger-bg)] focus:ring-red-400"
+            : "border-[var(--tc-border)] bg-[var(--tc-surface)] focus:ring-indigo-500")
         }
       >
         <option value="">—</option>
@@ -578,12 +578,12 @@ function CheckField({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+    <label className="flex items-center gap-2 text-sm text-[var(--tc-ink)] cursor-pointer">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+        className="rounded border-[var(--tc-border)] text-indigo-600 focus:ring-indigo-500"
       />
       {label}
     </label>

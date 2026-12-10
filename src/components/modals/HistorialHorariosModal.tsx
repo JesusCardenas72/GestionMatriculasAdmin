@@ -18,19 +18,19 @@ export function HistorialHorariosModal({ curso, onClose, onActivar, activoId }: 
       onClick={() => onClose()}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col overflow-hidden max-h-[85vh]"
+        className="bg-[var(--tc-surface)] rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col overflow-hidden max-h-[85vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 shrink-0 gap-3">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--tc-border-soft)] shrink-0 gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Clock className="w-5 h-5 shrink-0 text-slate-500" />
-            <h3 className="text-sm font-bold text-[#1b1b24]">
+            <Clock className="w-5 h-5 shrink-0 text-[var(--tc-ink-soft)]" />
+            <h3 className="text-sm font-bold text-[var(--tc-ink)]">
               Historial de horarios — Curso {curso}
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-[var(--tc-bg-panel)] text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink-soft)] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -45,10 +45,10 @@ export function HistorialHorariosModal({ curso, onClose, onActivar, activoId }: 
           />
         </div>
 
-        <div className="flex items-center justify-end gap-3 px-5 py-3 border-t border-slate-100 bg-slate-50/60 shrink-0">
+        <div className="flex items-center justify-end gap-3 px-5 py-3 border-t border-[var(--tc-border-soft)] bg-[var(--tc-bg)]/60 shrink-0">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-sm font-semibold text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
+            className="px-4 py-2 text-sm font-semibold text-[var(--tc-ink-soft)] rounded-lg hover:bg-[var(--tc-bg-panel)] transition-colors"
           >
             Cerrar
           </button>

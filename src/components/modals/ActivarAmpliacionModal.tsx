@@ -446,7 +446,7 @@ export default function ActivarAmpliacionModal({
               <iframe
                 srcDoc={emailHtml}
                 title="Vista previa del email"
-                className="w-full rounded-xl shadow bg-white"
+                className="w-full rounded-xl shadow bg-[var(--tc-surface)]"
                 style={{ minHeight: 620, border: "1px solid var(--tc-border)" }}
                 sandbox="allow-same-origin"
               />

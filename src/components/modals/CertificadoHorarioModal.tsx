@@ -127,7 +127,7 @@ export function CertificadoHorarioModal({ alumno, nombreInicial, dniInicial, avi
         <div className="flex-1 flex min-h-0">
           <div className="w-72 shrink-0 p-4 flex flex-col gap-3 border-r border-[var(--tc-border-soft)] overflow-y-auto">
             {aviso && (
-              <div className="flex gap-2 p-2.5 rounded-lg text-xs bg-amber-50 text-amber-800 border border-amber-200">
+              <div className="flex gap-2 p-2.5 rounded-lg text-xs bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)] border border-[var(--tc-warn-border)]">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>{aviso}</span>
               </div>
@@ -201,7 +201,7 @@ export function CertificadoHorarioModal({ alumno, nombreInicial, dniInicial, avi
               </p>
             )}
 
-            {error && <p className="text-xs text-red-600">{error}</p>}
+            {error && <p className="text-xs text-[var(--tc-danger-ink)]">{error}</p>}
             <div className="mt-auto pt-2 flex flex-col gap-2">
               <button
                 type="button"
@@ -223,7 +223,7 @@ export function CertificadoHorarioModal({ alumno, nombreInicial, dniInicial, avi
               </button>
             </div>
           </div>
-          <iframe title="Vista previa del certificado" src={htmlUrl} className="flex-1 border-0 bg-white min-h-0" />
+          <iframe title="Vista previa del certificado" src={htmlUrl} className="flex-1 border-0 bg-[var(--tc-surface)] min-h-0" />
         </div>
       </div>
     </div>

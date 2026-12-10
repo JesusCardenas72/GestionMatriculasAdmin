@@ -1217,13 +1217,13 @@ export default function ProfesoradoScreen({ config }: Props) {
           </div>
 
           {mensaje && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 flex items-start gap-2">
+            <div className="rounded-xl border border-[var(--tc-success-border)] bg-[var(--tc-success-bg)] px-4 py-3 text-sm text-[var(--tc-success-ink)] flex items-start gap-2">
               <CheckCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span className="whitespace-pre-line">{mensaje}</span>
             </div>
           )}
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-start gap-2">
+            <div className="rounded-xl border border-[var(--tc-danger-border)] bg-[var(--tc-danger-bg)] px-4 py-3 text-sm text-[var(--tc-danger-ink)] flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span className="whitespace-pre-line">{error}</span>
             </div>

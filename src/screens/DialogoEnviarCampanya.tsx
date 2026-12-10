@@ -423,7 +423,7 @@ export function DialogoEnviarCampanya() {
                   {adjuntoPersonalizado ? (
                     <div className="flex items-center gap-1.5 min-w-0 flex-1">
                       <span className="truncate text-[11px]" style={{ color: "var(--tc-ink)" }}>{adjuntoPersonalizado.nombre}</span>
-                      <button type="button" disabled={enviando} onClick={() => setAdjuntoPersonalizado(null)} className="shrink-0 p-0.5 rounded hover:text-red-500 transition disabled:opacity-40" style={{ color: "var(--tc-ink-mute)" }}>
+                      <button type="button" disabled={enviando} onClick={() => setAdjuntoPersonalizado(null)} className="shrink-0 p-0.5 rounded hover:text-[var(--tc-danger-ink)] transition disabled:opacity-40" style={{ color: "var(--tc-ink-mute)" }}>
                         <X className="w-3 h-3" />
                       </button>
                     </div>
@@ -477,12 +477,12 @@ export function DialogoEnviarCampanya() {
         ) : (
           <div className="space-y-3">
             <div className="flex gap-4">
-              <div className="flex items-center gap-2 text-emerald-600">
+              <div className="flex items-center gap-2 text-[var(--tc-success-ink)]">
                 <CheckCircle2 className="w-5 h-5" />
                 <span className="text-sm font-semibold">{ok} enviados</span>
               </div>
               {fail > 0 && (
-                <div className="flex items-center gap-2 text-red-500">
+                <div className="flex items-center gap-2 text-[var(--tc-danger-ink)]">
                   <XCircle className="w-5 h-5" />
                   <span className="text-sm font-semibold">{fail} fallidos</span>
                 </div>
@@ -491,9 +491,9 @@ export function DialogoEnviarCampanya() {
             {fail > 0 && (
               <div className="max-h-40 overflow-y-auto space-y-1">
                 {resultado.filter((r) => r.estado === "error").map((r) => (
-                  <div key={r.clave} className="text-xs p-2 rounded-lg bg-red-50 border border-red-100">
-                    <span className="font-medium text-red-700">{r.nombre}</span>
-                    <span className="text-red-400 ml-2">{r.error}</span>
+                  <div key={r.clave} className="text-xs p-2 rounded-lg bg-[var(--tc-danger-bg)] border border-[var(--tc-danger-border)]">
+                    <span className="font-medium text-[var(--tc-danger-ink)]">{r.nombre}</span>
+                    <span className="text-[var(--tc-danger-ink)] ml-2">{r.error}</span>
                   </div>
                 ))}
               </div>

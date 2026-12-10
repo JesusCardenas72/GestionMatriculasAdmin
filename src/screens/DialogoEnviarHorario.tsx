@@ -415,7 +415,7 @@ export function DialogoEnviarHorario() {
                   {adjuntoPersonalizado ? (
                     <div className="flex items-center gap-1.5 min-w-0 flex-1">
                       <span className="truncate text-[11px]" style={{ color: "var(--tc-ink)" }}>{adjuntoPersonalizado.nombre}</span>
-                      <button type="button" disabled={enviando || enviado} onClick={() => setAdjuntoPersonalizado(null)} className="shrink-0 p-0.5 rounded hover:text-red-500 disabled:opacity-40" style={{ color: "var(--tc-ink-mute)" }}><X className="w-3 h-3" /></button>
+                      <button type="button" disabled={enviando || enviado} onClick={() => setAdjuntoPersonalizado(null)} className="shrink-0 p-0.5 rounded hover:text-[var(--tc-danger-ink)] disabled:opacity-40" style={{ color: "var(--tc-ink-mute)" }}><X className="w-3 h-3" /></button>
                     </div>
                   ) : (
                     <span className="text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>Ninguno</span>

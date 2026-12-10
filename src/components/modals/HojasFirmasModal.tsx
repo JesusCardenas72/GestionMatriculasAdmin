@@ -326,7 +326,7 @@ export default function HojasFirmasModal({
                         <span className="text-sm text-[var(--tc-ink)] truncate flex-1">{p.apellidosNombre}</span>
                         {cambiado && (
                           <span
-                            className="text-[10px] font-semibold text-amber-600"
+                            className="text-[10px] font-semibold text-[var(--tc-warn-ink)]"
                             title="Distinto de los firmantes por defecto"
                           >
                             {elegidos.has(p.id) ? "añadido" : "quitado"}
@@ -417,7 +417,7 @@ export default function HojasFirmasModal({
           <span
             className={
               "text-xs " +
-              (aviso ? (aviso.ok ? "text-green-700" : "text-red-600") : "text-[var(--tc-ink-mute)]")
+              (aviso ? (aviso.ok ? "text-[var(--tc-success-ink)]" : "text-[var(--tc-danger-ink)]") : "text-[var(--tc-ink-mute)]")
             }
           >
             {aviso?.texto ?? "A4 apaisado · recuadros de firma maximizados · páginas numeradas"}

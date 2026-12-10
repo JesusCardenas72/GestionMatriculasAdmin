@@ -175,7 +175,7 @@ export function CargarExcelHorarios({
             onClick={() => void handleBorrar()}
             disabled={disabled || borrando || cargando}
             title={tituloSoloLectura ?? "Deja la app sin horarios cargados (el historial se conserva)"}
-            className="inline-flex items-center gap-1.5 text-[12px] text-[var(--tc-ink-mute)] hover:text-red-600 disabled:opacity-40 disabled:hover:text-[var(--tc-ink-mute)] transition-colors"
+            className="inline-flex items-center gap-1.5 text-[12px] text-[var(--tc-ink-mute)] hover:text-[var(--tc-danger-ink)] disabled:opacity-40 disabled:hover:text-[var(--tc-ink-mute)] transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" />
             {borrando ? "Borrando…" : "Borrar horarios cargados"}

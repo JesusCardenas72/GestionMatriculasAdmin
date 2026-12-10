@@ -54,9 +54,9 @@ type SustitucionEstado = "pendiente" | "vinculado" | "sustituido" | "sinEstado";
 // el alumnado matriculado antes de que arrancara el sistema de Alumnado Fantasma).
 const SUST_BADGE: Record<SustitucionEstado, { label: string; full: string; compact: string }> = {
   pendiente: { label: "Pendiente", full: "bg-orange-100 text-orange-700 border-orange-200", compact: "bg-orange-100 text-orange-700" },
-  vinculado: { label: "Vinculado", full: "bg-blue-100 text-blue-700 border-blue-200", compact: "bg-blue-100 text-blue-700" },
-  sustituido: { label: "Sustituido", full: "bg-slate-100 text-slate-600 border-slate-200", compact: "bg-slate-100 text-slate-600" },
-  sinEstado: { label: "Sin Estado", full: "bg-gray-100 text-gray-500 border-gray-200", compact: "bg-gray-100 text-gray-500" },
+  vinculado: { label: "Vinculado", full: "bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)] border-[var(--tc-info-border)]", compact: "bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)]" },
+  sustituido: { label: "Sustituido", full: "bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] border-[var(--tc-border)]", compact: "bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)]" },
+  sinEstado: { label: "Sin Estado", full: "bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] border-[var(--tc-border)]", compact: "bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)]" },
 };
 
 function SustitucionBadge({ estado, compact }: { estado: SustitucionEstado; compact?: boolean }) {
@@ -192,7 +192,7 @@ function renderCardContent(m: MatriculaLocal, selected: boolean, sustEstado: Sus
             <span className={
               "shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold border " +
               (m.temporalEstado === "sustituido"
-                ? "bg-slate-100 text-slate-500 border-slate-200"
+                ? "bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] border-[var(--tc-border)]"
                 : "bg-orange-100 text-orange-700 border-orange-200")
             }>
               {m.temporalEstado === "sustituido" ? "SUSTITUIDO" : "FANTASMA"}
@@ -210,13 +210,13 @@ function renderCardContent(m: MatriculaLocal, selected: boolean, sustEstado: Sus
             </span>
           )}
           {m.repetidor && (
-            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-600 border border-red-200">REPETIDOR</span>
+            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">REPETIDOR</span>
           )}
           {m._fueEditado && !m._pendienteSubida && (
             <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-600 border border-purple-200">EDITADO</span>
           )}
           {m.anulacion && (
-            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-600 border border-red-200">ANULADA</span>
+            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">ANULADA</span>
           )}
           {m.ampliacion && (
             <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold border" style={{ background: "var(--tc-violet-bg)", color: "var(--tc-violet-ink)", borderColor: "var(--tc-violet-bg)" }}>
@@ -271,12 +271,12 @@ function SingleRow({ m, isSelected, onSelect, nuevoEstadoPorId, discrepanciaPorI
             {m.nombre} {m.apellidos}
           </span>
           {m.anulacion && (
-            <span className="shrink-0 px-1 py-px rounded text-[9px] font-semibold bg-red-100 text-red-600">Anul.</span>
+            <span className="shrink-0 px-1 py-px rounded text-[9px] font-semibold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)]">Anul.</span>
           )}
           {m.esTemporal && (
             <span className={
               "shrink-0 px-1 py-px rounded text-[9px] font-semibold " +
-              (m.temporalEstado === "sustituido" ? "bg-slate-100 text-slate-500" : "bg-orange-100 text-orange-700")
+              (m.temporalEstado === "sustituido" ? "bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)]" : "bg-orange-100 text-orange-700")
             }>
               {m.temporalEstado === "sustituido" ? "Sust." : "Fant."}
             </span>
@@ -305,7 +305,7 @@ function SingleRow({ m, isSelected, onSelect, nuevoEstadoPorId, discrepanciaPorI
             </span>
           )}
           {m.repetidor && (
-            <span className="shrink-0 px-1 py-px rounded text-[9px] font-bold bg-red-100 text-red-600">REP</span>
+            <span className="shrink-0 px-1 py-px rounded text-[9px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)]">REP</span>
           )}
           {m._fueEditado && !m._pendienteSubida && (
             <span className="shrink-0 px-1 py-px rounded text-[9px] font-bold bg-purple-100 text-purple-600">ED</span>
@@ -858,11 +858,11 @@ export default function LocalList({
               (filterSustitucion === "pendiente"
                 ? "bg-[var(--tc-card)] shadow-sm text-orange-600"
                 : filterSustitucion === "vinculado"
-                  ? "bg-[var(--tc-card)] shadow-sm text-blue-600"
+                  ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-info-ink)]"
                   : filterSustitucion === "sustituido"
-                    ? "bg-[var(--tc-card)] shadow-sm text-slate-600"
+                    ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-ink-soft)]"
                     : filterSustitucion === "sinEstado"
-                      ? "bg-[var(--tc-card)] shadow-sm text-gray-500"
+                      ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-ink-soft)]"
                       : filterSustitucion === "discrepancia"
                         ? "bg-[var(--tc-card)] shadow-sm"
                         : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]")
@@ -906,9 +906,9 @@ export default function LocalList({
             className={
               "flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all " +
               (filterAnulacion === "anuladas"
-                ? "bg-[var(--tc-card)] shadow-sm text-red-600"
+                ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-danger-ink)]"
                 : filterAnulacion === "noAnuladas"
-                  ? "bg-[var(--tc-card)] shadow-sm text-emerald-600"
+                  ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-success-ink)]"
                   : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]")
             }
           >
@@ -946,7 +946,7 @@ export default function LocalList({
               (filterSegundoPago === "pendiente"
                 ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-warn-ink)]"
                 : filterSegundoPago === "pagado"
-                  ? "bg-[var(--tc-card)] shadow-sm text-emerald-600"
+                  ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-success-ink)]"
                   : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]")
             }
           >

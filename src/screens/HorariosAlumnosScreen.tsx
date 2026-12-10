@@ -966,7 +966,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       {historicoActivo && (
-        <div className="shrink-0 flex items-center gap-3 px-5 py-2.5 bg-amber-50 border-b border-amber-200 text-amber-800">
+        <div className="shrink-0 flex items-center gap-3 px-5 py-2.5 bg-[var(--tc-warn-bg)] border-b border-[var(--tc-warn-border)] text-[var(--tc-warn-ink)]">
           <History className="w-4 h-4 shrink-0" />
           <div className="min-w-0 flex-1">
             <span className="text-sm font-bold">Horario Histórico</span>
@@ -980,7 +980,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
               })}
               {historicoActivo.fileName ? ` · ${historicoActivo.fileName}` : ""}
             </span>
-            <p className="text-[11px] text-amber-600 leading-tight">
+            <p className="text-[11px] text-[var(--tc-warn-ink)] leading-tight">
               Estás viendo una carga anterior. Los cambios y envíos deben hacerse sobre la carga actual.
             </p>
           </div>
@@ -1046,7 +1046,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
       </div>
 
       {vistaPrincipal === "envios" && error && (
-        <p className="shrink-0 px-5 py-2 text-[12px] text-amber-700 bg-amber-50 border-b border-amber-200 flex items-center gap-1.5">
+        <p className="shrink-0 px-5 py-2 text-[12px] text-[var(--tc-warn-ink)] bg-[var(--tc-warn-bg)] border-b border-[var(--tc-warn-border)] flex items-center gap-1.5">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {error}
         </p>
       )}
@@ -1123,7 +1123,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
               <button
                 onClick={() => setSeleccionados(new Set(pendientesConEmail.map(a => a.clave)))}
                 title="Selecciona los alumnos que aún no han recibido el horario y ya tienen email"
-                className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition"
+                className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)] border border-[var(--tc-info-border)] hover:bg-[var(--tc-info-bg)] transition"
               >
                 <ListChecks className="w-3 h-3" />
                 Sel. sin enviar con email ({pendientesConEmail.length})
@@ -1137,7 +1137,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                 className={
                   "flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold border transition " +
                   (filtroEnvio !== "todos"
-                    ? "bg-emerald-100 text-emerald-700 border-emerald-200"
+                    ? "bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)] border-[var(--tc-success-border)]"
                     : "bg-[var(--tc-card)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]")
                 }
               >
@@ -1149,7 +1149,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                 className={
                   "flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold border transition " +
                   (filtroEmail !== "todos"
-                    ? "bg-amber-100 text-amber-700 border-amber-200"
+                    ? "bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)] border-[var(--tc-warn-border)]"
                     : "bg-[var(--tc-card)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]")
                 }
               >
@@ -1225,7 +1225,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
           </div>
 
           {error && (
-            <p className="text-[11px] text-amber-600 flex items-start gap-1.5">
+            <p className="text-[11px] text-[var(--tc-warn-ink)] flex items-start gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" /> {error}
             </p>
           )}
@@ -1268,7 +1268,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                         {esFantasma(a) && (
                           <span
                             title="Plaza fantasma (PDTE.) aún sin matricular"
-                            className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-px rounded-full text-[9px] font-bold border bg-slate-200 text-slate-600 border-slate-300"
+                            className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-px rounded-full text-[9px] font-bold border bg-[var(--tc-border)] text-[var(--tc-ink-soft)] border-[var(--tc-border)]"
                           >
                             <Ghost className="w-2.5 h-2.5" />
                             FANTASMA
@@ -1277,7 +1277,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                         {enviosPorClave.has(a.clave) && (
                           <span
                             title={`Horario enviado el ${new Date(enviosPorClave.get(a.clave)!).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}`}
-                            className="shrink-0 px-1.5 py-px rounded-full text-[9px] font-bold border bg-emerald-100 text-emerald-700 border-emerald-200"
+                            className="shrink-0 px-1.5 py-px rounded-full text-[9px] font-bold border bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)] border-[var(--tc-success-border)]"
                           >
                             Enviado
                           </span>
@@ -1290,7 +1290,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                             className={
                               "shrink-0 px-1.5 py-px rounded-full text-[9px] font-bold border " +
                               (clavesEnviadas.has(a.clave)
-                                ? "bg-slate-100 text-slate-500 border-slate-200"
+                                ? "bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] border-[var(--tc-border)]"
                                 : "bg-orange-100 text-orange-700 border-orange-200")
                             }
                           >
@@ -1304,7 +1304,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                       <div className="text-[10px] leading-tight flex items-center gap-1.5 min-w-0">
                         {a.email
                           ? <span className="text-[var(--tc-primary)] truncate min-w-0">{a.email}</span>
-                          : <span className="text-amber-500 font-medium shrink-0">sin email</span>}
+                          : <span className="text-[var(--tc-warn-ink)] font-medium shrink-0">sin email</span>}
                         <span className="text-[var(--tc-ink-mute)] shrink-0">· {a.clases.length}{totalMin > 0 ? ` · ${fmtMin(totalMin)}` : ""}</span>
                       </div>
                     </div>
@@ -1313,7 +1313,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                 <button
                   onClick={() => handleEliminarAlumno(a.clave)}
                   title="Borrar horario de este alumno"
-                  className="absolute top-1/2 -translate-y-1/2 right-1.5 p-1 rounded-md text-[var(--tc-ink-mute)] opacity-0 group-hover:opacity-100 hover:!text-red-500 hover:bg-red-50 transition"
+                  className="absolute top-1/2 -translate-y-1/2 right-1.5 p-1 rounded-md text-[var(--tc-ink-mute)] opacity-0 group-hover:opacity-100 hover:!text-[var(--tc-danger-ink)] hover:bg-[var(--tc-danger-bg)] transition"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -1409,7 +1409,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                   key={seleccionado.clave}
                   title="Vista previa del horario"
                   src={htmlUrl}
-                  className="flex-1 w-full border-0 bg-white min-h-0"
+                  className="flex-1 w-full border-0 bg-[var(--tc-surface)] min-h-0"
                 />
                 {certificadoAbierto && datosCertificado && (
                   <CertificadoHorarioModal
@@ -1493,8 +1493,8 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-6">
           <div className="bg-[var(--tc-card)] rounded-2xl shadow-2xl w-full max-w-md">
             <div className="px-6 pt-5 pb-4 border-b border-[var(--tc-border)] flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-                <span className="text-blue-600 text-base font-bold">i</span>
+              <div className="w-8 h-8 rounded-full bg-[var(--tc-info-bg)] flex items-center justify-center shrink-0">
+                <span className="text-[var(--tc-info-ink)] text-base font-bold">i</span>
               </div>
               <h2 className="text-base font-semibold text-[var(--tc-ink)]">Formato de horarios registrado</h2>
             </div>
@@ -1503,11 +1503,11 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                 Las columnas del Excel cargado han sido registradas como el{' '}
                 <strong className="text-[var(--tc-ink)]">formato de referencia</strong> para los Excel de horarios de este curso.
               </p>
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 space-y-1">
-                <p className="text-[11px] font-semibold text-emerald-700">
+              <div className="rounded-lg border border-[var(--tc-success-border)] bg-[var(--tc-success-bg)] px-3 py-2 space-y-1">
+                <p className="text-[11px] font-semibold text-[var(--tc-success-ink)]">
                   ✓ Preset creado en Informes: <em>«{modalFormatoDetectado.presetNombre}»</em>
                 </p>
-                <p className="text-[11px] text-emerald-600">
+                <p className="text-[11px] text-[var(--tc-success-ink)]">
                   {modalFormatoDetectado.campos.length} columnas · {modalFormatoDetectado.campos.join(' · ')}
                 </p>
               </div>
@@ -1886,7 +1886,7 @@ function AgrupDropdown({
                   <button type="button" disabled={idx === niveles.length - 1} onClick={() => onMover(idx, 1)} className="p-0.5 rounded disabled:opacity-25 hover:text-[var(--tc-primary)]" title="Bajar">
                     <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="6 9 12 15 18 9"/></svg>
                   </button>
-                  <button type="button" onClick={() => onToggle(nid)} className="p-0.5 rounded hover:text-red-500 ml-0.5" title="Quitar">
+                  <button type="button" onClick={() => onToggle(nid)} className="p-0.5 rounded hover:text-[var(--tc-danger-ink)] ml-0.5" title="Quitar">
                     <X className="w-3 h-3" />
                   </button>
                 </div>
@@ -2250,7 +2250,7 @@ function ListadosPanel({
 
           {docEntriesFuenteEtiqueta && version === "documento" && (
             <span
-              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[10.5px] font-semibold"
+              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[var(--tc-warn-bg)] border border-[var(--tc-warn-border)] text-[var(--tc-warn-ink)] text-[10.5px] font-semibold"
               title={`El PDF se está generando con los datos de: ${docEntriesFuenteEtiqueta}. Vuelve a la carga actual desde «Historial de horarios» si quieres usar los datos del almacén.`}
             >
               <History className="w-3 h-3 shrink-0" />
@@ -2259,7 +2259,7 @@ function ListadosPanel({
           )}
 
           {docError && version === "documento" && (
-            <span className="text-[11px] text-red-500 truncate">{docError}</span>
+            <span className="text-[11px] text-[var(--tc-danger-ink)] truncate">{docError}</span>
           )}
         </div>
 
@@ -2383,7 +2383,7 @@ function ListadosPanel({
           title="Listados por asignatura"
           srcDoc={version === "documento" ? docHtml : html}
           onLoad={handleIframeLoad}
-          className="absolute inset-0 w-full h-full border-0 bg-white"
+          className="absolute inset-0 w-full h-full border-0 bg-[var(--tc-surface)]"
         />
 
         {/* Indicador de zoom (solo en el documento y cuando difiere del 100%) */}
@@ -3195,9 +3195,9 @@ function HistorialPanel({
                 {new Date(c.fecha).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })}
               </div>
               <div className="text-[11px] mt-0.5 flex items-center gap-2">
-                <span className="text-emerald-600">{c.alumnos.filter(a => a.estado === 'ok').length} ok</span>
+                <span className="text-[var(--tc-success-ink)]">{c.alumnos.filter(a => a.estado === 'ok').length} ok</span>
                 {c.alumnos.filter(a => a.estado === 'error').length > 0 && (
-                  <span className="text-red-500">{c.alumnos.filter(a => a.estado === 'error').length} error</span>
+                  <span className="text-[var(--tc-danger-ink)]">{c.alumnos.filter(a => a.estado === 'error').length} error</span>
                 )}
                 <span className="text-[var(--tc-ink-mute)]">{c.alumnos.length} total</span>
               </div>
@@ -3205,7 +3205,7 @@ function HistorialPanel({
             <button
               onClick={() => onEliminarCampanya(c.id)}
               title="Eliminar campaña"
-              className="absolute top-1/2 -translate-y-1/2 right-1.5 p-1 rounded-md opacity-0 group-hover:opacity-100 text-[var(--tc-ink-mute)] hover:text-red-500 hover:bg-red-50 transition"
+              className="absolute top-1/2 -translate-y-1/2 right-1.5 p-1 rounded-md opacity-0 group-hover:opacity-100 text-[var(--tc-ink-mute)] hover:text-[var(--tc-danger-ink)] hover:bg-[var(--tc-danger-bg)] transition"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -3222,7 +3222,7 @@ function HistorialPanel({
               <button
                 onClick={() => onEliminarCampanya(activa.id)}
                 title="Eliminar campaña completa"
-                className="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-red-200 text-red-500 text-xs font-medium hover:bg-red-50 transition"
+                className="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--tc-danger-border)] text-[var(--tc-danger-ink)] text-xs font-medium hover:bg-[var(--tc-danger-bg)] transition"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Eliminar campaña
@@ -3243,8 +3243,8 @@ function HistorialPanel({
                 className={
                   "font-medium flex items-center gap-1 px-2 py-1 rounded-lg border transition " +
                   (filtroEstado === 'ok'
-                    ? "border-emerald-300 bg-emerald-50 text-emerald-700"
-                    : "border-transparent text-emerald-600 hover:bg-emerald-50")
+                    ? "border-[var(--tc-success-border)] bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)]"
+                    : "border-transparent text-[var(--tc-success-ink)] hover:bg-[var(--tc-success-bg)]")
                 }
               >
                 <CheckCircle2 className="w-4 h-4" /> {ok} enviados
@@ -3257,8 +3257,8 @@ function HistorialPanel({
                   className={
                     "font-medium flex items-center gap-1 px-2 py-1 rounded-lg border transition " +
                     (filtroEstado === 'error'
-                      ? "border-red-300 bg-red-50 text-red-600"
-                      : "border-transparent text-red-500 hover:bg-red-50")
+                      ? "border-[var(--tc-danger-border)] bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)]"
+                      : "border-transparent text-[var(--tc-danger-ink)] hover:bg-[var(--tc-danger-bg)]")
                   }
                 >
                   <XCircle className="w-4 h-4" /> {fail} fallidos
@@ -3297,17 +3297,17 @@ function HistorialPanel({
                   className={
                     "group flex items-start gap-3 px-4 py-3 rounded-lg border " +
                     (r.estado === 'ok'
-                      ? "border-emerald-100 bg-emerald-50"
-                      : "border-red-100 bg-red-50")
+                      ? "border-[var(--tc-success-border)] bg-[var(--tc-success-bg)]"
+                      : "border-[var(--tc-danger-border)] bg-[var(--tc-danger-bg)]")
                   }
                 >
                   {r.estado === 'ok'
-                    ? <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
-                    : <XCircle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />}
+                    ? <CheckCircle2 className="w-4 h-4 text-[var(--tc-success-ink)] mt-0.5 shrink-0" />
+                    : <XCircle className="w-4 h-4 text-[var(--tc-danger-ink)] mt-0.5 shrink-0" />}
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-[var(--tc-ink)]">{r.nombre}</div>
                     <div className="text-xs text-[var(--tc-ink-mute)]">{r.email}</div>
-                    {r.error && <div className="text-xs text-red-500 mt-0.5">{r.error}</div>}
+                    {r.error && <div className="text-xs text-[var(--tc-danger-ink)] mt-0.5">{r.error}</div>}
                   </div>
                   {r.estado === 'error' && onReenviar && (
                     <button
@@ -3322,7 +3322,7 @@ function HistorialPanel({
                   <button
                     onClick={() => onEliminarAlumno(activa.id, r.clave)}
                     title="Eliminar este envío del historial"
-                    className="shrink-0 p-1 rounded-md opacity-0 group-hover:opacity-100 text-[var(--tc-ink-mute)] hover:text-red-500 hover:bg-red-100 transition"
+                    className="shrink-0 p-1 rounded-md opacity-0 group-hover:opacity-100 text-[var(--tc-ink-mute)] hover:text-[var(--tc-danger-ink)] hover:bg-[var(--tc-danger-bg)] transition"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

@@ -752,7 +752,7 @@ function CursosEscolaresSection({ config }: { config: AppConfig | null }) {
           type="button"
           onClick={handleCerrarCurso}
           disabled={cerrando}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium text-red-700 disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium text-[var(--tc-danger-ink)] disabled:opacity-50"
           style={{ background: "var(--tc-danger-bg)", border: "1px solid var(--tc-danger-border)" }}
           onMouseEnter={(e) => { e.currentTarget.style.background = "var(--tc-danger-bg-hover)"; }}
           onMouseLeave={(e) => { e.currentTarget.style.background = "var(--tc-danger-bg)"; }}

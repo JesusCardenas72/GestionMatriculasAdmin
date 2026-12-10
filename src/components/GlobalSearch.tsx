@@ -9,9 +9,9 @@ const ESTADO_LABEL: Record<EstadoTramite, string> = {
 };
 
 const ESTADO_COLOR: Record<EstadoTramite, string> = {
-  [ESTADO.PENDIENTE_TRAMITACION]: "bg-amber-100 text-amber-700",
-  [ESTADO.PENDIENTE_VALIDACION]: "bg-blue-100 text-blue-700",
-  [ESTADO.TRAMITADO]: "bg-emerald-100 text-emerald-700",
+  [ESTADO.PENDIENTE_TRAMITACION]: "bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)]",
+  [ESTADO.PENDIENTE_VALIDACION]: "bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)]",
+  [ESTADO.TRAMITADO]: "bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)]",
 };
 
 interface Pool {

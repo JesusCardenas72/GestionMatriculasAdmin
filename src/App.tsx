@@ -20,7 +20,7 @@ const ConfigScreen = lazy(() => import("./screens/ConfigScreen"));
 const MainScreen = lazy(() => import("./screens/MainScreen"));
 
 const cargando = (
-  <div className="min-h-screen flex items-center justify-center text-slate-500">
+  <div className="min-h-screen flex items-center justify-center text-[var(--tc-ink-soft)]">
     <Loader2 className="w-5 h-5 animate-spin mr-2" /> Cargando...
   </div>
 );
@@ -59,7 +59,7 @@ export default function App() {
   if (state.status === "error") {
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
-        <div className="max-w-md p-6 bg-white rounded-xl shadow flex items-start gap-3 text-red-600">
+        <div className="max-w-md p-6 bg-[var(--tc-surface)] rounded-xl shadow flex items-start gap-3 text-[var(--tc-danger-ink)]">
           <AlertCircle className="w-5 h-5 mt-0.5" />
           <div>
             <p className="font-semibold">Error al cargar la configuracion</p>

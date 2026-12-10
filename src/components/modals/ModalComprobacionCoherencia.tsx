@@ -51,9 +51,9 @@ export function ModalComprobacionCoherencia({
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--tc-border)] shrink-0 gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             {resultado.totalIncoherencias > 0 ? (
-              <AlertTriangle className="w-5 h-5 shrink-0 text-amber-500" />
+              <AlertTriangle className="w-5 h-5 shrink-0 text-[var(--tc-warn-ink)]" />
             ) : (
-              <CheckCircle className="w-5 h-5 shrink-0 text-emerald-500" />
+              <CheckCircle className="w-5 h-5 shrink-0 text-[var(--tc-success-ink)]" />
             )}
             <h3 className="text-sm font-bold text-[var(--tc-ink)] truncate">
               {resultado.totalIncoherencias > 0
@@ -77,7 +77,7 @@ export function ModalComprobacionCoherencia({
           </p>
 
           {sinNada && (
-            <p className="text-sm text-[var(--tc-ink)] rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5">
+            <p className="text-sm text-[var(--tc-ink)] rounded-lg border border-[var(--tc-success-border)] bg-[var(--tc-success-bg)] px-3 py-2.5">
               No se ha detectado ninguna incoherencia. Todas las asignaturas de Local casan con el horario.
             </p>
           )}
@@ -96,7 +96,7 @@ export function ModalComprobacionCoherencia({
               <Fila key={e.localId} curso={e.curso} esp={e.especialidad}>
                 <span className="font-medium text-[var(--tc-ink)]">«{e.nombreActual}»</span>
                 <span className="text-[var(--tc-ink-mute)]"> → </span>
-                <span className="font-medium text-emerald-700">«{e.nombreLimpio}»</span>
+                <span className="font-medium text-[var(--tc-success-ink)]">«{e.nombreLimpio}»</span>
               </Fila>
             ))}
           </Seccion>
@@ -239,10 +239,10 @@ export function ModalComprobacionCoherencia({
 // ── Subcomponentes ──────────────────────────────────────────────────────────────
 
 const COLORES: Record<string, { chip: string; ring: string }> = {
-  amber: { chip: "bg-amber-100 text-amber-700", ring: "border-amber-200" },
+  amber: { chip: "bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)]", ring: "border-[var(--tc-warn-border)]" },
   violet: { chip: "bg-[var(--tc-violet-bg)] text-[var(--tc-violet-ink)]", ring: "border-[var(--tc-violet-bg)]" },
-  red: { chip: "bg-red-100 text-red-600", ring: "border-red-200" },
-  slate: { chip: "bg-slate-100 text-slate-600", ring: "border-slate-200" },
+  red: { chip: "bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)]", ring: "border-[var(--tc-danger-border)]" },
+  slate: { chip: "bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)]", ring: "border-[var(--tc-border)]" },
 };
 
 function Seccion({

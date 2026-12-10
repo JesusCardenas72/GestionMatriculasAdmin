@@ -25,15 +25,15 @@ export default class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.error) {
       return (
-        <div className="flex-1 flex flex-col items-center justify-center gap-4 p-8 bg-red-50">
-          <div className="max-w-2xl w-full bg-white border border-red-200 rounded-xl p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-red-700 mb-2">
+        <div className="flex-1 flex flex-col items-center justify-center gap-4 p-8 bg-[var(--tc-danger-bg)]">
+          <div className="max-w-2xl w-full bg-[var(--tc-surface)] border border-[var(--tc-danger-border)] rounded-xl p-6 shadow-sm">
+            <h2 className="text-base font-semibold text-[var(--tc-danger-ink)] mb-2">
               Error de renderizado
             </h2>
-            <pre className="text-xs text-red-600 bg-red-50 rounded p-3 overflow-auto max-h-60 whitespace-pre-wrap">
+            <pre className="text-xs text-[var(--tc-danger-ink)] bg-[var(--tc-danger-bg)] rounded p-3 overflow-auto max-h-60 whitespace-pre-wrap">
               {this.state.error.message}
             </pre>
-            <p className="text-xs text-slate-500 mt-3">
+            <p className="text-xs text-[var(--tc-ink-soft)] mt-3">
               Mira la consola del desarrollador (Ctrl+Shift+I) para más detalles.
               Puedes cambiar de pestaña arriba o recargar la aplicación.
             </p>

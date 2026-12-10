@@ -76,12 +76,12 @@ export default function CursoSwitcherModal({ open, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40">
-      <div className="bg-white rounded-xl shadow-xl w-80 mx-4 flex flex-col max-h-[85vh]">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <h2 className="text-base font-semibold text-slate-800">Seleccionar curso escolar</h2>
+      <div className="bg-[var(--tc-surface)] rounded-xl shadow-xl w-80 mx-4 flex flex-col max-h-[85vh]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--tc-border-soft)]">
+          <h2 className="text-base font-semibold text-[var(--tc-ink)]">Seleccionar curso escolar</h2>
           <button
             onClick={onClose}
-            className="p-1 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            className="p-1 rounded text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink-soft)] hover:bg-[var(--tc-bg-panel)]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -93,7 +93,7 @@ export default function CursoSwitcherModal({ open, onClose }: Props) {
               label="Próximo"
               items={grupos.proximo}
               cursoActivo={cursoActivo}
-              badgeClass="bg-blue-100 text-blue-700"
+              badgeClass="bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)]"
               onSelect={handleSelect}
             />
           )}
@@ -102,7 +102,7 @@ export default function CursoSwitcherModal({ open, onClose }: Props) {
               label="Actual"
               items={grupos.actual}
               cursoActivo={cursoActivo}
-              badgeClass="bg-emerald-100 text-emerald-700"
+              badgeClass="bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)]"
               onSelect={handleSelect}
             />
           )}
@@ -111,22 +111,22 @@ export default function CursoSwitcherModal({ open, onClose }: Props) {
               label="Histórico"
               items={grupos.historico}
               cursoActivo={cursoActivo}
-              badgeClass="bg-slate-100 text-slate-500"
+              badgeClass="bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)]"
               onSelect={handleSelect}
               avisoSoloLectura
             />
           )}
 
           {cursosConBase.length === 0 && (
-            <p className="text-sm text-slate-500 text-center py-4">No hay cursos registrados</p>
+            <p className="text-sm text-[var(--tc-ink-soft)] text-center py-4">No hay cursos registrados</p>
           )}
         </div>
 
-        <div className="border-t border-slate-100 p-3">
+        <div className="border-t border-[var(--tc-border-soft)] p-3">
           <button
             onClick={handleExportar}
             disabled={exportando}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 transition-colors disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[var(--tc-ink)] bg-[var(--tc-bg)] hover:bg-[var(--tc-bg-panel)] transition-colors disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
             {exportando ? "Exportando…" : "Exportar backup de todos los cursos"}
@@ -149,7 +149,7 @@ interface GrupoProps {
 function CursoGrupo({ label, items, cursoActivo, badgeClass, onSelect, avisoSoloLectura }: GrupoProps) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 px-2 mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)] px-2 mb-1">
         {label}
       </p>
       <div className="space-y-0.5">
@@ -163,7 +163,7 @@ function CursoGrupo({ label, items, cursoActivo, badgeClass, onSelect, avisoSolo
                 "w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-colors " +
                 (isActive
                   ? "bg-indigo-50 text-indigo-700"
-                  : "text-slate-700 hover:bg-slate-50")
+                  : "text-[var(--tc-ink)] hover:bg-[var(--tc-bg)]")
               }
             >
               <div className="flex items-center gap-2">
@@ -171,10 +171,10 @@ function CursoGrupo({ label, items, cursoActivo, badgeClass, onSelect, avisoSolo
                   {c.curso}
                 </span>
                 {avisoSoloLectura && (
-                  <span className="text-[10px] text-slate-400">solo lectura</span>
+                  <span className="text-[10px] text-[var(--tc-ink-mute)]">solo lectura</span>
                 )}
               </div>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-[var(--tc-ink-mute)]">
                 {c.totalRegistros > 0 ? `${c.totalRegistros} matrículas` : "—"}
               </span>
             </button>

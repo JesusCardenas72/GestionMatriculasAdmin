@@ -96,7 +96,7 @@ export function CursoContextProvider({ children }: { children: React.ReactNode }
 
   // Evitar render hasta tener el valor correcto para no hacer requests con el curso por defecto.
   if (!inicializado) {
-    return <div className="h-screen flex items-center justify-center text-sm text-slate-500">Cargando…</div>;
+    return <div className="h-screen flex items-center justify-center text-sm text-[var(--tc-ink-soft)]">Cargando…</div>;
   }
 
   return <CursoContext.Provider value={value}>{children}</CursoContext.Provider>;

@@ -184,7 +184,7 @@ export default function TramitarEmailModal({
                 {adjuntoPersonalizado ? (
                   <div className="flex items-center gap-1 min-w-0 flex-1">
                     <span className="truncate text-xs" style={{ color: "var(--tc-ink)" }}>{adjuntoPersonalizado.nombre}</span>
-                    <button type="button" onClick={() => setAdjuntoPersonalizado(null)} className="shrink-0 p-0.5 rounded hover:text-red-500" style={{ color: "var(--tc-ink-mute)" }}>
+                    <button type="button" onClick={() => setAdjuntoPersonalizado(null)} className="shrink-0 p-0.5 rounded hover:text-[var(--tc-danger-ink)]" style={{ color: "var(--tc-ink-mute)" }}>
                       <X className="w-3 h-3" />
                     </button>
                   </div>
@@ -226,7 +226,7 @@ export default function TramitarEmailModal({
             <iframe
               srcDoc={emailHtml}
               title="Vista previa del email"
-              className="w-full rounded-xl shadow bg-white"
+              className="w-full rounded-xl shadow bg-[var(--tc-surface)]"
               style={{ minHeight: 620, border: "1px solid var(--tc-border)" }}
               sandbox="allow-same-origin"
             />

@@ -41,16 +41,16 @@ function GrupoError({
   const repetido = n > 1;
 
   return (
-    <div className="rounded-xl border border-amber-200 bg-amber-50/60 overflow-hidden">
+    <div className="rounded-xl border border-[var(--tc-warn-border)] bg-[var(--tc-warn-bg)]/60 overflow-hidden">
       <div className="px-3 py-2.5 space-y-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[12px] font-semibold text-amber-900">{grupo.label}</span>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-100 text-red-700 font-mono text-[11px] border border-red-200">
+          <span className="text-[12px] font-semibold text-[var(--tc-warn-ink)]">{grupo.label}</span>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] font-mono text-[11px] border border-[var(--tc-danger-border)]">
             <AlertTriangle className="w-3 h-3 shrink-0" />
             {grupo.valorInvalido}
           </span>
           {repetido && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--tc-warn-bg)]/80 text-[var(--tc-warn-ink)] text-[11px] font-semibold">
               <Users className="w-3 h-3 shrink-0" />
               {n} filas
             </span>
@@ -58,7 +58,7 @@ function GrupoError({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-amber-700 shrink-0">
+          <span className="text-[11px] text-[var(--tc-warn-ink)] shrink-0">
             {repetido ? `Cambiar las ${n} a:` : "Cambiar a:"}
           </span>
           <select
@@ -78,7 +78,7 @@ function GrupoError({
         <button
           type="button"
           onClick={() => setAbierto((v) => !v)}
-          className="inline-flex items-center gap-1 text-[11px] text-amber-700 hover:text-amber-900 transition-colors"
+          className="inline-flex items-center gap-1 text-[11px] text-[var(--tc-warn-ink)] hover:text-[var(--tc-warn-ink)] transition-colors"
         >
           {abierto ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
           {abierto ? "Ocultar" : "Ver"}{" "}
@@ -87,15 +87,15 @@ function GrupoError({
       </div>
 
       {abierto && (
-        <div className="px-3 pb-2.5 pt-0.5 space-y-1.5 border-t border-amber-200 bg-amber-100/40">
+        <div className="px-3 pb-2.5 pt-0.5 space-y-1.5 border-t border-[var(--tc-warn-border)] bg-[var(--tc-warn-bg)]/40">
           {grupo.ocurrencias.map(({ idx, fila }) => (
-            <div key={idx} className="text-[11px] text-amber-900">
+            <div key={idx} className="text-[11px] text-[var(--tc-warn-ink)]">
               <p className="font-semibold truncate" title={etiquetaFila(fila)}>
                 {etiquetaFila(fila)}
               </p>
-              <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-amber-700">
+              <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[var(--tc-warn-ink)]">
                 {ORDEN_CAMPOS.filter((k) => fila.h[k]).map((k) => (
-                  <span key={k} className={k === grupo.key ? "font-mono text-red-700" : ""}>
+                  <span key={k} className={k === grupo.key ? "font-mono text-[var(--tc-danger-ink)]" : ""}>
                     <span className="opacity-60">{labelShort(k)}: </span>
                     {fila.h[k]}
                   </span>
@@ -191,7 +191,7 @@ export function DialogoCorreccionHorarios() {
       {/* Cabecera */}
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--tc-border)] shrink-0 gap-3 bg-[var(--tc-card)]">
         <div className="flex items-center gap-2.5 min-w-0">
-          <AlertTriangle className="w-5 h-5 shrink-0 text-amber-500" />
+          <AlertTriangle className="w-5 h-5 shrink-0 text-[var(--tc-warn-ink)]" />
           <div>
             <h3 className="text-sm font-bold text-[var(--tc-ink)]">
               Valores fuera de lista — Horarios

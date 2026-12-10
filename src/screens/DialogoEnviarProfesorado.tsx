@@ -331,7 +331,7 @@ export function DialogoEnviarProfesorado() {
                       type="button"
                       disabled={enviando}
                       onClick={() => setAdjuntos((prev) => prev.filter((x) => x.nombre !== a.nombre))}
-                      className="shrink-0 p-0.5 rounded hover:text-red-500 transition disabled:opacity-40"
+                      className="shrink-0 p-0.5 rounded hover:text-[var(--tc-danger-ink)] transition disabled:opacity-40"
                       style={{ color: "var(--tc-ink-mute)" }}
                       title="Quitar adjunto"
                     >
@@ -374,7 +374,7 @@ export function DialogoEnviarProfesorado() {
                   <iframe
                     title="Vista previa del correo"
                     srcDoc={htmlPara(seleccion[0])}
-                    className="mt-2 w-full h-[420px] rounded-lg border bg-white"
+                    className="mt-2 w-full h-[420px] rounded-lg border bg-[var(--tc-surface)]"
                     style={{ borderColor: "var(--tc-border)" }}
                   />
                 )}
@@ -384,12 +384,12 @@ export function DialogoEnviarProfesorado() {
         ) : (
           <div className="space-y-3">
             <div className="flex gap-4">
-              <div className="flex items-center gap-2 text-emerald-600">
+              <div className="flex items-center gap-2 text-[var(--tc-success-ink)]">
                 <CheckCircle2 className="w-5 h-5" />
                 <span className="text-sm font-semibold">{ok} enviado{ok === 1 ? "" : "s"}</span>
               </div>
               {fallidos.length > 0 && (
-                <div className="flex items-center gap-2 text-red-500">
+                <div className="flex items-center gap-2 text-[var(--tc-danger-ink)]">
                   <XCircle className="w-5 h-5" />
                   <span className="text-sm font-semibold">{fallidos.length} fallido{fallidos.length === 1 ? "" : "s"}</span>
                 </div>
@@ -398,9 +398,9 @@ export function DialogoEnviarProfesorado() {
             {fallidos.length > 0 && (
               <div className="max-h-60 overflow-y-auto space-y-1">
                 {fallidos.map((r) => (
-                  <div key={r.id} className="text-xs p-2 rounded-lg bg-red-50 border border-red-100">
-                    <span className="font-medium text-red-700">{r.apellidosNombre}</span>
-                    <span className="text-red-400 ml-2">{r.error}</span>
+                  <div key={r.id} className="text-xs p-2 rounded-lg bg-[var(--tc-danger-bg)] border border-[var(--tc-danger-border)]">
+                    <span className="font-medium text-[var(--tc-danger-ink)]">{r.apellidosNombre}</span>
+                    <span className="text-[var(--tc-danger-ink)] ml-2">{r.error}</span>
                   </div>
                 ))}
               </div>

@@ -54,8 +54,8 @@ export function GuiaProfesoradoModal({ onCerrar }: { onCerrar: () => void }) {
 
         {/* Cuerpo */}
         <div className="px-6 py-6 overflow-y-auto space-y-4 flex-1">
-          <div className="rounded-lg bg-blue-50 border border-blue-200 p-4">
-            <p className="text-[13px] text-blue-900 leading-relaxed">
+          <div className="rounded-lg bg-[var(--tc-info-bg)] border border-[var(--tc-info-border)] p-4">
+            <p className="text-[13px] text-[var(--tc-info-ink)] leading-relaxed">
               <strong>Para qué sirve esta pestaña:</strong> es la <strong>base de datos del
               profesorado del centro</strong>. De aquí salen los nombres del desplegable «Profesor»
               del Excel de horarios, el <strong>tutor</strong> y la <strong>unidad</strong> de cada
@@ -417,8 +417,8 @@ export function GuiaProfesoradoModal({ onCerrar }: { onCerrar: () => void }) {
               Se manda <strong>un correo individual a cada persona</strong>, no una lista con todos a
               la vista.
             </p>
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 mb-3">
-              <p className="text-[12px] text-amber-900">
+            <div className="rounded-lg border border-[var(--tc-warn-border)] bg-[var(--tc-warn-bg)] p-3 mb-3">
+              <p className="text-[12px] text-[var(--tc-warn-ink)]">
                 <strong>Con bajas temporales:</strong> el correo va al <strong>titular de baja</strong>{" "}
                 y también a <strong>su sustituto</strong>. El sustituto entra en el Claustro por las
                 clases del titular y, si el titular tiene un cargo de CCP, entra también en la CCP.
@@ -665,9 +665,9 @@ function Nota({ icono, children }: { icono: React.ReactNode; children: React.Rea
 }
 
 const COLORES_ETIQUETA = {
-  slate: "bg-slate-50 border-slate-200 text-slate-900",
-  amber: "bg-amber-50 border-amber-200 text-amber-900",
-  blue: "bg-blue-50 border-blue-200 text-blue-900",
+  slate: "bg-[var(--tc-bg)] border-[var(--tc-border)] text-[var(--tc-ink)]",
+  amber: "bg-[var(--tc-warn-bg)] border-[var(--tc-warn-border)] text-[var(--tc-warn-ink)]",
+  blue: "bg-[var(--tc-info-bg)] border-[var(--tc-info-border)] text-[var(--tc-info-ink)]",
 } as const;
 
 function Etiqueta({
@@ -701,15 +701,15 @@ function Problema({
     <div className="rounded border border-[var(--tc-border)] p-2 bg-[var(--tc-bg-panel)]">
       <div className="text-[12px] space-y-1">
         <div>
-          <span className="font-bold text-red-600">Aviso:</span>{" "}
+          <span className="font-bold text-[var(--tc-danger-ink)]">Aviso:</span>{" "}
           <span className="text-[var(--tc-ink-soft)]">{sintoma}</span>
         </div>
         <div>
-          <span className="font-bold text-amber-600">Por qué:</span>{" "}
+          <span className="font-bold text-[var(--tc-warn-ink)]">Por qué:</span>{" "}
           <span className="text-[var(--tc-ink-soft)]">{causa}</span>
         </div>
         <div>
-          <span className="font-bold text-green-600">Qué hacer:</span>{" "}
+          <span className="font-bold text-[var(--tc-success-ink)]">Qué hacer:</span>{" "}
           <span className="text-[var(--tc-ink-soft)]">{solucion}</span>
         </div>
       </div>

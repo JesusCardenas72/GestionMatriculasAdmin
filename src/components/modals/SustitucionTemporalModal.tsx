@@ -334,9 +334,9 @@ export default function SustitucionTemporalModal({
           </label>
 
           {errores.length > 0 && seleccion !== "" && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 flex flex-col gap-1">
+            <div className="rounded-lg border border-[var(--tc-danger-border)] bg-[var(--tc-danger-bg)] px-3 py-2.5 flex flex-col gap-1">
               {errores.map((err, i) => (
-                <p key={i} className="text-sm text-red-700 flex items-start gap-2">
+                <p key={i} className="text-sm text-[var(--tc-danger-ink)] flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   {err}
                 </p>
@@ -345,8 +345,8 @@ export default function SustitucionTemporalModal({
           )}
 
           {avisoSinCorreo && errores.length === 0 && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5">
-              <p className="text-sm text-amber-800 flex items-start gap-2">
+            <div className="rounded-lg border border-[var(--tc-warn-border)] bg-[var(--tc-warn-bg)] px-3 py-2.5">
+              <p className="text-sm text-[var(--tc-warn-ink)] flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 Sin correo no recibirá los mensajes del Claustro ni de la CCP. Puedes ponérselo
                 ahora o más tarde en su ficha.
@@ -355,9 +355,9 @@ export default function SustitucionTemporalModal({
           )}
 
           {avisos.length > 0 && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 flex flex-col gap-1">
+            <div className="rounded-lg border border-[var(--tc-warn-border)] bg-[var(--tc-warn-bg)] px-3 py-2.5 flex flex-col gap-1">
               {avisos.map((aviso, i) => (
-                <p key={i} className="text-sm text-amber-800 flex items-start gap-2">
+                <p key={i} className="text-sm text-[var(--tc-warn-ink)] flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   {aviso}
                 </p>
