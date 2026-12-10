@@ -1,6 +1,6 @@
 {
   "name": "gestion-matriculas-admin",
-  "version": "1.39.3",
+  "version": "1.39.4",
   "private": true,
   "description": "App de escritorio para administradores de solicitudes de matricula",
   "main": "dist-electron/main.js",
@@ -18,6 +18,8 @@
     "pdf-to-printer": "^5.8.0"
   },
   "devDependencies": {
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/dm-serif-display": "^5.3.1",
     "@hookform/resolvers": "^5.2.2",
     "@react-pdf/renderer": "^4.5.1",
     "@tailwindcss/vite": "^4.0.0",

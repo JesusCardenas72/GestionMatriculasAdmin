@@ -1,4 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+/* Fuentes dentro de la app (sin red): la CSP solo permite fuentes propias
+   (font-src 'self') y en el centro Google Fonts puede estar bloqueado.
+   Solo el juego «latin», que ya cubre tildes, ñ, ¿¡ y «». */
+@import "@fontsource/dm-sans/latin-400.css";
+@import "@fontsource/dm-sans/latin-500.css";
+@import "@fontsource/dm-sans/latin-600.css";
+@import "@fontsource/dm-sans/latin-700.css";
+@import "@fontsource/dm-serif-display/latin-400.css";
 @import "tailwindcss";
 
 :root {
