@@ -1,0 +1,8 @@
+version: 1.40.0
+files:
+  - url: GestionMatriculas-v1.40.0-Instalador.exe
+    sha512: 1r/Jp5OsHpT7QZdExejqTkCVNXwQ7eEuBUR9CpKJ5A0xECewVf6+vbx3dgLQGcvlAxvrBz3tWKt2w9+sTF7nww==
+    size: 89873066
+path: GestionMatriculas-v1.40.0-Instalador.exe
+sha512: 1r/Jp5OsHpT7QZdExejqTkCVNXwQ7eEuBUR9CpKJ5A0xECewVf6+vbx3dgLQGcvlAxvrBz3tWKt2w9+sTF7nww==
+releaseDate: '2026-12-11T10:21:15.834Z'
