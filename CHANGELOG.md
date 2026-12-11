@@ -9,6 +9,22 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.40.0] - 2026-12-11
+
+### Cambiado
+- **Pestaña Horarios organizada por fases**, en el orden del trabajo: **1 · Preparar** (alumnado fantasma, generar el Excel y cargarlo relleno), **2 · Revisar** (horario de cada alumno), **3 · Comunicar** (Correos, Listados por asignatura y Documento de grupos) y **4 · Seguimiento** (cobertura y historial de envíos). Cada fase avisa de lo pendiente.
+- **Carga actual siempre a la vista**: el botón «Historial de horarios» pasa a ser el selector «Carga actual ▾»; en ámbar, con «Volver a la actual», cuando se ve un horario histórico.
+- **Revisar** queda solo para ver: filtros a la vista con su número (Todos, Nuevos, 2 especialidades, Sin email), un único «Exportar ▾» y «Enviar por email» para el alumno mostrado.
+- **Correos**: lista de destinatarios con filtros (Pendientes, Enviados, Sin email, Nuevos) y panel de envío con atajos «Pendientes con email» y «Nuevos sin enviar». «Enviar a todos» deja de estar siempre a la vista. «Pendientes» son ahora los que tienen email y aún no lo han recibido.
+- **Preparar** en una sola columna (1 → 2 → 3) con guía fija de pasos; el alumnado fantasma se pliega cuando no hay pendientes.
+- **Listados y Documento de grupos**: «Exportar ▾» con todas las salidas (sustituye a la ventana «¿Cómo quieres exportar?»).
+
+### Añadido
+- Menú **«Comprobar ▾»** con las cuatro comprobaciones: coherencia Local ↔ Horario, clases que se quedarían fuera del Excel, cobertura de envíos e integridad del documento de grupos.
+- **Seguimiento**: resumen de cobertura con atajos a Correos ya filtrado.
+
+---
+
 ## [1.39.3] - 2026-12-09
 
 ### Corregido
