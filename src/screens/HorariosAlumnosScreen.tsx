@@ -22,7 +22,7 @@ import {
 } from "../utils/horarioGrupalDoc";
 import { normNombre } from "../utils/horarioEnvio";
 import { nombreNatural } from "../utils/certificadoHorario";
-import { nOrdenDeHorario, indiceAnulados, esHorarioAnulado, esEntryAnulado, type IndiceAnulados } from "../utils/anuladosHorarios";
+import { nOrdenDeHorario, esEntryAnulado, type IndiceAnulados } from "../utils/anuladosHorarios";
 import type { CargaHorarios, HorarioAlumno, CampanyaEnvio, ConfigEnvioCampanya, FormatoHorario } from "../horarios/types";
 import { buildCursoLabel, FORMATO_HORARIO_DEFAULT } from "../horarios/types";
 import type { AppConfig } from "../../electron/config-store";
@@ -30,7 +30,8 @@ import { HistorialHorariosModal } from "../components/modals/HistorialHorariosMo
 import ResizableColumns from "../components/ResizableColumns";
 import { ExcelHorariosPanel } from "../components/excelHorarios/ExcelHorariosPanel";
 import { MENSAJE_SIN_URL_EMAIL } from "../api/email";
-import { confirmar } from "../utils/dialogos";
+import { avisar, confirmar } from "../utils/dialogos";
+import { enriquecerConLocal, indicesContactoLocal } from "../utils/contactoAlumnadoHorario";
 
 interface Props {
   config: AppConfig;
@@ -241,122 +242,8 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
     return () => { cancelado = true; };
   }, [curso, escenarioActivo]);
 
-  /**
-   * Construye un mapa nombre-normalizado → contacto (email + teléfono) a partir
-   * de las matrículas locales.
-   * Clave: "apellidos, nombre" normalizado (igual que buildNombreCompleto en InformesScreen).
-   *
-   * Solo las matrículas REALES aportan email/teléfono: nunca se envía correo a un
-   * alumno fantasma (temporal, nombre/apellidos con sufijo `_Temp`), que además
-   * siempre tiene email vacío. Cuando una matrícula real sustituyó a un fantasma,
-   * su contacto se registra también bajo el nombre `_Temp` del fantasma, porque el
-   * horario puede seguir cargado con ese nombre y debe recoger el email del alumno real.
-   */
-  const contactoLocalPorNombre = useMemo(() => {
-    // Datos del alumno tomados de Local (la fuente de verdad). `nombre` vacío
-    // significa "no sobrescribir el nombre mostrado" (ver sección 2).
-    interface DatosLocal {
-      nombre: string;
-      email: string;
-      telefono: string;
-      /**
-       * Todas las (enseñanza/curso, especialidad) de las matrículas reales de
-       * este alumno. Un alumno con dos instrumentos tiene dos matrículas, y cada
-       * horario debe tomar el curso/especialidad de la SUYA, no de la última leída.
-       */
-      matriculas: Array<{ ensenanzaCurso: string; especialidad: string }>;
-    }
-    const mapa = new Map<string, DatosLocal>();
-    const nombreDisplay = (apellidos?: string, nombre?: string): string => {
-      const a = (apellidos ?? '').trim();
-      const n = (nombre ?? '').trim();
-      return a && n ? `${a}, ${n}` : a || n;
-    };
-    const claveNombre = (apellidos?: string, nombre?: string): string | null => {
-      const nombreCompleto = nombreDisplay(apellidos, nombre);
-      return nombreCompleto ? normNombre(nombreCompleto) : null;
-    };
-
-    // 1) Solo las matrículas reales aportan datos de alumno, bajo su propio
-    //    nombre. Se toman nombre, email, teléfono, curso y especialidad de Local
-    //    (todo lo que NO son las columnas de horario que rellenan los profesores).
-    const porLocalId = new Map<string, typeof localMatriculas[number]>();
-    for (const m of localMatriculas) {
-      porLocalId.set(m.localId, m);
-      if (m.esTemporal) continue;
-      const clave = claveNombre(m.apellidos, m.nombre);
-      if (clave) {
-        const matricula = {
-          ensenanzaCurso: (m.ensenanzaCurso ?? '').trim(),
-          especialidad: (m.especialidad ?? '').trim(),
-        };
-        const previo = mapa.get(clave);
-        if (previo) {
-          // Mismo alumno, otra matrícula (p. ej. un segundo instrumento): se
-          // acumula su curso/especialidad sin pisar los de la primera.
-          previo.matriculas.push(matricula);
-        } else {
-          mapa.set(clave, {
-            nombre: nombreDisplay(m.apellidos, m.nombre),
-            email: (m.email ?? '').toLowerCase().trim(),
-            telefono: (m.telefono ?? '').trim(),
-            matriculas: [matricula],
-          });
-        }
-      }
-    }
-
-    // 2) Si una real sustituyó a un fantasma, su contacto responde también al
-    //    nombre (_Temp) del fantasma. No pisa una entrada real ya existente.
-    //    Aquí NO se sobrescribe el nombre (queda vacío) para no alterar la
-    //    detección de fantasmas/nuevos, que se basa en el nombre mostrado.
-    for (const m of localMatriculas) {
-      if (m.esTemporal || !m.sustituyeATemporalId) continue;
-      const temporal = porLocalId.get(m.sustituyeATemporalId);
-      if (!temporal) continue;
-      const claveTemp = claveNombre(temporal.apellidos, temporal.nombre);
-      if (claveTemp && !mapa.has(claveTemp)) {
-        mapa.set(claveTemp, {
-          nombre: '',
-          email: (m.email ?? '').toLowerCase().trim(),
-          telefono: (m.telefono ?? '').trim(),
-          matriculas: [],
-        });
-      }
-    }
-    return mapa;
-  }, [localMatriculas]);
-
-  /**
-   * Índice de contacto por nº de orden (nOrden) de las matrículas REALES. Permite
-   * cruzar el horario con Local por ID en vez de por el nombre, de modo que una
-   * errata en el apellido (p. ej. "Rodrigues" vs "Rodriguez") no deje al alumno
-   * sin email. Solo matrículas reales (los fantasmas nunca aportan contacto).
-   */
-  const contactoLocalPorNOrden = useMemo(() => {
-    interface DatosLocalId {
-      nombre: string;
-      email: string;
-      telefono: string;
-      ensenanzaCurso: string;
-      especialidad: string;
-    }
-    const mapa = new Map<number, DatosLocalId>();
-    for (const m of localMatriculas) {
-      if (m.esTemporal || m.nOrden === null) continue;
-      const a = (m.apellidos ?? '').trim();
-      const n = (m.nombre ?? '').trim();
-      const nombre = a && n ? `${a}, ${n}` : a || n;
-      mapa.set(m.nOrden, {
-        nombre,
-        email: (m.email ?? '').toLowerCase().trim(),
-        telefono: (m.telefono ?? '').trim(),
-        ensenanzaCurso: (m.ensenanzaCurso ?? '').trim(),
-        especialidad: (m.especialidad ?? '').trim(),
-      });
-    }
-    return mapa;
-  }, [localMatriculas]);
+  /** Datos del alumnado en Local (por nombre y por nº de orden) y alumnado anulado. */
+  const indicesContacto = useMemo(() => indicesContactoLocal(localMatriculas), [localMatriculas]);
 
   /**
    * Alumnos "nuevos": matrículas reales que sustituyeron a un alumno fantasma
@@ -420,58 +307,16 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
   }, [campanyas]);
 
   /**
-   * Completa los datos del alumno con los de Local si hay coincidencia por
-   * nombre: nombre mostrado, email, teléfono, enseñanza/curso y especialidad.
-   * Local es la fuente de verdad de los datos del alumno; del Excel de horarios
-   * solo se conservan las clases (profesor, grupo, aula, día y horas). Así se
-   * evita que el formato que escriba cada profesor en el Excel (p. ej. el nombre
-   * en minúsculas) difiera de lo que muestra el módulo Local.
+   * Completa los datos del alumno con los de Local (fuente de verdad: nombre,
+   * email, teléfono, enseñanza/curso y especialidad) y quita el alumnado anulado.
+   * Ver `enriquecerConLocal`.
    */
-  const idxAnulados = useMemo(() => indiceAnulados(localMatriculas), [localMatriculas]);
+  const idxAnulados = indicesContacto.anulados;
 
-  const enriquecerEmails = useCallback((alumnos: HorarioAlumno[]): HorarioAlumno[] => {
-    return alumnos.map(a => {
-      // 1) Cruce por nº de orden (ID): inmune a erratas en el nombre. Si el
-      //    horario tiene ID de clase y hay una matrícula real con ese nOrden,
-      //    se toman de ella los datos del alumno (Local es la fuente de verdad).
-      const nOrden = nOrdenDeHorario(a);
-      const porId = nOrden !== null ? contactoLocalPorNOrden.get(nOrden) : undefined;
-      if (porId) {
-        return {
-          ...a,
-          nombre: porId.nombre || a.nombre,
-          email: porId.email || a.email,
-          telefono: porId.telefono || a.telefono,
-          ensenanzaCurso: porId.ensenanzaCurso || a.ensenanzaCurso,
-          especialidad: porId.especialidad || a.especialidad,
-        };
-      }
-      // 2) Respaldo por nombre (entradas antiguas sin ID y sustituciones _Temp).
-      const local = contactoLocalPorNombre.get(normNombre(a.nombre));
-      if (!local) return a;
-      // Curso/especialidad: cada horario conserva el suyo. Se toma el de Local
-      // (fuente de verdad del formato) SOLO de la matrícula cuya enseñanza/curso y
-      // especialidad coinciden con las de este horario; si el alumno tiene una
-      // única matrícula, se usa esa. Así un alumno con dos instrumentos no ve
-      // mezclados el curso y la especialidad de sus dos horarios.
-      const comboHorario = normNombre(a.ensenanzaCurso) + '|||' + normNombre(a.especialidad);
-      const match =
-        local.matriculas.find(
-          mm => normNombre(mm.ensenanzaCurso) + '|||' + normNombre(mm.especialidad) === comboHorario,
-        ) ?? (local.matriculas.length === 1 ? local.matriculas[0] : undefined);
-      return {
-        ...a,
-        nombre: local.nombre || a.nombre,
-        email: local.email || a.email,
-        telefono: local.telefono || a.telefono,
-        ensenanzaCurso: match?.ensenanzaCurso || a.ensenanzaCurso,
-        especialidad: match?.especialidad || a.especialidad,
-      };
-    })
-    // El alumnado ANULADO ya no es alumnado del centro: fuera de la carga (y con
-    // ello, de los listados, de los envíos y de todo lo que parte de aquí).
-    .filter(a => !esHorarioAnulado(a, idxAnulados));
-  }, [contactoLocalPorNombre, contactoLocalPorNOrden, idxAnulados]);
+  const enriquecerEmails = useCallback(
+    (alumnos: HorarioAlumno[]): HorarioAlumno[] => enriquecerConLocal(alumnos, indicesContacto),
+    [indicesContacto],
+  );
 
   /**
    * Versión más reciente de `enriquecerEmails` accesible desde callbacks asíncronos
@@ -2161,14 +2006,54 @@ function ListadosPanel({
     setModalAccion(null);
   }
 
+  /**
+   * Lo que se ve ahora en la vista previa (filtros, agrupación y asignaturas
+   * activas), ya desplegado y sin scripts, listo para imprimir o pasar a PDF.
+   * Si la vista previa aún no ha cargado, el listado completo.
+   */
+  function htmlListadoEnPantalla(): string {
+    const w = iframeRef.current?.contentWindow as (Window & { __htmlListadoParaPdf?: () => string }) | null | undefined;
+    try {
+      return w?.__htmlListadoParaPdf?.() ?? html;
+    } catch {
+      return html;
+    }
+  }
+
   async function ejecutarImprimir(asignaturasIncluidas: Set<string> | undefined) {
     if (version === "documento") return;
     const htmlPrint = asignaturasIncluidas
       ? buildListadoHtml(alumnos, anio, version, { nivelesAgrupacion, asignaturasIncluidas })
-      : html;
+      : htmlListadoEnPantalla();
     await window.adminAPI.pdf.printHtml(htmlPrint);
     setModalAccion(null);
   }
+
+  /** Botón «PDF» del listado: PDF compacto de lo que se ve, abierto para imprimir o guardar. */
+  const generarPdfListadoRef = useRef<() => Promise<void>>(async () => {});
+  generarPdfListadoRef.current = async () => {
+    if (version === "documento") return;
+    const res = await window.adminAPI.pdf.generarBase64(htmlListadoEnPantalla(), false);
+    if (!res.success || !res.base64) {
+      await avisar(`No se pudo generar el PDF del listado.\n\n${res.error ?? ""}`.trim());
+      return;
+    }
+    const nombre = version === "profesores"
+      ? `HORARIOS DEL ALUMNADO (profesorado) ${anio}`
+      : `HORARIOS DEL ALUMNADO ${anio}`;
+    const abierto = await window.adminAPI.pdf.openForPrint(res.base64, `${nombre.replace(/\//g, "-")}.pdf`);
+    if (!abierto.success) await avisar(`No se pudo abrir el PDF del listado.\n\n${abierto.error ?? ""}`.trim());
+  };
+
+  // El botón «PDF» de dentro de la vista previa avisa con un mensaje.
+  useEffect(() => {
+    const onMensaje = (e: MessageEvent) => {
+      if (e.source !== iframeRef.current?.contentWindow) return;
+      if ((e.data as { tipo?: string } | null)?.tipo === "listado-pdf") void generarPdfListadoRef.current();
+    };
+    window.addEventListener("message", onMensaje);
+    return () => window.removeEventListener("message", onMensaje);
+  }, []);
 
   /** Genera los handlers de tooltip para un elemento concreto. */
   const tip = (title: string, lines: string[]) => ({
@@ -2278,7 +2163,7 @@ function ListadosPanel({
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setModalElegir(true)}
-              {...tip("Imprimir listado", ["Elige asignaturas y abre el diálogo de impresión del sistema operativo.", "Desde ahí puedes imprimir en papel o elegir «Guardar como PDF»."])}
+              {...tip("Imprimir listado", ["Imprime en formato compacto lo que se ve en la vista previa: filtros, agrupación y asignaturas activas.", "Desde el diálogo de impresión puedes imprimir en papel o elegir «Guardar como PDF»."])}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)] text-sm font-medium text-[var(--tc-ink)] hover:bg-[var(--tc-bg-panel)] transition"
             >
               <Printer className="w-4 h-4" />

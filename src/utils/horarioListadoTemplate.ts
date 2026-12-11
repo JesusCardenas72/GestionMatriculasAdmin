@@ -20,6 +20,8 @@ export interface OpcionesListado {
   asignaturasIncluidas?: Set<string>;
   /** Niveles de agrupación intermedios, en orden. Default: ['asignatura', 'curso']. */
   nivelesAgrupacion?: NivelAgrupacion[];
+  /** Línea destacada bajo la versión (p. ej. a quién sustituye un profesor). */
+  subtitulo?: string;
 }
 
 function esc(s: string): string {
@@ -52,6 +54,7 @@ export function buildListadoHtml(
   const nivelesInicial = opciones?.nivelesAgrupacion ?? ['asignatura', 'curso'];
   const asignaturasIncluidas = opciones?.asignaturasIncluidas;
   const esProfes = version === 'profesores';
+  const subtitulo = (opciones?.subtitulo ?? '').trim();
 
   // ── Datos embebidos en el HTML (filtrados por asignatura si aplica) ────────
   type DatoClase = { asignatura: string; grupo: string; aula: string; profesor: string; dia: string; entrada: string; salida: string };
@@ -106,6 +109,7 @@ body{font-family:var(--font);color:var(--ink);min-height:100vh;
 .doc-version-txt{flex:1 1 auto;text-align:center;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:${esProfes ? 'var(--primary-dark)' : 'var(--ink-mute)'};}
 /* «Agrupar» y el contador de registros, alineados a la derecha de esa misma línea. */
 .doc-version-tools{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.doc-subtitulo{text-align:center;font-size:14px;font-weight:700;color:var(--ink);margin:-4px 0 14px;}
 
 /* ── Botón Agrupar + dropdown ─────────────────────────────────────────────── */
 #agrup-wrap{position:relative;flex-shrink:0;}
@@ -297,27 +301,45 @@ tbody.sin-result td{color:var(--ink-mute);font-style:italic;font-size:12.5px;tex
   display:inline-flex;align-items:center;gap:6px;font-weight:600;transition:border-color .12s,color .12s,background .12s;}
 .btn-pdf:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-tint);}
 
-.pdf-resumen{display:none;}
-
+/* Impresión compacta: cabecera pequeña, títulos finos, sin fila de títulos de
+   columna, letra de 8,5 px, fondo blanco y, en la versión alumnado, cada grupo
+   a dos columnas. Un grupo nunca se parte entre dos páginas. */
 @media print{
+  @page{size:A4;margin:9mm 10mm 10mm;}
   body{background:#fff;padding:0;display:block;}
-  .page{width:auto;box-shadow:none;padding:18px 8px;}
+  .page{width:auto;box-shadow:none;padding:0;background:#fff;}
   .buscador,.toc-wrap,.doc-version-tools{display:none !important;}
-  .doc-version{display:block;text-align:center;min-height:0;}
-  .pdf-resumen{display:block;margin-bottom:18px;padding:10px 14px;border:1px solid #d4c8b4;border-radius:8px;
-    background:#f9f4eb;font-size:11.5px;color:#5e4f43;page-break-inside:avoid;}
-  .pdf-res-titulo{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.7px;
-    color:#9c8a7a;margin-bottom:6px;}
-  .pdf-res-items{display:flex;flex-wrap:wrap;gap:5px 12px;}
-  .pdf-res-item{display:inline-flex;align-items:center;gap:4px;}
-  .pdf-res-label{font-weight:700;color:#2d241d;}
-  .pdf-res-valor{color:#5e4f43;}
+  .header-logos{margin-bottom:0;gap:10px;padding:0 6px;}
+  .header-logos img{height:28px;max-width:30%;}
+  .doc-title{font-size:16px;}
+  .doc-year{font-size:12px;margin:1px 0 0;letter-spacing:.8px;}
+  .doc-version{display:block;text-align:center;min-height:0;margin-bottom:5px;}
+  .doc-version-txt{font-size:8px;letter-spacing:1px;}
+  .doc-subtitulo{font-size:10px;margin:0 0 6px;}
   .subgrupo{break-inside:avoid;}
-  .asignatura{break-inside:auto;margin-bottom:24px;}
+  .asignatura{break-inside:auto;margin-bottom:6px;}
   .asig-body,.curso-body,.tabla-wrap{display:block !important;}
-  table{display:table !important;}
   .chevron{display:none !important;}
   [data-toggle]:hover{background:transparent;}
+  .asig-titulo{font-size:13px;padding:2px 4px;background:none;border-radius:0;border-bottom:1.5px solid var(--azul);color:var(--azul);break-after:avoid;}
+  .asig-cod,.asig-total{font-size:8.5px;}
+  .asig-body,.curso-body{margin-left:0;}
+  .curso-titulo{font-size:8.5px;padding:2px 4px;margin-top:3px;letter-spacing:.6px;break-after:avoid;}
+  .sub-titulo{font-size:8.5px;padding:1px 4px;background:none;border-bottom:none;break-after:avoid;}
+  .horario-tramos{font-size:8.5px;}
+  .tabla-wrap{padding:0 0 3px 4px;}
+  table{border:none;background:none;display:block !important;}
+  thead{display:none;}
+  table tbody:not(.sin-result){display:block;column-count:${esProfes ? 1 : 2};column-gap:14px;column-rule:1px solid var(--border);}
+  tbody tr{display:flex;align-items:baseline;break-inside:avoid;border-bottom:1px solid var(--border-soft);}
+  td{font-size:8.5px;padding:1px 3px;border:none;line-height:1.25;}
+  td.num{width:16px;flex:0 0 16px;font-size:7.5px;padding-right:3px;}
+  td.nombre{flex:1 1 auto;min-width:0;}
+  td.esp{flex:0 0 34%;width:auto;color:var(--ink-soft);}
+  td.email{flex:0 0 33%;width:auto;}
+  td.tel{flex:0 0 62px;width:auto;}
+  .pendiente-tag{font-size:7px;padding:0 4px;margin-left:4px;}
+  .n-emails{font-size:7px;padding:0 4px;}
 }
 </style>
 </head>
@@ -357,6 +379,7 @@ tbody.sin-result td{color:var(--ink-mute);font-style:italic;font-size:12.5px;tex
     </div>
   </div>
 
+  ${subtitulo ? `<div class="doc-subtitulo">${esc(subtitulo)}</div>` : ''}
   <div class="buscador">
     <div class="buscador-inner">
       <input id="busqueda" type="search" placeholder="Buscar alumno por nombre…" autocomplete="off">
@@ -377,7 +400,6 @@ tbody.sin-result td{color:var(--ink-mute);font-style:italic;font-size:12.5px;tex
     </div>
   </div>
 
-  <div id="pdf-resumen" class="pdf-resumen"></div>
 
   <div class="toc-wrap" id="toc-wrap">
     <button id="btn-toc-toggle" class="toc-toggle" type="button" aria-expanded="true">
@@ -443,7 +465,7 @@ ${esProfes ? `
       <div class="ayuda-sec">
         <h4>Exportar</h4>
         <ul class="ayuda-list">
-          <li>El bot&oacute;n <b>PDF</b> abre la impresi&oacute;n del sistema con los filtros, la agrupaci&oacute;n y las asignaturas activas resumidos al inicio del documento.</li>
+          <li>El bot&oacute;n <b>PDF</b> abre la impresi&oacute;n del sistema con lo que se ve en ese momento (filtros, agrupaci&oacute;n y asignaturas activas), en formato compacto.</li>
           <li>Desde la app puedes adem&aacute;s <b>Imprimir</b> o <b>Generar HTML</b> eligiendo qu&eacute; asignaturas incluir.</li>
         </ul>
       </div>
@@ -1100,80 +1122,45 @@ if(btnCopiar){
   var btnPdf=document.getElementById('btn-pdf');
   if(!btnPdf) return;
 
-  btnPdf.addEventListener('click',function(){
-    var partes=[];
-
-    // Búsqueda activa
-    var q=(input.value||'').trim();
-    if(q) partes.push({label:'Búsqueda',valor:'"'+q+'"'});
-
-    // Filtro profesor (solo profesorado)
-    if(ES_PROFES&&profFiltrado>=0&&profList[profFiltrado])
-      partes.push({label:'Profesor',valor:profList[profFiltrado]});
-
-    // Filtro especialidad
-    if(espFiltrada){
-      var se2=document.getElementById('filtro-especialidad');
-      var espLabel=se2&&se2.options[se2.selectedIndex]?se2.options[se2.selectedIndex].text:espFiltrada;
-      partes.push({label:'Especialidad',valor:espLabel});
-    }
-
-    // Filtro curso
-    if(cursoFiltrado){
-      var sc2=document.getElementById('filtro-curso');
-      var cursoLabel=sc2&&sc2.options[sc2.selectedIndex]?sc2.options[sc2.selectedIndex].text:labelCurso(cursoFiltrado);
-      partes.push({label:'Curso',valor:cursoLabel});
-    }
-
-    // Solo pendientes
-    if(pendienteSolo) partes.push({label:'Solo pendientes',valor:''});
-
-    // Asignaturas seleccionadas en TOC
-    var tocBtns=Array.prototype.slice.call(document.querySelectorAll('.toc-item'));
-    var selAsigs=[];
-    Object.keys(asigSet).forEach(function(k){
-      if(asigSet[k]){
-        var btn2=tocBtns[parseInt(k,10)];
-        if(btn2){var n=btn2.querySelector('.toc-name');if(n) selAsigs.push(n.textContent);}
-      }
-    });
-    if(selAsigs.length>0) partes.push({label:'Asignaturas',valor:selAsigs.join(', ')});
-
-    // Agrupación
-    var agrupStr=nivelesActivos.length===0?'Solo Grupo'
-      :nivelesActivos.map(function(n){return (NIVELES_DISP.filter(function(d){return d.id===n;})[0]||{label:n}).label;}).join(' → ')+' → Grupo';
-    partes.push({label:'Agrupación',valor:agrupStr});
-
-    // Poblar resumen
-    var resumenEl=document.getElementById('pdf-resumen');
-    if(resumenEl){
-      var html='<div class="pdf-res-titulo">Configuración del listado</div><div class="pdf-res-items">';
-      partes.forEach(function(p){
-        html+='<span class="pdf-res-item"><span class="pdf-res-label">'+escH(p.label)+'</span>'+(p.valor?' <span class="pdf-res-valor">'+escH(p.valor)+'</span>':'')+'</span>';
-      });
-      html+='</div>';
-      resumenEl.innerHTML=html;
-    }
-
-    // Expandir todo lo visible temporalmente para el PDF
+  /* Despliega todo lo que los filtros dejan visible y devuelve la función que
+     vuelve a dejar el listado plegado como estaba. */
+  function desplegarParaImprimir(){
     var wasCollapsed=Array.prototype.slice.call(document.querySelectorAll('.is-collapsed'));
     wasCollapsed.forEach(function(el){el.classList.remove('is-collapsed');});
     document.querySelectorAll('.tabla-wrap,.asig-body,.curso-body').forEach(function(el){el.style.display='';});
-
-    // Imprimir
-    window.print();
-
-    // Restaurar tras la impresión
-    function restaurar(){
+    return function(){
       wasCollapsed.forEach(function(el){el.classList.add('is-collapsed');});
       aplicarCapa();
       renderPlegado();
+    };
+  }
+
+  /* Copia estática de lo que se ve ahora (filtros, agrupación y asignaturas
+     activas), sin scripts ni ventanas: es lo que la app convierte en PDF o
+     manda a la impresora. */
+  window.__htmlListadoParaPdf=function(){
+    var restaurar=desplegarParaImprimir();
+    var clon=document.documentElement.cloneNode(true);
+    restaurar();
+    Array.prototype.forEach.call(clon.querySelectorAll('script,.modal-overlay,.float-tip'),function(el){el.parentNode.removeChild(el);});
+    var body=clon.querySelector('body');
+    if(body) body.style.zoom='';
+    return '<!DOCTYPE html>'+clon.outerHTML;
+  };
+
+  btnPdf.addEventListener('click',function(){
+    // Dentro de la app: la app genera el PDF con lo que se ve en pantalla.
+    if(window.parent&&window.parent!==window){
+      window.parent.postMessage({tipo:'listado-pdf'},'*');
+      return;
     }
-    window.addEventListener('afterprint',function handler(){restaurar();window.removeEventListener('afterprint',handler);});
-    // Fallback por si afterprint no se dispara
-    setTimeout(function(){
-      wasCollapsed.forEach(function(el){if(!el.classList.contains('is-collapsed')) el.classList.add('is-collapsed');});
-    },2000);
+    // Archivo abierto en un navegador: impresión del sistema.
+    var restaurar=desplegarParaImprimir();
+    window.print();
+    var hecho=false;
+    function una(){ if(hecho) return; hecho=true; restaurar(); }
+    window.addEventListener('afterprint',function handler(){una();window.removeEventListener('afterprint',handler);});
+    setTimeout(una,2000);
   });
 })();
 
@@ -1208,7 +1195,7 @@ if(btnCopiar){
     'btn-sel-visibles':{t:'Marcar / desmarcar todos',b:'Marca (o desmarca) de golpe las casillas de todos los alumnos que pasan los filtros activos. Sin filtros, actúa sobre todo el listado.'},
     'btn-copiar-email':{t:'Copiar emails',b:'Selecciona alumnos con las casillas y copia sus emails separados por punto y coma.'},
     'btn-toggle-todo':{t:'Expandir / Contraer todo',b:'Cada pulsación abre o cierra una capa del árbol.'},
-    'btn-pdf':{t:'Generar PDF',b:'Genera un PDF con los filtros, agrupación y asignaturas activas en este momento.'},
+    'btn-pdf':{t:'Generar PDF',b:'Genera un PDF compacto con lo que se ve en este momento: filtros, agrupación y asignaturas activas.'},
     'btn-ayuda':{t:'Ayuda',b:'Abre la guía de uso del listado.'},
     'limpiar':{t:'Limpiar búsqueda',b:'Borra el texto del buscador y muestra el listado completo.'}
   };

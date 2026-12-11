@@ -14,7 +14,9 @@ import {
   FileUp,
   HelpCircle,
   Info,
+  Loader2,
   Mail,
+  Printer,
   PenLine,
   Plus,
   Search,
@@ -109,7 +111,7 @@ import type {
   SustitucionTemporal,
 } from "../../electron/profesorado-store";
 import type { HorariosCursoData, HorariosEntry } from "../../electron/horarios-data-store";
-import { confirmar } from "../utils/dialogos";
+import { avisar, confirmar } from "../utils/dialogos";
 
 /** Columnas de la tabla que se pueden ordenar. */
 type ColumnaOrden = CampoArchivo | "clases" | "alumnos" | "tutorias" | "complementario";
@@ -920,6 +922,39 @@ export default function ProfesoradoScreen({ config }: Props) {
   };
 
   /** Cierra la sustitución temporal de un titular: se reincorpora. */
+  /**
+   * PDF para el sustituto: el listado de Horarios (versión Profesorado) con
+   * solo las clases del titular al que sustituye, agrupado Asignatura → Curso
+   * → Grupo, abierto para imprimir o guardar.
+   */
+  const handleListadoSustitucion = async (titular: Profesor, sustituto: Profesor) => {
+    const vinculo = indiceSust.porTitular.get(titular.id);
+    const { htmlListadoSustituto } = await import("../utils/listadoSustituto");
+    const { html, alumnos } = htmlListadoSustituto({
+      entries,
+      matriculas,
+      curso,
+      titular: titular.apellidosNombre,
+      sustituto: sustituto.apellidosNombre,
+      desde: vinculo ? fechaCorta(vinculo.sustitucion.desde) : undefined,
+    });
+    if (alumnos === 0) {
+      await avisar(
+        `«${titular.apellidosNombre}» no tiene clases en el horario del curso ${curso}.\n\n` +
+          "Comprueba que su nombre en el Excel de horarios coincide con el de su ficha.",
+      );
+      return;
+    }
+    const res = await window.adminAPI.pdf.generarBase64(html, false);
+    if (!res.success || !res.base64) {
+      await avisar(`No se pudo generar el listado.\n\n${res.error ?? ""}`.trim());
+      return;
+    }
+    const nombre = `Alumnado de ${titular.apellidosNombre} - sustitución ${curso}`;
+    const abierto = await window.adminAPI.pdf.openForPrint(res.base64, `${nombre}.pdf`);
+    if (!abierto.success) await avisar(`No se pudo abrir el listado.\n\n${abierto.error ?? ""}`.trim());
+  };
+
   const handleFinSustitucionTemporal = async (titular: Profesor) => {
     const vigente = sustitucionAbierta(titular);
     if (!vigente) return;
@@ -1620,6 +1655,7 @@ export default function ProfesoradoScreen({ config }: Props) {
           }
           onBajaTemporal={() => setBajaTemporalDe(seleccionado)}
           onFinSustitucion={() => handleFinSustitucionTemporal(seleccionado)}
+          onListadoSustitucion={(titular) => handleListadoSustitucion(titular, seleccionado)}
         />
       )}
 
@@ -1810,6 +1846,7 @@ function FichaProfesor({
   nombrePorId,
   onBajaTemporal,
   onFinSustitucion,
+  onListadoSustitucion,
 }: {
   profesor: Profesor;
   curso: string;
@@ -1829,6 +1866,8 @@ function FichaProfesor({
   nombrePorId: (id: string) => string;
   onBajaTemporal: () => void;
   onFinSustitucion: () => void;
+  /** PDF con el alumnado y las clases del titular, para el sustituto. */
+  onListadoSustitucion: (titular: Profesor) => Promise<void>;
 }) {
   const [borrador, setBorrador] = useState<Profesor>(profesor);
 
@@ -1900,6 +1939,7 @@ function FichaProfesor({
           nombrePorId={nombrePorId}
           onBajaTemporal={onBajaTemporal}
           onFinSustitucion={onFinSustitucion}
+          onListadoSustitucion={onListadoSustitucion}
         />
 
         <SeccionComplementario
@@ -1994,6 +2034,7 @@ function SeccionSustitucionTemporal({
   nombrePorId,
   onBajaTemporal,
   onFinSustitucion,
+  onListadoSustitucion,
 }: {
   profesor: Profesor;
   sustituto: Profesor | null;
@@ -2001,8 +2042,18 @@ function SeccionSustitucionTemporal({
   nombrePorId: (id: string) => string;
   onBajaTemporal: () => void;
   onFinSustitucion: () => void;
+  onListadoSustitucion: (titular: Profesor) => Promise<void>;
 }) {
   const vigente = sustitucionAbierta(profesor);
+  const [generandoListado, setGenerandoListado] = useState<string | null>(null);
+  const listado = async (titular: Profesor) => {
+    setGenerandoListado(titular.id);
+    try {
+      await onListadoSustitucion(titular);
+    } finally {
+      setGenerandoListado(null);
+    }
+  };
   const historial = historialCompleto(profesor).filter((s) => s !== vigente);
   const esSustituto = titularesQueSustituye.length > 0;
 
@@ -2032,6 +2083,31 @@ function SeccionSustitucionTemporal({
             correos del Claustro y de la CCP, pero no aparece en el desplegable del Excel de
             horarios ni tiene unidad propia.
           </span>
+        </div>
+      )}
+
+      {esSustituto && (
+        <div className="flex flex-col gap-1.5 mb-2">
+          {titularesQueSustituye.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => void listado(t)}
+              disabled={generandoListado !== null}
+              title="PDF con los alumnos y las clases que le toca cubrir, agrupado por Asignatura → Curso → Grupo (listado de Horarios, versión Profesorado)."
+              className="w-full inline-flex items-center justify-center gap-1.5 h-8 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)] text-xs font-medium text-[var(--tc-ink)] hover:bg-[var(--tc-bg-panel)] disabled:opacity-50 transition-colors"
+            >
+              {generandoListado === t.id ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Printer className="w-3.5 h-3.5" />
+              )}
+              <span className="truncate">
+                {titularesQueSustituye.length > 1
+                  ? `Alumnos y clases de ${t.apellidosNombre} (PDF)`
+                  : "Alumnos y clases a sustituir (PDF)"}
+              </span>
+            </button>
+          ))}
         </div>
       )}
 
