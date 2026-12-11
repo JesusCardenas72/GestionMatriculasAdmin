@@ -42,6 +42,7 @@ import ProgressDialog from "../components/modals/ProgressDialog";
 import EnlazarAmpliacionModal from "../components/modals/EnlazarAmpliacionModal";
 import { candidatasOriginal, enlacesLocalesReconstruidos, enlazarLocal, tieneAmpliacion } from "../utils/enlaceAmpliacion";
 import { estaEnEspera } from "../utils/ampliacionEnEspera";
+import { avisar, confirmar } from "../utils/dialogos";
 
 
 function LocalEmailModal({
@@ -109,7 +110,7 @@ function LocalEmailModal({
       );
       if (ok) onClose();
     } catch (e) {
-      window.alert(`No se ha podido cambiar el estado, así que no se ha enviado el correo.\n\n${describirFlowError(e)}`);
+      await avisar(`No se ha podido cambiar el estado, así que no se ha enviado el correo.\n\n${describirFlowError(e)}`);
     }
   }
 
@@ -718,7 +719,7 @@ export default function LocalScreen({ config }: Props) {
         try {
           await doSubirNube({ ...m, ...cambios });
         } catch (e) {
-          window.alert(
+          await avisar(
             `La marca se ha quitado en este equipo, pero no se ha podido subir a la nube. Queda pendiente: súbela con «Subir a la nube».\n\n${describirFlowError(e)}`,
           );
         }
@@ -736,7 +737,7 @@ export default function LocalScreen({ config }: Props) {
         try {
           await borrarSolicitud(config, { rowId: amp.rowId });
         } catch (e) {
-          window.alert(`No se ha podido borrar la ampliación en la nube. No se ha cambiado nada.\n\n${describirFlowError(e)}`);
+          await avisar(`No se ha podido borrar la ampliación en la nube. No se ha cambiado nada.\n\n${describirFlowError(e)}`);
           return;
         }
       }
@@ -754,7 +755,7 @@ export default function LocalScreen({ config }: Props) {
         try {
           await doSubirNube({ ...original, ...cambios });
         } catch (e) {
-          window.alert(
+          await avisar(
             `La ampliación se ha borrado, pero la matrícula original no se ha podido subir a la nube. Queda pendiente: súbela con «Subir a la nube».\n\n${describirFlowError(e)}`,
           );
         }
@@ -944,7 +945,7 @@ export default function LocalScreen({ config }: Props) {
     // correcto si el usuario las ha borrado, pero también ocurre cuando la
     // descarga inicial de asignaturas falló y el registro quedó vacío sin avisar.
     if (m.asignaturas.length === 0) {
-      const seguir = window.confirm(
+      const seguir = await confirmar(
         "Esta matrícula no tiene ninguna asignatura en Local.\n\n" +
           "Al subir, se borrarán también todas las que tenga en la nube.\n\n¿Continuar?",
       );
@@ -1299,7 +1300,7 @@ export default function LocalScreen({ config }: Props) {
         ? matriculas.find((r) => r.localId === temporal.sustituidoPorLocalId)
         : matriculas.find((r) => !r.esTemporal && r.sustituyeATemporalId === temporal.localId);
     const quien = real ? `${real.apellidos}, ${real.nombre}` : "el alumno real";
-    if (!window.confirm(`¿Romper la relación entre este alumno fantasma y ${quien}? El fantasma volverá al estado «pendiente».`)) return;
+    if (!await confirmar(`¿Romper la relación entre este alumno fantasma y ${quien}? El fantasma volverá al estado «pendiente».`)) return;
     if (real) await actualizar(real.localId, { sustituyeATemporalId: null, discrepanciaRevisada: false });
     if (temporal.temporalEstado === "sustituido") {
       await actualizar(temporal.localId, { temporalEstado: "pendiente", sustituidoPorLocalId: null });
@@ -1509,7 +1510,7 @@ export default function LocalScreen({ config }: Props) {
                 onMarcarSegundoPago={(pagado, fecha) => {
                   if (isSoloLectura) return;
                   pagosFraccionados.marcar(selected, pagado, fecha).catch((e: unknown) =>
-                    window.alert(`No se ha podido guardar la marca del 2.º pago.\n\n${e instanceof Error ? e.message : String(e)}`),
+                    void avisar(`No se ha podido guardar la marca del 2.º pago.\n\n${e instanceof Error ? e.message : String(e)}`),
                   );
                 }}
                 onEnviarHorario={() => { if (!isSoloLectura) handleEnviarHorario(); }}

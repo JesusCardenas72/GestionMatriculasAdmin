@@ -7,6 +7,7 @@ import type {
   RestauracionResumen,
 } from "../../../electron/backup-store";
 import { BarraProgreso } from "./CopiaSeguridadModal";
+import { confirmar } from "../../utils/dialogos";
 
 interface Props {
   zipPath: string;
@@ -86,7 +87,7 @@ export default function RestaurarCopiaModal({ zipPath, manifest, onClose }: Prop
 
   async function handleRestaurar() {
     if (
-      !window.confirm(
+      !await confirmar(
         modo === "reemplazar"
           ? "Vas a REEMPLAZAR los datos seleccionados con los de la copia.\n\nAntes se guardará automáticamente una copia de seguridad del estado actual. ¿Continuar?"
           : "Vas a FUSIONAR los datos de la copia con los actuales (se añade lo que falte, sin borrar).\n\n¿Continuar?",

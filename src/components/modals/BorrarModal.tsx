@@ -3,6 +3,7 @@ import { Trash2, X, Loader2 } from "lucide-react";
 import type { AppConfig } from "../../../electron/config-store";
 import { listarSolicitudes, borrarSolicitud } from "../../api/solicitudes";
 import { FlowError } from "../../api/client";
+import { avisar, confirmar } from "../../utils/dialogos";
 
 interface Props {
   config: AppConfig | null;
@@ -47,22 +48,22 @@ export default function BorrarModal({ config, onClose }: Props) {
   }
 
   async function handleBorrar(curso: string) {
-    if (!config?.urlBorrar) { alert("No está configurada la URL del flow AdminBorrarSolicitud."); return; }
+    if (!config?.urlBorrar) { await avisar("No está configurada la URL del flow AdminBorrarSolicitud."); return; }
     const ids = cursos.get(curso) ?? [];
-    if (!window.confirm(`¿Estás seguro de que quieres BORRAR ${ids.length} matrícula(s) del curso ${curso} en Dataverse?\n\nEsta acción no se puede deshacer.`)) return;
+    if (!await confirmar(`¿Estás seguro de que quieres BORRAR ${ids.length} matrícula(s) del curso ${curso} en Dataverse?\n\nEsta acción no se puede deshacer.`)) return;
     setEliminandoCurso(curso);
     try {
       const errores = await borrarIds(ids);
-      if (errores.length > 0) alert(`Algunas matrículas no se pudieron borrar:\n\n${errores.slice(0, 5).join("\n")}${errores.length > 5 ? "\n…" : ""}`);
-      else alert(`Curso ${curso} eliminado de Dataverse (${ids.length} matrícula(s)).`);
+      if (errores.length > 0) await avisar(`Algunas matrículas no se pudieron borrar:\n\n${errores.slice(0, 5).join("\n")}${errores.length > 5 ? "\n…" : ""}`);
+      else await avisar(`Curso ${curso} eliminado de Dataverse (${ids.length} matrícula(s)).`);
       setCursos((prev) => { const next = new Map(prev); next.delete(curso); return next; });
-    } catch (e) { alert(`Error al borrar el curso: ${(e as Error).message}`); } finally { setEliminandoCurso(null); }
+    } catch (e) { await avisar(`Error al borrar el curso: ${(e as Error).message}`); } finally { setEliminandoCurso(null); }
   }
 
   async function handleBorrarTodos() {
-    if (!config?.urlBorrar) { alert("No está configurada la URL del flow AdminBorrarSolicitud."); return; }
+    if (!config?.urlBorrar) { await avisar("No está configurada la URL del flow AdminBorrarSolicitud."); return; }
     const total = Array.from(cursos.values()).reduce((sum, ids) => sum + ids.length, 0);
-    if (!window.confirm(`¿Estás seguro de que quieres BORRAR TODAS las matrículas de Dataverse?\n\nTotal: ${total} matrícula(s) en ${cursos.size} curso(s).\n\nEsta acción no se puede deshacer.`)) return;
+    if (!await confirmar(`¿Estás seguro de que quieres BORRAR TODAS las matrículas de Dataverse?\n\nTotal: ${total} matrícula(s) en ${cursos.size} curso(s).\n\nEsta acción no se puede deshacer.`)) return;
     setBorrandoTodos(true);
     const errores: string[] = [];
     for (const [curso, ids] of cursos) {
@@ -73,8 +74,8 @@ export default function BorrarModal({ config, onClose }: Props) {
     setEliminandoCurso(null);
     setBorrandoTodos(false);
     setCursos(new Map());
-    if (errores.length > 0) alert(`Algunas matrículas no se pudieron borrar:\n\n${errores.slice(0, 5).join("\n")}${errores.length > 5 ? "\n…" : ""}`);
-    else alert("Todas las matrículas han sido eliminadas de Dataverse.");
+    if (errores.length > 0) await avisar(`Algunas matrículas no se pudieron borrar:\n\n${errores.slice(0, 5).join("\n")}${errores.length > 5 ? "\n…" : ""}`);
+    else await avisar("Todas las matrículas han sido eliminadas de Dataverse.");
   }
 
   const cursosArray = Array.from(cursos.entries()).sort((a, b) => b[0].localeCompare(a[0]));

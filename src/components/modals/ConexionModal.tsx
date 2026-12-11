@@ -21,6 +21,7 @@ import {
 import type { AppConfig } from "../../../electron/config-store";
 import { probarTodosLosFlows, type EstadoPrueba, type ResultadoFlow } from "../../api/diagnostico";
 import { DEFAULT_ADMIN_PASSWORD } from "../../config/appMode";
+import { avisar } from "../../utils/dialogos";
 
 const urlHttps = z
   .string()
@@ -91,10 +92,10 @@ export default function ConexionModal({ initial, onSave, onClose }: Props) {
   async function onSubmit(values: FormValues) {
     try {
       await onSave(values);
-      alert("✅ Configuración guardada correctamente.");
+      await avisar("✅ Configuración guardada correctamente.");
       onClose();
     } catch (e) {
-      alert(`❌ Error al guardar la configuración:\n${(e as Error).message}`);
+      await avisar(`❌ Error al guardar la configuración:\n${(e as Error).message}`);
     }
   }
 
@@ -174,10 +175,10 @@ export default function ConexionModal({ initial, onSave, onClose }: Props) {
             <button type="button" onClick={probarConexion} className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium" style={{ background: "var(--tc-bg-panel)", color: "var(--tc-ink-soft)", border: "1px solid var(--tc-border)" }}>
               <Plug className="w-4 h-4" /> Probar conexión
             </button>
-            <button type="button" onClick={async () => { try { const path = await window.adminAPI.config.export(); if (path) alert(`Configuración exportada a:\n${path}`); } catch (e) { alert(`Error: ${(e as Error).message}`); } }} className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium" style={{ background: "var(--tc-bg-panel)", color: "var(--tc-ink-soft)", border: "1px solid var(--tc-border)" }}>
+            <button type="button" onClick={async () => { try { const path = await window.adminAPI.config.export(); if (path) await avisar(`Configuración exportada a:\n${path}`); } catch (e) { await avisar(`Error: ${(e as Error).message}`); } }} className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium" style={{ background: "var(--tc-bg-panel)", color: "var(--tc-ink-soft)", border: "1px solid var(--tc-border)" }}>
               <DownloadCloud className="w-4 h-4" /> Exportar
             </button>
-            <button type="button" onClick={async () => { try { const imported = await window.adminAPI.config.import(); if (imported) { await onSave(imported); alert("Configuración importada."); onClose(); } } catch (e) { alert(`Error: ${(e as Error).message}`); } }} className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium" style={{ background: "var(--tc-bg-panel)", color: "var(--tc-ink-soft)", border: "1px solid var(--tc-border)" }}>
+            <button type="button" onClick={async () => { try { const imported = await window.adminAPI.config.import(); if (imported) { await onSave(imported); await avisar("Configuración importada."); onClose(); } } catch (e) { await avisar(`Error: ${(e as Error).message}`); } }} className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium" style={{ background: "var(--tc-bg-panel)", color: "var(--tc-ink-soft)", border: "1px solid var(--tc-border)" }}>
               <UploadCloud className="w-4 h-4" /> Importar
             </button>
           </div>

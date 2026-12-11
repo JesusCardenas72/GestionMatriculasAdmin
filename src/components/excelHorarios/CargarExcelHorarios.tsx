@@ -7,6 +7,7 @@ import { useEscenarioHorario } from "../../contexts/EscenarioHorarioContext";
 import { comprobarCoherenciaLocalHorario, type ComprobacionCoherencia } from "../../utils/comprobarCoherencia";
 import { ModalComprobacionCoherencia } from "../modals/ModalComprobacionCoherencia";
 import { CabeceraApartado, MensajeError, MensajeOk } from "./Comunes";
+import { confirmar } from "../../utils/dialogos";
 
 /**
  * Apartado «3 · Cargar el Excel relleno» de Horarios → Excel de Horarios.
@@ -82,7 +83,7 @@ export function CargarExcelHorarios({
     setMensaje(null);
     setError(null);
     if (
-      !window.confirm(
+      !await confirmar(
         "¿Borrar todos los horarios cargados?\n\nLas cargas anteriores siguen en el Historial de horarios y puedes restaurarlas desde ahí.",
       )
     )

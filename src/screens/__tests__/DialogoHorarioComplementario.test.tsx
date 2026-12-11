@@ -9,6 +9,12 @@ vi.mock("../../utils/horarioComplementarioPdf", () => ({
   leerPdfComplementario: vi.fn(),
 }));
 
+// Las preguntas se contestan «Sí» sin abrir el diálogo de la app.
+vi.mock("../../utils/dialogos", () => ({
+  confirmar: vi.fn(async () => true),
+  avisar: vi.fn(async () => {}),
+}));
+
 import { leerPdfComplementario } from "../../utils/horarioComplementarioPdf";
 
 function prof(apellidosNombre: string, unidad = ""): Profesor {
@@ -72,7 +78,6 @@ beforeEach(() => {
       complementarioCopiarPdf: copiarPdf,
     },
   };
-  window.confirm = vi.fn(() => true);
   window.close = vi.fn();
 });
 

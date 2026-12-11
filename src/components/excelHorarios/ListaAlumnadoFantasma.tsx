@@ -15,6 +15,7 @@ import {
 import type { MatriculaLocal } from "../../api/types";
 import { useAppMode } from "../../contexts/AppModeProvider";
 import { nombreVisibleTemporal } from "../../utils/temporales";
+import { confirmar } from "../../utils/dialogos";
 
 type EstadoTemporal = "pendiente" | "vinculado" | "sustituido";
 type ModoAgrupacion = "especialidad" | "curso" | "estado" | "ninguna";
@@ -279,7 +280,7 @@ export function ListaAlumnadoFantasma({
     const aviso = real
       ? `"${nombreVisibleTemporal(t)}" está vinculado a la matrícula de ${real.apellidos}, ${real.nombre}. Se quitará el vínculo y se borrará el alumno fantasma. ¿Continuar?`
       : `¿Borrar "${nombreVisibleTemporal(t)}"?`;
-    if (!window.confirm(aviso)) return;
+    if (!await confirmar(aviso)) return;
     if (real) await actualizar(real.localId, { sustituyeATemporalId: null });
     await eliminar(t.localId);
   };
@@ -299,7 +300,7 @@ export function ListaAlumnadoFantasma({
       (realSigueVinculada
         ? ` Si quieres dejarlo además sin vínculo, usa después «Quitar vínculo».`
         : "");
-    if (!window.confirm(aviso)) return;
+    if (!await confirmar(aviso)) return;
     await actualizar(t.localId, { temporalEstado: "pendiente", sustituidoPorLocalId: null });
     setMensaje(`Sustitución deshecha: "${nombreVisibleTemporal(t)}" vuelve al estado «${destino}».`);
   };
@@ -307,7 +308,7 @@ export function ListaAlumnadoFantasma({
   const handleDesvincular = async (t: MatriculaLocal) => {
     const real = vinculadosPor.get(t.localId);
     if (!real) return;
-    if (!window.confirm(`¿Quitar el vínculo entre "${nombreVisibleTemporal(t)}" y ${real.apellidos}, ${real.nombre}?`)) return;
+    if (!await confirmar(`¿Quitar el vínculo entre "${nombreVisibleTemporal(t)}" y ${real.apellidos}, ${real.nombre}?`)) return;
     await actualizar(real.localId, { sustituyeATemporalId: null });
   };
 
@@ -320,7 +321,7 @@ export function ListaAlumnadoFantasma({
       (nVinc > 0 ? `Se quitarán ${nVinc} vínculo(s) con matrículas reales.\n` : "") +
       (nSus > 0 ? `Se perderán ${nSus} sustitución(es) ya ejecutada(s).\n` : "") +
       `\nEsta acción no se puede deshacer.`;
-    if (!window.confirm(aviso)) return;
+    if (!await confirmar(aviso)) return;
     for (const t of temporales) {
       const real = vinculadosPor.get(t.localId);
       if (real) await actualizar(real.localId, { sustituyeATemporalId: null });
@@ -363,7 +364,7 @@ export function ListaAlumnadoFantasma({
       (nVinc > 0 ? `Se quitarán ${nVinc} vínculo(s) con matrículas reales.\n` : "") +
       (nSus > 0 ? `Se perderán ${nSus} sustitución(es) ya ejecutada(s).\n` : "") +
       `\nEsta acción no se puede deshacer.`;
-    if (!window.confirm(aviso)) return;
+    if (!await confirmar(aviso)) return;
     for (const t of aEliminar) {
       const real = vinculadosPor.get(t.localId);
       if (real) await actualizar(real.localId, { sustituyeATemporalId: null });

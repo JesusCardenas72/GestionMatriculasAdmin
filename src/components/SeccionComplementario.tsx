@@ -6,6 +6,7 @@ import {
   type HorarioComplementario,
 } from "../../electron/profesorado-complementario";
 import { ETIQUETA_COMPLEMENTARIO, tieneDatosComplementario } from "../utils/horarioComplementario";
+import { confirmar } from "../utils/dialogos";
 
 /**
  * Horario complementario en la ficha lateral de Profesorado: se ve con los
@@ -180,9 +181,9 @@ export default function SeccionComplementario({
           <div className="flex items-center gap-2 mt-1">
             {horario && (
               <button
-                onClick={() => {
+                onClick={async () => {
                   if (
-                    window.confirm(
+                    await confirmar(
                       `¿Borrar el horario complementario de este profesor en el curso ${curso}?`,
                     )
                   ) {

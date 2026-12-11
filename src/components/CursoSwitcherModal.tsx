@@ -7,6 +7,7 @@ import {
   cursoActualHoy,
   cursoProximoHoy,
 } from "../utils/cursoContext";
+import { avisar } from "../utils/dialogos";
 
 interface Props {
   open: boolean;
@@ -61,14 +62,14 @@ export default function CursoSwitcherModal({ open, onClose }: Props) {
       const resultado = await window.adminAPI.cursos.exportarBackup();
       if (resultado && resultado.length > 0) {
         const lista = resultado.map((r) => r.fileName).join("\n");
-        window.alert(`Backup exportado correctamente:\n${lista}`);
+        await avisar(`Backup exportado correctamente:\n${lista}`);
       } else if (resultado === null) {
         // usuario canceló
       } else {
-        window.alert("No había cursos para exportar.");
+        await avisar("No había cursos para exportar.");
       }
     } catch (e) {
-      window.alert(`Error al exportar: ${(e as Error).message}`);
+      await avisar(`Error al exportar: ${(e as Error).message}`);
     } finally {
       setExportando(false);
     }

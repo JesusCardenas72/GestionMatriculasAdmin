@@ -6,6 +6,7 @@ import {
   type ParSustitucion,
   type ProfesorConClases,
 } from "../../utils/sustitucionProfesores";
+import { confirmar } from "../../utils/dialogos";
 
 // ── Modal de sustitución de profesorado: «sale X, entra Y» ───────────────────
 
@@ -66,13 +67,13 @@ export default function SustituirProfesoradoModal({
     completos.length +
     completos.filter((p) => !lista.some((n) => norm(n) === norm(p.entra))).length;
 
-  const confirmarYAplicar = () => {
+  const confirmarYAplicar = async () => {
     const resumen = completos.map((p) => `• ${p.sale.trim()} → ${p.entra.trim()}`).join("\n");
     const aviso =
       `Se van a aplicar estas sustituciones en el curso ${curso}:\n\n${resumen}\n\n` +
       `${afectadas} clase(s) cambiarán de profesor y quienes salen desaparecerán de la lista.\n` +
       `Queda registrado en el historial de horarios por si necesitas volver atrás.\n\n¿Continuar?`;
-    if (!window.confirm(aviso)) return;
+    if (!await confirmar(aviso)) return;
     onAplicar(completos.map((p) => ({ sale: p.sale.trim(), entra: p.entra.trim() })));
   };
 

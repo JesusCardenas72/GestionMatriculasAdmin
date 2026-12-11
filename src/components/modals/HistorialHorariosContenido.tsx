@@ -18,6 +18,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import type { HorariosCursoData, HorariosSnapshot, HorariosSnapshotRef } from "../../../electron/horarios-data-store";
+import { avisar, confirmar } from "../../utils/dialogos";
 
 const ACCION_LABELS: Record<HorariosSnapshot["accion"], string> = {
   carga_excel: "Carga de Excel",
@@ -132,10 +133,10 @@ export function HistorialHorariosContenido({ curso, onActivar, activoId, onClose
       if (!sel) return;
       const json = JSON.parse(atob(sel.base64));
       const resultado = await window.adminAPI.horarios.data.importar(curso, json);
-      window.alert(`Se importaron ${resultado.importados} snapshot(s) del historial.`);
+      await avisar(`Se importaron ${resultado.importados} snapshot(s) del historial.`);
       await cargar();
     } catch (e) {
-      window.alert(e instanceof Error ? e.message : "No se pudo importar el historial.");
+      await avisar(e instanceof Error ? e.message : "No se pudo importar el historial.");
     } finally {
       setImportando(false);
     }
@@ -146,7 +147,7 @@ export function HistorialHorariosContenido({ curso, onActivar, activoId, onClose
   const obtenerCompleta = async (ref: HorariosSnapshotRef): Promise<HorariosSnapshot | null> => {
     if (ref.entries) return { ...ref, entries: ref.entries };
     const completa: HorariosSnapshot | null = await window.adminAPI.horarios.data.snapshot(curso, ref.id);
-    if (!completa) window.alert("No se han encontrado los datos de esta carga.");
+    if (!completa) await avisar("No se han encontrado los datos de esta carga.");
     return completa;
   };
 
@@ -161,7 +162,7 @@ export function HistorialHorariosContenido({ curso, onActivar, activoId, onClose
       "Esto reemplazará los horarios actuales con los de ese momento.",
       "Se creará un nuevo snapshot de restauración.",
     ].join("\n");
-    if (!window.confirm(msg)) return;
+    if (!await confirmar(msg)) return;
 
     setRestaurando(ref.id);
     try {
@@ -192,7 +193,7 @@ export function HistorialHorariosContenido({ curso, onActivar, activoId, onClose
 
   const handleEliminar = async (snapshotId: string) => {
     if (!data) return;
-    if (!window.confirm("¿Eliminar este snapshot del historial?")) return;
+    if (!await confirmar("¿Eliminar este snapshot del historial?")) return;
 
     setEliminando(snapshotId);
     try {

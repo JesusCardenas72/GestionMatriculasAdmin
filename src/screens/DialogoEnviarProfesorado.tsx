@@ -17,6 +17,7 @@ import {
   type GrupoCorreo,
 } from "../utils/profesoradoCorreo";
 import { buildProfesoradoEmailHtml } from "../utils/profesoradoEmailTemplate";
+import { confirmar } from "../utils/dialogos";
 
 /** Datos que la pestaña Profesorado entrega a la ventana nativa. */
 export interface PayloadEnviarProfesorado {
@@ -176,12 +177,12 @@ export function DialogoEnviarProfesorado() {
     setProgreso(null);
   }
 
-  function handleEnviar() {
+  async function handleEnviar() {
     if (seleccion.length === 0) return;
     const aviso =
       `Se va a enviar un correo individual a ${seleccion.length} persona${seleccion.length === 1 ? "" : "s"}` +
       `${payload?.grupo === "seleccion" ? "" : ` (${grupo})`}.\n\n¿Enviar ahora?`;
-    if (!window.confirm(aviso)) return;
+    if (!await confirmar(aviso)) return;
     void enviarA(seleccion, []);
   }
 

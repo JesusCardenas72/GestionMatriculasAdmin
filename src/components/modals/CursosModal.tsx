@@ -5,6 +5,7 @@ import { listarSolicitudes, borrarSolicitud } from "../../api/solicitudes";
 import { useCursoContext } from "../../contexts/CursoContextProvider";
 import { useCursosConocidos } from "../../hooks/useCursosConocidos";
 import { siguienteCurso } from "../../utils/cursoContext";
+import { avisar, confirmar } from "../../utils/dialogos";
 
 interface Props {
   config: AppConfig | null;
@@ -24,14 +25,14 @@ export default function CursosModal({ config, onClose }: Props) {
       const resultado = await window.adminAPI.cursos.exportarBackup();
       if (resultado && resultado.length > 0) {
         const lista = resultado.map((r) => r.fileName).join("\n");
-        alert(`Backup exportado correctamente:\n${lista}`);
+        await avisar(`Backup exportado correctamente:\n${lista}`);
       } else if (resultado === null) {
         // usuario canceló
       } else {
-        alert("No había cursos para exportar.");
+        await avisar("No había cursos para exportar.");
       }
     } catch (e) {
-      alert(`Error al exportar: ${(e as Error).message}`);
+      await avisar(`Error al exportar: ${(e as Error).message}`);
     } finally {
       setExportando(false);
     }
@@ -43,10 +44,10 @@ export default function CursosModal({ config, onClose }: Props) {
       const resultado = await window.adminAPI.cursos.importar();
       if (resultado === null) return;
       const resumen = resultado.map((r) => `${r.curso}: ${r.importados} importados, ${r.omitidos} omitidos`).join("\n");
-      alert(`Importación completada:\n${resumen}`);
+      await avisar(`Importación completada:\n${resumen}`);
       await refetch();
     } catch (e) {
-      alert(`Error al importar: ${(e as Error).message}`);
+      await avisar(`Error al importar: ${(e as Error).message}`);
     } finally {
       setImportando(false);
     }
@@ -54,10 +55,10 @@ export default function CursosModal({ config, onClose }: Props) {
 
   const handleCerrarCurso = async () => {
     if (!config?.urlBorrarCurso) {
-      alert("No está configurada la URL del flow AdminBorrarCurso.\n\nAñádela en el apartado 'Conexión a Power Automate' para poder cerrar cursos.");
+      await avisar("No está configurada la URL del flow AdminBorrarCurso.\n\nAñádela en el apartado 'Conexión a Power Automate' para poder cerrar cursos.");
       return;
     }
-    if (!window.confirm(`¿Estás seguro de cerrar el curso ${cursoActivo}?\n\nSe realizarán estas acciones:\n1. Archivar localmente el curso.\n2. BORRAR todas las matrículas de este curso en Dataverse.\n3. Cambiar al siguiente curso escolar.`)) return;
+    if (!await confirmar(`¿Estás seguro de cerrar el curso ${cursoActivo}?\n\nSe realizarán estas acciones:\n1. Archivar localmente el curso.\n2. BORRAR todas las matrículas de este curso en Dataverse.\n3. Cambiar al siguiente curso escolar.`)) return;
     setCerrando(true);
     try {
       await window.adminAPI.cursos.archivar(cursoActivo);
@@ -68,10 +69,10 @@ export default function CursosModal({ config, onClose }: Props) {
       const nuevo = siguienteCurso(cursoActivo);
       setCurso(nuevo);
       await refetch();
-      alert(`Curso ${cursoActivo} cerrado. Ahora estás en ${nuevo}.`);
+      await avisar(`Curso ${cursoActivo} cerrado. Ahora estás en ${nuevo}.`);
       onClose();
     } catch (e) {
-      alert(`Error al cerrar el curso: ${(e as Error).message}`);
+      await avisar(`Error al cerrar el curso: ${(e as Error).message}`);
     } finally {
       setCerrando(false);
     }

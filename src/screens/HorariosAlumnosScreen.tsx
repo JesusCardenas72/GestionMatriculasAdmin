@@ -30,6 +30,7 @@ import { HistorialHorariosModal } from "../components/modals/HistorialHorariosMo
 import ResizableColumns from "../components/ResizableColumns";
 import { ExcelHorariosPanel } from "../components/excelHorarios/ExcelHorariosPanel";
 import { MENSAJE_SIN_URL_EMAIL } from "../api/email";
+import { confirmar } from "../utils/dialogos";
 
 interface Props {
   config: AppConfig;
@@ -812,7 +813,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
   };
 
   const handleEliminarCampanya = async (id: string) => {
-    if (!window.confirm("¿Eliminar esta campaña del historial? No se puede deshacer.")) return;
+    if (!await confirmar("¿Eliminar esta campaña del historial? No se puede deshacer.")) return;
     await window.adminAPI.horarios.campanyas.eliminar(id);
     const updated = await window.adminAPI.horarios.campanyas.listar();
     setCampanyas(updated);

@@ -109,6 +109,7 @@ import type {
   SustitucionTemporal,
 } from "../../electron/profesorado-store";
 import type { HorariosCursoData, HorariosEntry } from "../../electron/horarios-data-store";
+import { confirmar } from "../utils/dialogos";
 
 /** Columnas de la tabla que se pueden ordenar. */
 type ColumnaOrden = CampoArchivo | "clases" | "alumnos" | "tutorias" | "complementario";
@@ -410,7 +411,7 @@ export default function ProfesoradoScreen({ config }: Props) {
 
   const handleDeshacer = async () => {
     if (
-      !window.confirm("¿Volver al profesorado anterior a la última carga o importación?")
+      !await confirmar("¿Volver al profesorado anterior a la última carga o importación?")
     )
       return;
     limpiarAvisos();
@@ -629,7 +630,7 @@ export default function ProfesoradoScreen({ config }: Props) {
       `· ${r.retoquesGrupos} cambio(s) a mano en Claustro y CCP\n\n` +
       `Ahora mismo hay ${profesores.length} profesor(es). ` +
       "Se guarda una copia y podrás volver atrás con «Deshacer carga».\n\n¿Importar?";
-    if (!window.confirm(aviso)) return;
+    if (!await confirmar(aviso)) return;
     try {
       const nuevo = await importar(r.store);
       setHayCopia(true);
@@ -656,7 +657,7 @@ export default function ProfesoradoScreen({ config }: Props) {
       if (vigente) {
         const sustituto = nombreDeId(profesores, vigente.sustitutoId);
         if (
-          !window.confirm(
+          !await confirmar(
             `«${p.apellidosNombre}» está de baja temporal y le sustituye «${sustituto}».\n\n` +
               "Al archivar su ficha, esa sustitución se dará por terminada hoy y pasará al " +
               `historial: «${sustituto}» dejará de recibir sus correos.\n\n¿Continuar?`,
@@ -665,7 +666,7 @@ export default function ProfesoradoScreen({ config }: Props) {
           return;
       } else if (cubreA.length > 0) {
         if (
-          !window.confirm(
+          !await confirmar(
             `«${p.apellidosNombre}» está sustituyendo a ${cubreA.join(", ")}.\n\n` +
               "Si le archivas, esos profesores se quedarán sin sustituto: tendrás que nombrar " +
               "otro desde su ficha.\n\n¿Darle de baja igualmente?",
@@ -679,7 +680,7 @@ export default function ProfesoradoScreen({ config }: Props) {
             "Al darle de baja desaparece de los desplegables, pero sus clases se conservan. " +
             "Si alguien ocupa su plaza, usa «Sustituir profesorado» en vez de esto.\n\n¿Darle de baja igualmente?"
           : `¿Dar de baja a «${p.apellidosNombre}»? Su ficha se archiva, no se borra.`;
-      if (!window.confirm(aviso)) return;
+      if (!await confirmar(aviso)) return;
     }
     const lista = profesores.map((x) => (x.id === p.id ? { ...x, activo: !x.activo } : x));
     await guardar(
@@ -721,7 +722,7 @@ export default function ProfesoradoScreen({ config }: Props) {
           "nombre sin ficha. Si alguien ocupa su plaza, usa «Sustituir profesorado».\n\n"
         : "") +
       "Si solo se ha ido del centro, mejor «Dar de baja»: archiva la ficha sin perderla.";
-    if (!window.confirm(aviso)) return;
+    if (!await confirmar(aviso)) return;
     try {
       await borrar(p.id);
       setSeleccionadoId(null);
@@ -926,7 +927,7 @@ export default function ProfesoradoScreen({ config }: Props) {
       profesores.find((p) => p.id === vigente.sustitutoId)?.apellidosNombre ?? vigente.sustitutoId;
     const hasta = hoyISO();
     if (
-      !window.confirm(
+      !await confirmar(
         `¿Dar por terminada la sustitución de «${titular.apellidosNombre}» por «${sustituto}»?\n\n` +
           `Se cerrará con fecha de hoy (${fechaCorta(hasta)}) y quedará guardada en su historial. ` +
           "El sustituto dejará de recibir los correos del Claustro y de la CCP.",

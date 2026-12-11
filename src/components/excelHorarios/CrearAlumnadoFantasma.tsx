@@ -5,6 +5,7 @@ import { getEspecialidades } from "../../data/catalogoLocal";
 import { crearTemporales, crearTemporalesNominales } from "../../utils/temporales";
 import { parseArchivoTemporales } from "../../utils/importTemporales";
 import { MensajeError, MensajeOk } from "./Comunes";
+import { confirmar } from "../../utils/dialogos";
 
 const CURSOS_OPCIONES = ["EE1", "EE2", "EE3", "EE4", "EP1", "EP2", "EP3", "EP4", "EP5", "EP6"];
 
@@ -134,7 +135,7 @@ export function CrearAlumnadoFantasma({
       const masDetalle = creados.length > MAX_DETALLE ? `\n…y ${creados.length - MAX_DETALLE} más` : "";
       const avisoTxt = avisos.length > 0 ? `\n\nSe descartarán ${avisos.length} fila(s):\n${avisos.join("\n")}` : "";
       if (
-        !window.confirm(
+        !await confirmar(
           `Se van a crear ${creados.length} alumno(s) fantasma con el sufijo _Temp:\n\n${detalle}${masDetalle}${avisoTxt}\n\n¿Continuar?`,
         )
       )

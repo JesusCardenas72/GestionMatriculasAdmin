@@ -35,6 +35,7 @@ import { useAppMode } from "../contexts/AppModeProvider";
 import { useCursosConocidos } from "../hooks/useCursosConocidos";
 import { siguienteCurso } from "../utils/cursoContext";
 import { DEFAULT_ADMIN_PASSWORD } from "../config/appMode";
+import { avisar, confirmar } from "../utils/dialogos";
 
 const urlHttps = z
   .string()
@@ -474,9 +475,9 @@ export default function ConfigScreen({
                   onClick={async () => {
                     try {
                       const path = await window.adminAPI.config.export();
-                      if (path) alert(`Configuración exportada a:\n${path}`);
+                      if (path) await avisar(`Configuración exportada a:\n${path}`);
                     } catch (e) {
-                      alert(`Error exportando configuración: ${(e as Error).message}`);
+                      await avisar(`Error exportando configuración: ${(e as Error).message}`);
                     }
                   }}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium"
@@ -493,10 +494,10 @@ export default function ConfigScreen({
                       const imported = await window.adminAPI.config.import();
                       if (imported) {
                         await onSave(imported);
-                        alert("Configuración importada correctamente.");
+                        await avisar("Configuración importada correctamente.");
                       }
                     } catch (e) {
-                      alert(`Error importando configuración: ${(e as Error).message}`);
+                      await avisar(`Error importando configuración: ${(e as Error).message}`);
                     }
                   }}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium"
@@ -509,8 +510,8 @@ export default function ConfigScreen({
                 {initial && onClear && (
                   <button
                     type="button"
-                    onClick={() => {
-                      if (confirm("¿Borrar la configuración guardada?")) void onClear();
+                    onClick={async () => {
+                      if (await confirmar("¿Borrar la configuración guardada?")) void onClear();
                     }}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium ml-auto"
                     style={{ color: "var(--tc-danger-ink)" }}
@@ -645,14 +646,14 @@ function CursosEscolaresSection({ config }: { config: AppConfig | null }) {
       const resultado = await window.adminAPI.cursos.exportarBackup();
       if (resultado && resultado.length > 0) {
         const lista = resultado.map((r) => r.fileName).join("\n");
-        alert(`Backup exportado correctamente:\n${lista}`);
+        await avisar(`Backup exportado correctamente:\n${lista}`);
       } else if (resultado === null) {
         // usuario canceló
       } else {
-        alert("No había cursos para exportar.");
+        await avisar("No había cursos para exportar.");
       }
     } catch (e) {
-      alert(`Error al exportar: ${(e as Error).message}`);
+      await avisar(`Error al exportar: ${(e as Error).message}`);
     } finally {
       setExportando(false);
     }
@@ -669,10 +670,10 @@ function CursosEscolaresSection({ config }: { config: AppConfig | null }) {
       const resumen = resultado
         .map((r) => `${r.curso}: ${r.importados} importados, ${r.omitidos} omitidos`)
         .join("\n");
-      alert(`Importación completada:\n${resumen}`);
+      await avisar(`Importación completada:\n${resumen}`);
       await refetch();
     } catch (e) {
-      alert(`Error al importar: ${(e as Error).message}`);
+      await avisar(`Error al importar: ${(e as Error).message}`);
     } finally {
       setImportando(false);
     }
@@ -680,7 +681,7 @@ function CursosEscolaresSection({ config }: { config: AppConfig | null }) {
 
     const handleCerrarCurso = async () => {
     if (!config?.urlBorrarCurso) {
-      alert(
+      await avisar(
         "No está configurada la URL del flow AdminBorrarCurso.\n\n" +
           "Añádela en el apartado 'Conexión a Power Automate' para poder cerrar cursos.",
       );
@@ -688,7 +689,7 @@ function CursosEscolaresSection({ config }: { config: AppConfig | null }) {
     }
 
     if (
-      !window.confirm(
+      !await confirmar(
         `¿Estás seguro de cerrar el curso ${cursoActivo}?\n\n` +
           "Se realizarán estas acciones:\n" +
           "1. Archivar localmente el curso.\n" +
@@ -709,9 +710,9 @@ function CursosEscolaresSection({ config }: { config: AppConfig | null }) {
       const nuevo = siguienteCurso(cursoActivo);
       setCurso(nuevo);
       await refetch();
-      alert(`Curso ${cursoActivo} cerrado. Ahora estás en ${nuevo}.`);
+      await avisar(`Curso ${cursoActivo} cerrado. Ahora estás en ${nuevo}.`);
     } catch (e) {
-      alert(`Error al cerrar el curso: ${(e as Error).message}`);
+      await avisar(`Error al cerrar el curso: ${(e as Error).message}`);
     } finally {
       setCerrando(false);
     }
@@ -814,12 +815,12 @@ function BorrarCursosSection({ config }: { config: AppConfig | null }) {
 
   async function handleBorrar(curso: string) {
     if (!config?.urlBorrar) {
-      alert("No está configurada la URL del flow AdminBorrarSolicitud.");
+      await avisar("No está configurada la URL del flow AdminBorrarSolicitud.");
       return;
     }
     const ids = cursos.get(curso) ?? [];
     if (
-      !window.confirm(
+      !await confirmar(
         `¿Estás seguro de que quieres BORRAR ${ids.length} matrícula(s) del curso ${curso} en Dataverse?\n\n` +
           "Esta acción no se puede deshacer.",
       )
@@ -830,9 +831,9 @@ function BorrarCursosSection({ config }: { config: AppConfig | null }) {
     try {
       const errores = await borrarIds(ids);
       if (errores.length > 0) {
-        alert(`Algunas matrículas no se pudieron borrar:\n\n${errores.slice(0, 5).join("\n")}${errores.length > 5 ? "\n…" : ""}`);
+        await avisar(`Algunas matrículas no se pudieron borrar:\n\n${errores.slice(0, 5).join("\n")}${errores.length > 5 ? "\n…" : ""}`);
       } else {
-        alert(`Curso ${curso} eliminado de Dataverse (${ids.length} matrícula(s)).`);
+        await avisar(`Curso ${curso} eliminado de Dataverse (${ids.length} matrícula(s)).`);
       }
       setCursos((prev) => {
         const next = new Map(prev);
@@ -840,7 +841,7 @@ function BorrarCursosSection({ config }: { config: AppConfig | null }) {
         return next;
       });
     } catch (e) {
-      alert(`Error al borrar el curso: ${(e as Error).message}`);
+      await avisar(`Error al borrar el curso: ${(e as Error).message}`);
     } finally {
       setEliminandoCurso(null);
     }
@@ -848,12 +849,12 @@ function BorrarCursosSection({ config }: { config: AppConfig | null }) {
 
   async function handleBorrarTodos() {
     if (!config?.urlBorrar) {
-      alert("No está configurada la URL del flow AdminBorrarSolicitud.");
+      await avisar("No está configurada la URL del flow AdminBorrarSolicitud.");
       return;
     }
     const total = Array.from(cursos.values()).reduce((sum, ids) => sum + ids.length, 0);
     if (
-      !window.confirm(
+      !await confirmar(
         `¿Estás seguro de que quieres BORRAR TODAS las matrículas de Dataverse?\n\n` +
           `Total: ${total} matrícula(s) en ${cursos.size} curso(s).\n\n` +
           "Esta acción no se puede deshacer.",
@@ -872,9 +873,9 @@ function BorrarCursosSection({ config }: { config: AppConfig | null }) {
     setBorrandoTodos(false);
     setCursos(new Map());
     if (errores.length > 0) {
-      alert(`Algunas matrículas no se pudieron borrar:\n\n${errores.slice(0, 5).join("\n")}${errores.length > 5 ? "\n…" : ""}`);
+      await avisar(`Algunas matrículas no se pudieron borrar:\n\n${errores.slice(0, 5).join("\n")}${errores.length > 5 ? "\n…" : ""}`);
     } else {
-      alert("Todas las matrículas han sido eliminadas de Dataverse.");
+      await avisar("Todas las matrículas han sido eliminadas de Dataverse.");
     }
   }
 

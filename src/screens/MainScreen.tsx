@@ -35,6 +35,7 @@ import CopiaSeguridadModal from "../components/modals/CopiaSeguridadModal";
 import RestaurarCopiaModal from "../components/modals/RestaurarCopiaModal";
 import { EscenarioHorarioProvider, useEscenarioHorario } from "../contexts/EscenarioHorarioContext";
 import type { BackupManifest } from "../../electron/backup-store";
+import { avisar } from "../utils/dialogos";
 
 interface Props {
   config: AppConfig;
@@ -85,7 +86,7 @@ export default function MainScreen({ config, onConfigSave }: Props) {
       const res = await window.adminAPI.backup.inspeccionar();
       if (res) setRestaurarData(res);
     } catch (e) {
-      alert(`No se pudo abrir la copia: ${(e as Error).message}`);
+      await avisar(`No se pudo abrir la copia: ${(e as Error).message}`);
     }
   }
 

@@ -32,6 +32,7 @@ import {
   type EstadoArchivo,
   type MotivoSinCargar,
 } from "../utils/horarioComplementario";
+import { confirmar } from "../utils/dialogos";
 
 /** Datos que la pestaña Profesorado entrega a la ventana. */
 export interface PayloadComplementario {
@@ -315,7 +316,7 @@ export function DialogoHorarioComplementario() {
           lista(pisaDatos),
       );
     }
-    if (avisos.length > 0 && !window.confirm(`${avisos.join("\n\n")}\n\n¿Continuar?`)) return;
+    if (avisos.length > 0 && !await confirmar(`${avisos.join("\n\n")}\n\n¿Continuar?`)) return;
     await window.adminAPI.dialogoComplementario.confirmar(dialogId, JSON.stringify(resultado));
     window.close();
   }
@@ -380,7 +381,7 @@ export function DialogoHorarioComplementario() {
           false,
         );
         if (!res.ok && res.existe) {
-          const ok = window.confirm(
+          const ok = await confirmar(
             `En la carpeta de los PDF ya hay un archivo que se llama «${suelto.nombre}».\n\n¿Lo sustituyes por el que acabas de elegir?`,
           );
           if (!ok) return;

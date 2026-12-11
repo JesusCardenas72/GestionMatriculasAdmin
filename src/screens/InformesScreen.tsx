@@ -110,6 +110,7 @@ import {
   buscarPresetDelphos,
   buscarPresetVinculado,
 } from '../utils/listadoDelphos';
+import { avisar, confirmar } from "../utils/dialogos";
 
 interface Props {
   config: AppConfig;
@@ -2528,7 +2529,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
   async function doGenerarExcelNormal(opciones: OpcionesHorario) {
     let { profesores } = await window.adminAPI.horarios.profesoresGuardados();
     if (profesores.length === 0) {
-      window.alert(
+      await avisar(
         'No se ha cargado la lista de profesores.\n' +
           'Cárgala en la pestaña Profesorado antes de generar el Excel de horarios.',
       );
@@ -2576,7 +2577,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
 
   /** Borra el formato de horarios guardado para el curso actual (permite establecer uno nuevo). */
   async function handleBorrarFormatoGuardado() {
-    if (!window.confirm(
+    if (!await confirmar(
       'Se borrará el formato de horarios registrado para este curso.\n' +
       'La próxima vez que generes un Excel de horarios, el informe actual se registrará como el nuevo formato.\n\n' +
       '¿Continuar?',
@@ -2596,14 +2597,14 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
   function handleExportarHorarios(fusion = false) {
     setShowExportMenu(false);
     if (camposEnTabla.length === 0) {
-      window.alert(
+      void avisar(
         'No hay un informe apropiado para generar el Excel de horarios.\n' +
           'Añade al menos una columna visible en el informe.',
       );
       return;
     }
     if (resultados.length === 0) {
-      window.alert(
+      void avisar(
         'No hay un informe apropiado para generar el Excel de horarios.\n' +
           'El informe actual no contiene datos. Revisa los filtros aplicados.',
       );
@@ -2611,7 +2612,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
     }
     // 0. El informe debe estar "Por asignaturas" (no "Por alumno")
     if (informe.modo !== 'asignatura') {
-      window.alert(
+      void avisar(
         'Para generar el Excel de horarios, el informe debe estar "Por asignaturas".\n' +
           'Cambia el modo del informe a "Por asignaturas" e inténtalo de nuevo.',
       );
@@ -2667,7 +2668,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
         // resumen antes de generar.
         let { profesores } = await window.adminAPI.horarios.profesoresGuardados();
         if (profesores.length === 0) {
-          window.alert(
+          await avisar(
             'No se ha cargado la lista de profesores.\n' +
               'Cárgala en la pestaña Profesorado antes de generar el Excel de horarios.',
           );
@@ -2680,7 +2681,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
         if (!crudas) return;
         const resultado = fusionarHorarios(resultados, crudas, matriculas);
         if (resultado.conservadas + resultado.heredadas === 0) {
-          window.alert(
+          await avisar(
             'El Excel cargado no contiene ningún horario que coincida con los alumnos del informe.\n' +
               'Comprueba que es el Excel de horarios relleno por los profesores y que el informe es el mismo.',
           );
@@ -2737,7 +2738,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
       // Continuar con la generación
       if (fusion) {
         let { profesores } = await window.adminAPI.horarios.profesoresGuardados();
-        if (profesores.length === 0) { window.alert('No se ha cargado la lista de profesores.'); return; }
+        if (profesores.length === 0) { await avisar('No se ha cargado la lista de profesores.'); return; }
         const sel = await window.adminAPI.horarios.cargarExcelRelleno();
         if (!sel) return;
         const crudasRaw2 = await parseHorariosExcelCrudo(sel.base64);
@@ -2745,7 +2746,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
         if (!crudas) return;
         const resultado = fusionarHorarios(resultados, crudas, matriculas);
         if (resultado.conservadas + resultado.heredadas === 0) {
-          window.alert('El Excel cargado no contiene ningún horario que coincida con los alumnos del informe.');
+          await avisar('El Excel cargado no contiene ningún horario que coincida con los alumnos del informe.');
           return;
         }
         setFusionPendiente({ resultado, opciones, profesores, fileName: sel.fileName, crudas });
