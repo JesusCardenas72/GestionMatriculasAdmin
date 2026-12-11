@@ -149,7 +149,7 @@ interface GrupoProps {
 function CursoGrupo({ label, items, cursoActivo, badgeClass, onSelect, avisoSoloLectura }: GrupoProps) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)] px-2 mb-1">
+      <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)] px-2 mb-1">
         {label}
       </p>
       <div className="space-y-0.5">
@@ -167,11 +167,11 @@ function CursoGrupo({ label, items, cursoActivo, badgeClass, onSelect, avisoSolo
               }
             >
               <div className="flex items-center gap-2">
-                <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${badgeClass}`}>
+                <span className={`text-[12px] font-medium px-1.5 py-0.5 rounded ${badgeClass}`}>
                   {c.curso}
                 </span>
                 {avisoSoloLectura && (
-                  <span className="text-[10px] text-[var(--tc-ink-mute)]">solo lectura</span>
+                  <span className="text-[11px] text-[var(--tc-ink-mute)]">solo lectura</span>
                 )}
               </div>
               <span className="text-xs text-[var(--tc-ink-mute)]">

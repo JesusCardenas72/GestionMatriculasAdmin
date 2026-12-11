@@ -63,13 +63,13 @@ function SustitucionBadge({ estado, compact }: { estado: SustitucionEstado; comp
   const s = SUST_BADGE[estado];
   if (compact) {
     return (
-      <span className={"shrink-0 px-1 py-px rounded text-[9px] font-semibold " + s.compact}>
+      <span className={"shrink-0 px-1 py-px rounded text-[10px] font-semibold " + s.compact}>
         {s.label}
       </span>
     );
   }
   return (
-    <span className={"shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold border " + s.full}>
+    <span className={"shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-bold border " + s.full}>
       {s.label}
     </span>
   );
@@ -152,7 +152,7 @@ function renderCardContent(m: MatriculaLocal, selected: boolean, sustEstado: Sus
         </div>
         <div
           className="text-center font-bold uppercase"
-          style={{ fontSize: 9, letterSpacing: 0.5, marginTop: 2, color: selected ? "var(--tc-primary)" : "var(--tc-ink-mute)", opacity: selected ? 1 : 0.5 }}
+          style={{ fontSize: 10, letterSpacing: 0.5, marginTop: 2, color: selected ? "var(--tc-primary)" : "var(--tc-ink-mute)", opacity: selected ? 1 : 0.5 }}
         >
           {m.cursoEscolar ?? "—"}
         </div>
@@ -173,7 +173,7 @@ function renderCardContent(m: MatriculaLocal, selected: boolean, sustEstado: Sus
             {m.nombre} {m.apellidos}
           </span>
           {m._pendienteSubida && !m.esTemporal && (
-            <span title="Pendiente de subir" className="shrink-0 flex items-center gap-0.5 text-[10px] font-medium" style={{ color: "var(--tc-warn-ink)" }}>
+            <span title="Pendiente de subir" className="shrink-0 flex items-center gap-0.5 text-[11px] font-medium" style={{ color: "var(--tc-warn-ink)" }}>
               <Upload className="w-3 h-3" />
             </span>
           )}
@@ -181,7 +181,7 @@ function renderCardContent(m: MatriculaLocal, selected: boolean, sustEstado: Sus
         <div className="flex items-center gap-1.5 min-w-0">
           <span
             className="shrink-0 rounded-md font-bold"
-            style={{ padding: "2px 8px", fontSize: 11, background: "var(--tc-card)", color: selected ? "var(--tc-primary-dark)" : "var(--tc-ink-soft)", letterSpacing: 0.2 }}
+            style={{ padding: "2px 8px", fontSize: 12, background: "var(--tc-card)", color: selected ? "var(--tc-primary-dark)" : "var(--tc-ink-soft)", letterSpacing: 0.2 }}
           >
             {m.ensenanzaCurso}
           </span>
@@ -190,7 +190,7 @@ function renderCardContent(m: MatriculaLocal, selected: boolean, sustEstado: Sus
           )}
           {m.esTemporal && (
             <span className={
-              "shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold border " +
+              "shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-bold border " +
               (m.temporalEstado === "sustituido"
                 ? "bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] border-[var(--tc-border)]"
                 : "bg-orange-100 text-orange-700 border-orange-200")
@@ -201,7 +201,7 @@ function renderCardContent(m: MatriculaLocal, selected: boolean, sustEstado: Sus
           {sustEstado && sustEstado !== "sinEstado" && !m.esTemporal && <SustitucionBadge estado={sustEstado} />}
           {discrepancia && (
             <span
-              className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold border"
+              className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] font-bold border"
               style={{ background: "var(--tc-violet-bg)", color: "var(--tc-violet-ink)", borderColor: "var(--tc-violet-bg)" }}
               title="El nombre del alumno fantasma no coincide con el de la matrícula real vinculada."
             >
@@ -210,22 +210,22 @@ function renderCardContent(m: MatriculaLocal, selected: boolean, sustEstado: Sus
             </span>
           )}
           {m.repetidor && (
-            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">REPETIDOR</span>
+            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">REPETIDOR</span>
           )}
           {m._fueEditado && !m._pendienteSubida && (
-            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-600 border border-purple-200">EDITADO</span>
+            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-600 border border-purple-200">EDITADO</span>
           )}
           {m.anulacion && (
-            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">ANULADA</span>
+            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">ANULADA</span>
           )}
           {m.ampliacion && (
-            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold border" style={{ background: "var(--tc-violet-bg)", color: "var(--tc-violet-ink)", borderColor: "var(--tc-violet-bg)" }}>
+            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-bold border" style={{ background: "var(--tc-violet-bg)", color: "var(--tc-violet-ink)", borderColor: "var(--tc-violet-bg)" }}>
               AMPLIACIÓN
             </span>
           )}
           {estaEnEspera(m) && (
             <span
-              className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold border"
+              className="shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-bold border"
               style={{ background: "var(--tc-card)", color: "var(--tc-violet-ink)", borderColor: "var(--tc-violet-ink)" }}
               title={`Ampliación a ${m.ampliacionEnEspera!.cursoDestino} autorizada: esperando su matrícula del formulario web`}
             >
@@ -264,18 +264,18 @@ function SingleRow({ m, isSelected, onSelect, nuevoEstadoPorId, discrepanciaPorI
       {/* Compact strip */}
       <div className="loc-compact">
         <div className="flex items-center gap-1.5 min-w-0" style={{ height: 22 }}>
-          <span className="shrink-0 tabular-nums font-bold" style={{ fontSize: 11, letterSpacing: -0.5, minWidth: 18, color: "var(--tc-ink-mute)" }}>
+          <span className="shrink-0 tabular-nums font-bold" style={{ fontSize: 12, letterSpacing: -0.5, minWidth: 18, color: "var(--tc-ink-mute)" }}>
             {m.nOrden != null ? String(m._nOrdenDisplay ?? m.nOrden).padStart(2, "0") : "—"}
           </span>
           <span className={"flex-1 min-w-0 truncate text-[12px] font-semibold " + (m.anulacion ? "line-through text-[var(--tc-ink-mute)]" : "text-[var(--tc-ink)]")}>
             {m.nombre} {m.apellidos}
           </span>
           {m.anulacion && (
-            <span className="shrink-0 px-1 py-px rounded text-[9px] font-semibold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)]">Anul.</span>
+            <span className="shrink-0 px-1 py-px rounded text-[10px] font-semibold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)]">Anul.</span>
           )}
           {m.esTemporal && (
             <span className={
-              "shrink-0 px-1 py-px rounded text-[9px] font-semibold " +
+              "shrink-0 px-1 py-px rounded text-[10px] font-semibold " +
               (m.temporalEstado === "sustituido" ? "bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)]" : "bg-orange-100 text-orange-700")
             }>
               {m.temporalEstado === "sustituido" ? "Sust." : "Fant."}
@@ -284,7 +284,7 @@ function SingleRow({ m, isSelected, onSelect, nuevoEstadoPorId, discrepanciaPorI
           {sustEstado && sustEstado !== "sinEstado" && !m.esTemporal && <SustitucionBadge estado={sustEstado} compact />}
           {discrepancia && (
             <span
-              className="shrink-0 inline-flex items-center gap-0.5 px-1 py-px rounded text-[9px] font-bold"
+              className="shrink-0 inline-flex items-center gap-0.5 px-1 py-px rounded text-[10px] font-bold"
               style={{ background: "var(--tc-violet-bg)", color: "var(--tc-violet-ink)" }}
               title="El nombre del alumno fantasma no coincide con el de la matrícula real vinculada."
             >
@@ -293,11 +293,11 @@ function SingleRow({ m, isSelected, onSelect, nuevoEstadoPorId, discrepanciaPorI
             </span>
           )}
           {m.ampliacion && (
-            <span className="shrink-0 px-1 py-px rounded text-[9px] font-semibold" style={{ background: "var(--tc-violet-bg)", color: "var(--tc-violet-ink)" }}>Amp.</span>
+            <span className="shrink-0 px-1 py-px rounded text-[10px] font-semibold" style={{ background: "var(--tc-violet-bg)", color: "var(--tc-violet-ink)" }}>Amp.</span>
           )}
           {estaEnEspera(m) && (
             <span
-              className="shrink-0 px-1 py-px rounded text-[9px] font-semibold border"
+              className="shrink-0 px-1 py-px rounded text-[10px] font-semibold border"
               style={{ color: "var(--tc-violet-ink)", borderColor: "var(--tc-violet-ink)" }}
               title={`Ampliación a ${m.ampliacionEnEspera!.cursoDestino} autorizada: esperando su matrícula del formulario web`}
             >
@@ -305,14 +305,14 @@ function SingleRow({ m, isSelected, onSelect, nuevoEstadoPorId, discrepanciaPorI
             </span>
           )}
           {m.repetidor && (
-            <span className="shrink-0 px-1 py-px rounded text-[9px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)]">REP</span>
+            <span className="shrink-0 px-1 py-px rounded text-[10px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)]">REP</span>
           )}
           {m._fueEditado && !m._pendienteSubida && (
-            <span className="shrink-0 px-1 py-px rounded text-[9px] font-bold bg-purple-100 text-purple-600">ED</span>
+            <span className="shrink-0 px-1 py-px rounded text-[10px] font-bold bg-purple-100 text-purple-600">ED</span>
           )}
           {m._pendienteSubida && !m.esTemporal && <Upload className="w-3 h-3 shrink-0 text-[var(--tc-warn-ink)]" />}
           {m.ensenanzaCurso && (
-            <span className="shrink-0 text-[10px] text-[var(--tc-ink-mute)]">{m.ensenanzaCurso}</span>
+            <span className="shrink-0 text-[11px] text-[var(--tc-ink-mute)]">{m.ensenanzaCurso}</span>
           )}
         </div>
       </div>
@@ -726,7 +726,7 @@ export default function LocalList({
           <div className="flex items-baseline gap-2">
             <span className="text-sm font-bold text-[var(--tc-ink)]">Matrículas Locales</span>
             {!isLoading && (
-              <span className="text-[11px] text-[var(--tc-ink-mute)] tabular-nums">
+              <span className="text-[12px] text-[var(--tc-ink-mute)] tabular-nums">
                 {filtered.length !== data.length
                   ? `${filtered.length} / ${data.length}`
                   : data.length}
@@ -810,7 +810,7 @@ export default function LocalList({
                 key={field}
                 onClick={() => handleSortClick(field)}
                 className={
-                  "flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all " +
+                  "flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all " +
                   (active
                     ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-primary)]"
                     : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]")
@@ -826,7 +826,7 @@ export default function LocalList({
             onClick={handleRepetidorClick}
             title="Filtrar por repetidor"
             className={
-              "flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all " +
+              "flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all " +
               (filterRepetidor !== "all"
                 ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-primary)]"
                 : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]")
@@ -840,7 +840,7 @@ export default function LocalList({
             onClick={handleFantasmaClick}
             title="Filtrar Fantasma: No › Sí › Todo › No"
             className={
-              "flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all " +
+              "flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all " +
               (filterFantasma !== "todo"
                 ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-primary)]"
                 : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]")
@@ -854,7 +854,7 @@ export default function LocalList({
             onClick={handleSustitucionClick}
             title="Filtrar sustitución: Pendientes › Vinculados › Sustituidos › Sin Estado › Discrepancia › Mostrar todos"
             className={
-              "flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all " +
+              "flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all " +
               (filterSustitucion === "pendiente"
                 ? "bg-[var(--tc-card)] shadow-sm text-orange-600"
                 : filterSustitucion === "vinculado"
@@ -880,7 +880,7 @@ export default function LocalList({
             onClick={() => setFilter2Espec((v) => !v)}
             title="Solo alumnos con el mismo nombre y dos instrumentos (dos especialidades)"
             className={
-              "flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all " +
+              "flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all " +
               (filter2Espec
                 ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-primary)]"
                 : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]")
@@ -892,7 +892,7 @@ export default function LocalList({
             onClick={() => setFilterAmpliacion((v) => !v)}
             title="Solo matrículas ampliadas: la matrícula de origen y su ampliación"
             className={
-              "flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all " +
+              "flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all " +
               (filterAmpliacion
                 ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-primary)]"
                 : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]")
@@ -904,7 +904,7 @@ export default function LocalList({
             onClick={handleAnulacionClick}
             title="Filtrar anulación: Desactivado › Solo anuladas › Solo no anuladas"
             className={
-              "flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all " +
+              "flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all " +
               (filterAnulacion === "anuladas"
                 ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-danger-ink)]"
                 : filterAnulacion === "noAnuladas"
@@ -925,7 +925,7 @@ export default function LocalList({
               `Becado: ${cuentaFormaPago.becado} · Fraccionado: ${cuentaFormaPago.fraccionado}`
             }
             className={
-              "flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all " +
+              "flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all " +
               (filterFormaPago !== "all"
                 ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-primary)]"
                 : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]")
@@ -942,7 +942,7 @@ export default function LocalList({
               `Pendientes: ${cuentaSegundoPago.pendiente} · Pagados: ${cuentaSegundoPago.pagado}`
             }
             className={
-              "flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all " +
+              "flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all " +
               (filterSegundoPago === "pendiente"
                 ? "bg-[var(--tc-card)] shadow-sm text-[var(--tc-warn-ink)]"
                 : filterSegundoPago === "pagado"

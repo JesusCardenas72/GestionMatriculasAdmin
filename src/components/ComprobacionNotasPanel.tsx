@@ -76,7 +76,7 @@ function Boton({
       onClick={onClick}
       disabled={disabled}
       title={title}
-      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
       style={
         primario
           ? {
@@ -158,7 +158,7 @@ export default function ComprobacionNotasPanel(p: Props) {
 
   return (
     <div
-      className="rounded-xl text-[12.5px]"
+      className="rounded-xl text-[13px]"
       style={{
         background: colores.bg,
         border: `1px solid ${colores.border}`,
@@ -194,7 +194,7 @@ export default function ComprobacionNotasPanel(p: Props) {
             Notas del curso {p.cursoAnteriorTexto}
           </div>
           <div
-            className="text-[11.5px] font-semibold"
+            className="text-[12px] font-semibold"
             style={{ color: colores.ink }}
           >
             {resumen}
@@ -346,7 +346,7 @@ export default function ComprobacionNotasPanel(p: Props) {
             )}
             {nAvisos > 0 && !p.readOnly && (
               <p
-                className="text-[11.5px]"
+                className="text-[12px]"
                 style={{ color: "var(--tc-ink-mute)" }}
               >
                 Mientras haya avisos no se puede tramitar. Corrige y pulsa
@@ -358,7 +358,7 @@ export default function ComprobacionNotasPanel(p: Props) {
             {c.aceptados.length > 0 && (
               <div className="flex flex-col gap-1">
                 <span
-                  className="text-[11px] font-bold uppercase tracking-wide"
+                  className="text-[12px] font-bold uppercase tracking-wide"
                   style={{ color: "var(--tc-ink-mute)" }}
                 >
                   Dados por buenos
@@ -378,7 +378,7 @@ export default function ComprobacionNotasPanel(p: Props) {
                       <button
                         type="button"
                         onClick={() => p.onDeshacerAceptado(a.clave)}
-                        className="text-[11px] underline shrink-0"
+                        className="text-[12px] underline shrink-0"
                         style={{ color: "var(--tc-ink-mute)" }}
                       >
                         Deshacer
@@ -394,7 +394,7 @@ export default function ComprobacionNotasPanel(p: Props) {
                 <button
                   type="button"
                   onClick={() => setVerNotas((v) => !v)}
-                  className="inline-flex items-center gap-1 text-[11.5px] font-semibold"
+                  className="inline-flex items-center gap-1 text-[12px] font-semibold"
                   style={{ color: "var(--tc-ink-soft)" }}
                 >
                   {verNotas ? (
@@ -433,7 +433,7 @@ function TablaNotas({ notas }: { notas: MatriculaNotas }) {
   const td = "px-1.5 py-0.5";
   return (
     <table
-      className="mt-1.5 w-full text-[11.5px]"
+      className="mt-1.5 w-full text-[12px]"
       style={{ color: "var(--tc-ink-soft)" }}
     >
       <thead>

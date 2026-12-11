@@ -209,7 +209,7 @@ export function DialogoEnviarProfesorado() {
           <h3 className="text-sm font-bold leading-tight text-[var(--tc-ink)]">
             {payload ? TITULO[payload.grupo] : "Enviar correo"}
           </h3>
-          <p className="text-[11px] truncate text-[var(--tc-ink-mute)]">
+          <p className="text-[12px] truncate text-[var(--tc-ink-mute)]">
             {payload ? `${DESCRIPCION_GRUPO[payload.grupo]} · Curso ${payload.curso}` : "Cargando…"}
           </p>
         </div>
@@ -229,7 +229,7 @@ export function DialogoEnviarProfesorado() {
                   type="button"
                   disabled={enviando || lista.length === 0}
                   onClick={() => setMarcados(todosMarcados ? new Set() : new Set(lista.map((d) => d.id)))}
-                  className="text-[11px] font-medium disabled:opacity-40"
+                  className="text-[12px] font-medium disabled:opacity-40"
                   style={{ color: "var(--tc-primary)" }}
                 >
                   {todosMarcados ? "Quitar todos" : "Marcar todos"}
@@ -255,7 +255,7 @@ export function DialogoEnviarProfesorado() {
                       />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate" style={{ color: "var(--tc-ink)" }}>{d.apellidosNombre}</span>
-                        <span className="block truncate text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>
+                        <span className="block truncate text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>
                           {[d.motivo, d.email].filter(Boolean).join(" · ")}
                         </span>
                       </span>
@@ -304,7 +304,7 @@ export function DialogoEnviarProfesorado() {
               <label className="block text-xs font-semibold text-[var(--tc-ink-soft)] mb-1 uppercase tracking-wide">
                 Mensaje *
               </label>
-              <p className="text-[11px] text-[var(--tc-ink-mute)] mb-1.5 leading-snug">
+              <p className="text-[12px] text-[var(--tc-ink-mute)] mb-1.5 leading-snug">
                 Cada persona lo recibe en un correo individual que empieza con «Hola, <em>su nombre</em>:».
               </p>
               {payload && (
@@ -345,14 +345,14 @@ export function DialogoEnviarProfesorado() {
                     type="button"
                     disabled={enviando}
                     onClick={() => fileInputRef.current?.click()}
-                    className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition disabled:opacity-50 hover:bg-[var(--tc-bg)]"
+                    className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[12px] font-medium transition disabled:opacity-50 hover:bg-[var(--tc-bg)]"
                     style={{ borderColor: "var(--tc-border)", color: "var(--tc-ink-soft)" }}
                   >
                     <FileUp className="w-3.5 h-3.5" />
                     Adjuntar documentos…
                   </button>
                   {adjuntos.length === 0 && (
-                    <span className="text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>Ninguno</span>
+                    <span className="text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>Ninguno</span>
                   )}
                 </div>
               </div>

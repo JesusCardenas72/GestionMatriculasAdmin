@@ -215,7 +215,7 @@ export function DialogoEnviarHorario() {
         <div className="min-w-0">
           <h3 className="text-sm font-bold leading-tight text-[var(--tc-ink)]">Enviar horario por email</h3>
           {matricula && (
-            <p className="text-[11px] truncate text-[var(--tc-ink-mute)]">
+            <p className="text-[12px] truncate text-[var(--tc-ink-mute)]">
               {matricula.apellidos}, {matricula.nombre} · {buildCursoLabel(matricula.ensenanzaCurso, matricula.especialidad ?? "")}
             </p>
           )}
@@ -237,7 +237,7 @@ export function DialogoEnviarHorario() {
         ) : (
           <>
             <div className="rounded-lg px-4 py-3 text-sm flex items-center gap-2 flex-wrap" style={{ background: "var(--tc-bg-panel)", border: "1px solid var(--tc-border-soft)" }}>
-              <span className="font-bold uppercase tracking-wide text-[10.5px]" style={{ color: "var(--tc-ink-mute)" }}>Destinatario</span>
+              <span className="font-bold uppercase tracking-wide text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>Destinatario</span>
               {sinEmail ? (
                 <span className="font-medium" style={{ color: "var(--tc-warn-ink)" }}>sin email — no se puede enviar</span>
               ) : (
@@ -264,7 +264,7 @@ export function DialogoEnviarHorario() {
                       type="button"
                       disabled={enviando || enviado}
                       onClick={() => setAsignaturasSeleccionadas(todasMarcadas ? new Set() : new Set(asignaturas))}
-                      className="text-[11px] font-medium disabled:opacity-40"
+                      className="text-[12px] font-medium disabled:opacity-40"
                       style={{ color: "var(--tc-primary)" }}
                     >
                       {todasMarcadas ? "Quitar todas" : "Todas"}
@@ -292,7 +292,7 @@ export function DialogoEnviarHorario() {
                     ))}
                   </div>
                   {ningunaSeleccionada && (
-                    <p className="text-[11px] mt-1 font-medium" style={{ color: "var(--tc-danger-ink)" }}>
+                    <p className="text-[12px] mt-1 font-medium" style={{ color: "var(--tc-danger-ink)" }}>
                       Selecciona al menos una asignatura.
                     </p>
                   )}
@@ -325,7 +325,7 @@ export function DialogoEnviarHorario() {
                     <span className="block font-semibold" style={{ color: formato === opt.id ? "var(--tc-primary)" : "var(--tc-ink)" }}>
                       {opt.titulo}
                     </span>
-                    <span className="block text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>{opt.desc}</span>
+                    <span className="block text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>{opt.desc}</span>
                   </button>
                 ))}
               </div>
@@ -382,7 +382,7 @@ export function DialogoEnviarHorario() {
                     <Users className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "var(--tc-violet-ink, #6d28d9)" }} />
                     <span className="min-w-0">
                       <span style={{ color: "var(--tc-ink)" }}>Listado de grupos (PDF)</span>
-                      <span className="block text-[11px] leading-snug" style={{ color: "var(--tc-ink-mute)" }}>
+                      <span className="block text-[12px] leading-snug" style={{ color: "var(--tc-ink-mute)" }}>
                         Documento general de horarios grupales, el mismo para todos, con la configuración guardada en Listado Grupos.
                       </span>
                     </span>
@@ -400,7 +400,7 @@ export function DialogoEnviarHorario() {
                     <FileCode2 className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "var(--tc-teal-ink, #148180)" }} />
                     <span className="min-w-0">
                       <span style={{ color: "var(--tc-ink)" }}>Listado de alumnado (HTML)</span>
-                      <span className="block text-[11px] leading-snug" style={{ color: "var(--tc-ink-mute)" }}>
+                      <span className="block text-[12px] leading-snug" style={{ color: "var(--tc-ink-mute)" }}>
                         Listado interactivo por asignaturas, el mismo para todos, con las asignaturas elegidas arriba.
                       </span>
                     </span>
@@ -408,22 +408,22 @@ export function DialogoEnviarHorario() {
                 )}
                 <div className={`flex items-center gap-2.5 px-3 py-2 text-sm ${enviando || enviado ? "opacity-50" : ""}`}>
                   <input ref={fileInputRefHorario} type="file" className="hidden" disabled={enviando || enviado} onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setAdjuntoPersonalizado({ nombre: f.name, base64: await leerArchivoBase64(f) }); e.target.value = ""; } }} />
-                  <button type="button" disabled={enviando || enviado} onClick={() => fileInputRefHorario.current?.click()} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition disabled:opacity-50 hover:bg-[var(--tc-bg)]" style={{ borderColor: "var(--tc-border)", color: "var(--tc-ink-soft)" }}>
+                  <button type="button" disabled={enviando || enviado} onClick={() => fileInputRefHorario.current?.click()} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[12px] font-medium transition disabled:opacity-50 hover:bg-[var(--tc-bg)]" style={{ borderColor: "var(--tc-border)", color: "var(--tc-ink-soft)" }}>
                     <FileUp className="w-3.5 h-3.5" />
                     {adjuntoPersonalizado ? "Cambiar…" : "Adjuntar documento…"}
                   </button>
                   {adjuntoPersonalizado ? (
                     <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                      <span className="truncate text-[11px]" style={{ color: "var(--tc-ink)" }}>{adjuntoPersonalizado.nombre}</span>
+                      <span className="truncate text-[12px]" style={{ color: "var(--tc-ink)" }}>{adjuntoPersonalizado.nombre}</span>
                       <button type="button" disabled={enviando || enviado} onClick={() => setAdjuntoPersonalizado(null)} className="shrink-0 p-0.5 rounded hover:text-[var(--tc-danger-ink)] disabled:opacity-40" style={{ color: "var(--tc-ink-mute)" }}><X className="w-3 h-3" /></button>
                     </div>
                   ) : (
-                    <span className="text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>Ninguno</span>
+                    <span className="text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>Ninguno</span>
                   )}
                 </div>
               </div>
               {!adjuntoPdf && !adjuntoHtml && (
-                <p className="text-[11px] mt-1 font-medium" style={{ color: "var(--tc-warn-ink)" }}>
+                <p className="text-[12px] mt-1 font-medium" style={{ color: "var(--tc-warn-ink)" }}>
                   Sin archivos adjuntos: se enviará solo el cuerpo del correo.
                 </p>
               )}
@@ -441,7 +441,7 @@ export function DialogoEnviarHorario() {
                 className="w-full text-sm rounded-lg border px-3 py-2 resize-y outline-none focus:border-[var(--tc-primary)] disabled:opacity-60"
                 style={{ borderColor: "var(--tc-border)", background: "var(--tc-bg)", color: "var(--tc-ink)", minHeight: 160 }}
               />
-              <p className="text-[11px] mt-1" style={{ color: "var(--tc-ink-mute)" }}>
+              <p className="text-[12px] mt-1" style={{ color: "var(--tc-ink-mute)" }}>
                 Aparece resaltado en el correo. Puedes usar enlaces con el formato [texto](https://…).
               </p>
             </div>

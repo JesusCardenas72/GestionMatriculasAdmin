@@ -44,12 +44,12 @@ function GrupoError({
       <div className="px-3 py-2.5 space-y-2">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-[12px] font-semibold text-[var(--tc-warn-ink)]">{grupo.label}</span>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] font-mono text-[11px] border border-[var(--tc-danger-border)]">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] font-mono text-[12px] border border-[var(--tc-danger-border)]">
             <AlertTriangle className="w-3 h-3 shrink-0" />
             {grupo.valorInvalido}
           </span>
           {repetido && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--tc-warn-bg)]/80 text-[var(--tc-warn-ink)] text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--tc-warn-bg)]/80 text-[var(--tc-warn-ink)] text-[12px] font-semibold">
               <Users className="w-3 h-3 shrink-0" />
               {n} filas
             </span>
@@ -58,7 +58,7 @@ function GrupoError({
 
         {/* Desplegable: corrige TODAS las ocurrencias de este valor a la vez */}
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-[var(--tc-warn-ink)] shrink-0">
+          <span className="text-[12px] text-[var(--tc-warn-ink)] shrink-0">
             {repetido ? "Cambiar las " + n + " a:" : "Cambiar a:"}
           </span>
           <select
@@ -80,7 +80,7 @@ function GrupoError({
         <button
           type="button"
           onClick={() => setAbierto((v) => !v)}
-          className="inline-flex items-center gap-1 text-[11px] text-[var(--tc-warn-ink)] hover:text-[var(--tc-warn-ink)] transition-colors"
+          className="inline-flex items-center gap-1 text-[12px] text-[var(--tc-warn-ink)] hover:text-[var(--tc-warn-ink)] transition-colors"
         >
           {abierto ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
           {abierto ? "Ocultar" : "Ver"} {repetido ? `las ${n} filas afectadas` : "la fila afectada"}
@@ -90,7 +90,7 @@ function GrupoError({
       {abierto && (
         <div className="px-3 pb-2.5 pt-0.5 space-y-1.5 border-t border-[var(--tc-warn-border)] bg-[var(--tc-warn-bg)]/40">
           {grupo.ocurrencias.map(({ idx, fila }) => (
-            <div key={idx} className="text-[11px] text-[var(--tc-warn-ink)]">
+            <div key={idx} className="text-[12px] text-[var(--tc-warn-ink)]">
               <p className="font-semibold truncate" title={etiquetaFila(fila)}>
                 {etiquetaFila(fila)}
               </p>
@@ -162,7 +162,7 @@ export function ModalCorreccionHorarios({ filasConError, onConfirmar, onCancelar
               <h3 className="text-sm font-bold text-[var(--tc-ink)]">
                 Valores fuera de lista
               </h3>
-              <p className="text-[11px] text-[var(--tc-ink-mute)]">
+              <p className="text-[12px] text-[var(--tc-ink-mute)]">
                 {grupos.length}{" "}
                 {grupos.length === 1 ? "valor distinto" : "valores distintos"} en{" "}
                 {totalOcurrencias}{" "}

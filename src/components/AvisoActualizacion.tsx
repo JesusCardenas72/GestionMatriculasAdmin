@@ -118,7 +118,7 @@ export function AvisoSinActualizar({ estado }: { estado: EstadoActualizacion }) 
   if (estado.fase !== "error") return null;
   return (
     <span
-      className="fixed bottom-2 left-3 text-[11px] leading-none"
+      className="fixed bottom-2 left-3 text-[12px] leading-none"
       style={{ color: "var(--tc-warn-ink)" }}
       title={estado.mensaje}
     >

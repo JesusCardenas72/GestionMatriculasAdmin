@@ -242,7 +242,7 @@ export function DialogoEnviarCampanya() {
         </div>
         <div className="min-w-0">
           <h3 className="text-sm font-bold leading-tight text-[var(--tc-ink)]">Enviar horarios por email</h3>
-          <p className="text-[11px] truncate text-[var(--tc-ink-mute)]">
+          <p className="text-[12px] truncate text-[var(--tc-ink-mute)]">
             {total} alumno{total !== 1 ? "s" : ""} con email registrado
           </p>
         </div>
@@ -297,7 +297,7 @@ export function DialogoEnviarCampanya() {
                       const todasMarcadas = asignaturasDisponibles.every((a) => asignaturasSeleccionadas.has(a));
                       setAsignaturasSeleccionadas(todasMarcadas ? new Set() : new Set(asignaturasDisponibles));
                     }}
-                    className="text-[11px] font-medium disabled:opacity-40"
+                    className="text-[12px] font-medium disabled:opacity-40"
                     style={{ color: "var(--tc-primary)" }}
                   >
                     {asignaturasDisponibles.every((a) => asignaturasSeleccionadas.has(a)) ? "Quitar todas" : "Todas"}
@@ -325,7 +325,7 @@ export function DialogoEnviarCampanya() {
                   ))}
                 </div>
                 {asignaturasSeleccionadas.size === 0 && (
-                  <p className="text-[11px] mt-1 font-medium" style={{ color: "var(--tc-danger-ink)" }}>
+                  <p className="text-[12px] mt-1 font-medium" style={{ color: "var(--tc-danger-ink)" }}>
                     Selecciona al menos una asignatura.
                   </p>
                 )}
@@ -357,7 +357,7 @@ export function DialogoEnviarCampanya() {
                     <span className="block font-semibold" style={{ color: formato === opt.id ? "var(--tc-primary)" : "var(--tc-ink)" }}>
                       {opt.titulo}
                     </span>
-                    <span className="block text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>{opt.desc}</span>
+                    <span className="block text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>{opt.desc}</span>
                   </button>
                 ))}
               </div>
@@ -390,7 +390,7 @@ export function DialogoEnviarCampanya() {
                     <Users className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "var(--tc-violet-ink, #6d28d9)" }} />
                     <span className="min-w-0">
                       <span style={{ color: "var(--tc-ink)" }}>Listado de grupos (PDF)</span>
-                      <span className="block text-[11px] leading-snug" style={{ color: "var(--tc-ink-mute)" }}>
+                      <span className="block text-[12px] leading-snug" style={{ color: "var(--tc-ink-mute)" }}>
                         Documento general de horarios grupales, el mismo para todos, con la configuración guardada en Listado Grupos.
                       </span>
                     </span>
@@ -402,7 +402,7 @@ export function DialogoEnviarCampanya() {
                     <FileCode2 className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "var(--tc-teal-ink, #148180)" }} />
                     <span className="min-w-0">
                       <span style={{ color: "var(--tc-ink)" }}>Listado de alumnado (HTML)</span>
-                      <span className="block text-[11px] leading-snug" style={{ color: "var(--tc-ink-mute)" }}>
+                      <span className="block text-[12px] leading-snug" style={{ color: "var(--tc-ink-mute)" }}>
                         Listado interactivo por asignaturas, el mismo para todos, con las asignaturas elegidas arriba.
                       </span>
                     </span>
@@ -414,7 +414,7 @@ export function DialogoEnviarCampanya() {
                     type="button"
                     disabled={enviando}
                     onClick={() => fileInputRef.current?.click()}
-                    className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition disabled:opacity-50 hover:bg-[var(--tc-bg)]"
+                    className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[12px] font-medium transition disabled:opacity-50 hover:bg-[var(--tc-bg)]"
                     style={{ borderColor: "var(--tc-border)", color: "var(--tc-ink-soft)" }}
                   >
                     <FileUp className="w-3.5 h-3.5" />
@@ -422,18 +422,18 @@ export function DialogoEnviarCampanya() {
                   </button>
                   {adjuntoPersonalizado ? (
                     <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                      <span className="truncate text-[11px]" style={{ color: "var(--tc-ink)" }}>{adjuntoPersonalizado.nombre}</span>
+                      <span className="truncate text-[12px]" style={{ color: "var(--tc-ink)" }}>{adjuntoPersonalizado.nombre}</span>
                       <button type="button" disabled={enviando} onClick={() => setAdjuntoPersonalizado(null)} className="shrink-0 p-0.5 rounded hover:text-[var(--tc-danger-ink)] transition disabled:opacity-40" style={{ color: "var(--tc-ink-mute)" }}>
                         <X className="w-3 h-3" />
                       </button>
                     </div>
                   ) : (
-                    <span className="text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>Ninguno</span>
+                    <span className="text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>Ninguno</span>
                   )}
                 </div>
               </div>
               {!adjuntoPdf && !adjuntoHtml && (
-                <p className="text-[11px] mt-1 font-medium" style={{ color: "var(--tc-warn-ink)" }}>
+                <p className="text-[12px] mt-1 font-medium" style={{ color: "var(--tc-warn-ink)" }}>
                   Sin archivos adjuntos: se enviará solo el cuerpo del correo.
                 </p>
               )}
@@ -444,7 +444,7 @@ export function DialogoEnviarCampanya() {
               <label className="block text-xs font-semibold text-[var(--tc-ink-soft)] mb-1 uppercase tracking-wide">
                 Mensaje para el correo (opcional)
               </label>
-              <p className="text-[11px] text-[var(--tc-ink-mute)] mb-1.5 leading-snug">
+              <p className="text-[12px] text-[var(--tc-ink-mute)] mb-1.5 leading-snug">
                 Aparecerá resaltado en el correo, justo después del texto introductorio.
               </p>
               <EditorMensaje

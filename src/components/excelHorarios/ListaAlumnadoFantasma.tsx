@@ -393,7 +393,7 @@ export function ListaAlumnadoFantasma({
                 </h3>
                 <button
                   onClick={() => setFiltroEstado(filtroEstado === "pendiente" ? null : "pendiente")}
-                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-shadow hover:shadow-md whitespace-nowrap"
+                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-semibold cursor-pointer transition-shadow hover:shadow-md whitespace-nowrap"
                   style={{
                     ...ESTADO_BADGE.pendiente.style,
                     ...(filtroEstado === "pendiente" ? { boxShadow: `0 0 0 2px ${ESTADO_BADGE.pendiente.style.color}` } : {}),
@@ -403,7 +403,7 @@ export function ListaAlumnadoFantasma({
                 </button>
                 <button
                   onClick={() => setFiltroEstado(filtroEstado === "vinculado" ? null : "vinculado")}
-                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-shadow hover:shadow-md whitespace-nowrap"
+                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-semibold cursor-pointer transition-shadow hover:shadow-md whitespace-nowrap"
                   style={{
                     ...ESTADO_BADGE.vinculado.style,
                     ...(filtroEstado === "vinculado" ? { boxShadow: `0 0 0 2px ${ESTADO_BADGE.vinculado.style.color}` } : {}),
@@ -413,7 +413,7 @@ export function ListaAlumnadoFantasma({
                 </button>
                 <button
                   onClick={() => setFiltroEstado(filtroEstado === "sustituido" ? null : "sustituido")}
-                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-shadow hover:shadow-md whitespace-nowrap"
+                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-semibold cursor-pointer transition-shadow hover:shadow-md whitespace-nowrap"
                   style={{
                     ...ESTADO_BADGE.sustituido.style,
                     ...(filtroEstado === "sustituido" ? { boxShadow: `0 0 0 2px ${ESTADO_BADGE.sustituido.style.color}` } : {}),
@@ -491,7 +491,7 @@ export function ListaAlumnadoFantasma({
                         : "border-[var(--tc-border)] bg-[var(--tc-bg)] text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]"
                     }`}
                   >
-                    <span className={`inline-flex items-center justify-center w-3.5 h-3.5 rounded border text-[9px] font-bold shrink-0 ${
+                    <span className={`inline-flex items-center justify-center w-3.5 h-3.5 rounded border text-[10px] font-bold shrink-0 ${
                       todosVisibesSeleccionados
                         ? "bg-blue-500 border-blue-500 text-white"
                         : algunoVisibleSeleccionado
@@ -563,7 +563,7 @@ export function ListaAlumnadoFantasma({
                           >
                             <ChevronDown className={`w-3.5 h-3.5 transition-transform ${expandedGroups.has(grupo.titulo) ? "" : "-rotate-90"}`} />
                             {grupo.titulo}
-                            <span className="text-[10px] font-normal">({grupo.total})</span>
+                            <span className="text-[11px] font-normal">({grupo.total})</span>
                           </button>
                         )}
                         {(grupo.titulo === "" || expandedGroups.has(grupo.titulo)) && (
@@ -571,9 +571,9 @@ export function ListaAlumnadoFantasma({
                             {grupo.subgrupos.map((sub, subIdx) => (
                               <div key={sub.titulo || subIdx} className={sub.titulo ? "ml-4" : ""}>
                                 {sub.titulo && (
-                                  <h4 className="text-[11px] font-medium text-[var(--tc-ink-soft)] mb-1.5 uppercase tracking-wide">
+                                  <h4 className="text-[12px] font-medium text-[var(--tc-ink-soft)] mb-1.5 uppercase tracking-wide">
                                     {sub.titulo}
-                                    <span className="text-[10px] font-normal ml-1">({sub.items.length})</span>
+                                    <span className="text-[11px] font-normal ml-1">({sub.items.length})</span>
                                   </h4>
                                 )}
                                 <div className="flex flex-col gap-1.5">
@@ -609,7 +609,7 @@ export function ListaAlumnadoFantasma({
                                             {t.asignaturas.length} asig.
                                           </span>
                                           <span
-                                            className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                                            className="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-semibold"
                                             style={ESTADO_BADGE[estado].style}
                                           >
                                             {ESTADO_BADGE[estado].label}
@@ -661,7 +661,7 @@ export function ListaAlumnadoFantasma({
                                             className="fixed z-50 mt-1 w-64 rounded-xl border border-[var(--tc-border)] bg-[var(--tc-card)] shadow-lg p-3"
                                             style={{ left: hoverPos.x, top: hoverPos.y + 8 }}
                                           >
-                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)] mb-2">
+                                            <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)] mb-2">
                                               Asignaturas para Horarios
                                             </p>
                                             <ul className="space-y-1">

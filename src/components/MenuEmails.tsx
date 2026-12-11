@@ -128,7 +128,7 @@ export default function MenuEmails({
               <FilaOpcion key={o.id} opcion={o} onElegir={() => elegir(o)} />
             ))}
             <div className="mx-3 my-1" style={{ borderTop: "1px solid var(--tc-border-soft)" }} />
-            <p className="px-3 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wide" style={{ color: "var(--tc-ink-mute)" }}>
+            <p className="px-3 pt-1 pb-0.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--tc-ink-mute)" }}>
               Envío a varios alumnos
             </p>
             <FilaOpcion
@@ -174,7 +174,7 @@ function FilaOpcion({ opcion: o, onElegir }: { opcion: OpcionEmail; onElegir: ()
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-medium" style={{ color: "var(--tc-ink)" }}>{o.etiqueta}</span>
-        <span className="block text-[11px] truncate" style={{ color: "var(--tc-ink-mute)" }}>{o.descripcion}</span>
+        <span className="block text-[12px] truncate" style={{ color: "var(--tc-ink-mute)" }}>{o.descripcion}</span>
       </span>
     </button>
   );

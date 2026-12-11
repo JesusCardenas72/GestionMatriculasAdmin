@@ -594,7 +594,7 @@ export default function LocalDetail({
             <div
               className="text-center font-bold uppercase"
               style={{
-                fontSize: 10,
+                fontSize: 11,
                 letterSpacing: 0.5,
                 marginTop: 4,
                 color: "var(--tc-primary)",
@@ -608,7 +608,7 @@ export default function LocalDetail({
             {/* Eyebrow */}
             <div className="flex items-center gap-2 mb-2 flex-wrap">
               <span
-                className="text-[10.5px] font-bold uppercase tracking-widest"
+                className="text-[11px] font-bold uppercase tracking-widest"
                 style={{ color: "var(--tc-ink-mute)" }}
               >
                 Matrícula Nº {m._nOrdenDisplay ?? m.nOrden ?? "—"}
@@ -616,7 +616,7 @@ export default function LocalDetail({
               {estado != null && <EstadoBadge estado={estado} />}
               {m._fueEditado && !m._pendienteSubida && (
                 <span
-                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border bg-purple-100 text-purple-600 border-purple-200"
+                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-bold border bg-purple-100 text-purple-600 border-purple-200"
                 >
                   Editado
                 </span>
@@ -639,7 +639,7 @@ export default function LocalDetail({
                 </span>
               )}
               {m.ampliacion && originalAmpliacion && (
-                <span className="text-[11px] font-semibold" style={{ color: "var(--tc-violet-ink)" }}>
+                <span className="text-[12px] font-semibold" style={{ color: "var(--tc-violet-ink)" }}>
                   de la matrícula Nº {originalAmpliacion.nOrden ?? "—"} ({originalAmpliacion.ensenanzaCurso})
                 </span>
               )}
@@ -660,7 +660,7 @@ export default function LocalDetail({
                   onClick={onQuitarMarcaAmpliada}
                   disabled={isSaving}
                   title="Su ampliación ya no existe: quita la marca para poder volver a ampliarla"
-                  className="text-[11px] font-semibold underline disabled:opacity-50"
+                  className="text-[12px] font-semibold underline disabled:opacity-50"
                   style={{ color: "var(--tc-warn-ink)" }}
                 >
                   Sin ampliación · Quitar marca…
@@ -712,7 +712,7 @@ export default function LocalDetail({
                 </span>
               )}
               {m.repetidor && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">
+                <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">
                   REPETIDOR
                 </span>
               )}
@@ -817,14 +817,14 @@ export default function LocalDetail({
               <div className="flex items-center gap-2 mt-1" style={{ color: "var(--tc-ink-soft)", fontSize: 14.5, paddingRight: anchoAcciones ? anchoAcciones + 12 : 0 }}>
                 {tutor && (
                   <>
-                    <span className="font-bold uppercase tracking-wide" style={{ fontSize: 12.5 }}>Tutor/a</span>
+                    <span className="font-bold uppercase tracking-wide" style={{ fontSize: 13 }}>Tutor/a</span>
                     <span className="font-semibold" style={{ color: "var(--tc-ink)" }}>{tutor}</span>
                   </>
                 )}
                 {tutor && unidad && <span style={{ color: "var(--tc-border)" }}>|</span>}
                 {unidad && (
                   <>
-                    <span className="font-bold uppercase tracking-wide" style={{ fontSize: 12.5 }}>Unidad</span>
+                    <span className="font-bold uppercase tracking-wide" style={{ fontSize: 13 }}>Unidad</span>
                     <span className="font-semibold" style={{ color: "var(--tc-ink)" }}>{unidad}</span>
                   </>
                 )}
@@ -1051,7 +1051,7 @@ export default function LocalDetail({
             <button
               type="button"
               onClick={() => setAllOpen((v) => !v)}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-semibold transition-colors"
               style={{
                 color: "var(--tc-ink-soft)",
                 background: "var(--tc-bg-panel)",
@@ -1196,7 +1196,7 @@ export default function LocalDetail({
                         {temporalSustituido ? (
                           <>
                             <span className="text-sm text-[var(--tc-ink)]">{nombreVisibleTemporal(temporalSustituido)}</span>
-                            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)] border border-[var(--tc-success-border)]">
+                            <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)] border border-[var(--tc-success-border)]">
                               SUSTITUIDO
                             </span>
                             {!readOnly && onRevertirSustitucion && (
@@ -1225,7 +1225,7 @@ export default function LocalDetail({
                               ))}
                             </select>
                             {m.sustituyeATemporalId && (
-                              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)] border border-[var(--tc-info-border)]">
+                              <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)] border border-[var(--tc-info-border)]">
                                 Se sustituirá al generar el Excel de horarios
                               </span>
                             )}
@@ -1237,7 +1237,7 @@ export default function LocalDetail({
                             <span className="text-sm text-[var(--tc-ink)]">
                               {temporalVinculado ? nombreVisibleTemporal(temporalVinculado) : "—"}
                             </span>
-                            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)] border border-[var(--tc-info-border)]">
+                            <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)] border border-[var(--tc-info-border)]">
                               Se sustituirá al generar el Excel de horarios
                             </span>
                           </>
@@ -1262,11 +1262,11 @@ export default function LocalDetail({
                       {sustitutoReal.apellidos}, {sustitutoReal.nombre}
                     </span>
                     {m.temporalEstado === "sustituido" ? (
-                      <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)] border border-[var(--tc-success-border)]">
+                      <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)] border border-[var(--tc-success-border)]">
                         SUSTITUIDO
                       </span>
                     ) : (
-                      <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)] border border-[var(--tc-info-border)]">
+                      <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)] border border-[var(--tc-info-border)]">
                         VINCULADO
                       </span>
                     )}
@@ -1990,7 +1990,7 @@ function SelectField({
 function EtiquetaCampoEditado({ estado }: { estado?: EstadoCampoEditado }) {
   if (!estado) return null;
   return (
-    <span className="text-[10px] uppercase tracking-wide shrink-0" style={estiloCampoEditado(estado)}>
+    <span className="text-[11px] uppercase tracking-wide shrink-0" style={estiloCampoEditado(estado)}>
       {estado === "pendiente" ? "Editado" : "Actualizado"}
     </span>
   );

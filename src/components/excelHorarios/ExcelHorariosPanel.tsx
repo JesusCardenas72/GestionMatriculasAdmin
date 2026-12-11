@@ -117,7 +117,7 @@ export function ExcelHorariosPanel({
             onBorrar={onBorrar}
             onVerIndividuales={onVerIndividuales}
           />
-          <p className="text-[11px] text-[var(--tc-ink-mute)] leading-relaxed px-1">
+          <p className="text-[12px] text-[var(--tc-ink-mute)] leading-relaxed px-1">
             El ciclo se repite: según llegan matrículas, vincúlalas en Local con su alumno fantasma, vuelve a
             generar el Excel (sale ya con los horarios cargados) y carga el que te devuelva el profesorado.
           </p>

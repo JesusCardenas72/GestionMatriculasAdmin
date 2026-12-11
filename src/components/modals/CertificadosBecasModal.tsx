@@ -514,7 +514,7 @@ function TablaFilas({
                     {f.nombre}
                     {f.estado === "resuelto" && (
                       <span
-                        className="text-[10px] font-semibold uppercase text-[var(--tc-info-ink)]"
+                        className="text-[11px] font-semibold uppercase text-[var(--tc-info-ink)]"
                         title="Has decidido todos sus avisos"
                       >
                         decidido
@@ -671,7 +671,7 @@ function Contador({
       style={{ background: c.bg, color: c.ink, borderColor: c.border }}
     >
       <div className="text-xl font-semibold leading-none">{valor}</div>
-      <div className="text-[11px] font-medium mt-1 opacity-80">
+      <div className="text-[12px] font-medium mt-1 opacity-80">
         {etiqueta}
         {activo && " · filtrando"}
       </div>

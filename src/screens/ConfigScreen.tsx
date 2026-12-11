@@ -293,7 +293,7 @@ export default function ConfigScreen({
               100%
             </button>
           </div>
-          <div className="mt-1.5 flex justify-between text-[10px] tabular-nums" style={{ color: "var(--tc-ink-mute)" }}>
+          <div className="mt-1.5 flex justify-between text-[11px] tabular-nums" style={{ color: "var(--tc-ink-mute)" }}>
             <span>{Math.round(ZOOM_MIN * 100)}%</span>
             <span>{Math.round(ZOOM_MAX * 100)}%</span>
           </div>

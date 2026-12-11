@@ -289,7 +289,7 @@ export default function SolicitudList({
               <button
                 key={field}
                 onClick={() => handleSortClick(field)}
-                className="flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all"
+                className="flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all"
                 style={
                   active
                     ? { background: "var(--tc-card)", boxShadow: "0 1px 2px rgba(0,0,0,0.08)", color: "var(--tc-primary)" }
@@ -305,7 +305,7 @@ export default function SolicitudList({
           <button
             onClick={handleRepetidorClick}
             title="Filtrar por repetidor"
-            className="flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all"
+            className="flex items-center gap-0.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all"
             style={
               filterRepetidor !== "all"
                 ? { background: "var(--tc-card)", boxShadow: "0 1px 2px rgba(0,0,0,0.08)", color: "var(--tc-primary)" }
@@ -444,20 +444,20 @@ function SolicitudRow({ solicitud: s, numero: numeroAmpliacion, isSelected, onSe
       {/* Compact strip — visible when NOT selected and NOT hovered (via CSS) */}
       <div className="sol-compact">
         <div className="flex items-center gap-1.5 min-w-0" style={{ height: 22 }}>
-          <span className="shrink-0 tabular-nums font-bold" style={{ fontSize: 11, letterSpacing: -0.5, minWidth: 18, color: "var(--tc-ink-mute)" }}>
+          <span className="shrink-0 tabular-nums font-bold" style={{ fontSize: 12, letterSpacing: -0.5, minWidth: 18, color: "var(--tc-ink-mute)" }}>
             {numero != null ? numero.padStart(2, "0") : "—"}
           </span>
           <span className="flex-1 min-w-0 truncate" style={{ fontSize: 12, fontWeight: 600, color: "var(--tc-ink)" }}>
             {s.nombre} {s.apellidos}
           </span>
           {s.repetidor && (
-            <span className="shrink-0 px-1 py-px rounded text-[9px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)]">REP</span>
+            <span className="shrink-0 px-1 py-px rounded text-[10px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)]">REP</span>
           )}
           {s.tieneConvalidacion && (
-            <span className="shrink-0 px-1 py-px rounded text-[9px] font-bold bg-violet-100 text-violet-600">CONV</span>
+            <span className="shrink-0 px-1 py-px rounded text-[10px] font-bold bg-violet-100 text-violet-600">CONV</span>
           )}
           {s.ensenanzaCurso && (
-            <span className="shrink-0 text-[10px]" style={{ color: "var(--tc-ink-mute)" }}>
+            <span className="shrink-0 text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>
               {s.ensenanzaCurso}
             </span>
           )}
@@ -476,7 +476,7 @@ function SolicitudRow({ solicitud: s, numero: numeroAmpliacion, isSelected, onSe
                 <div className="font-display text-center leading-none tabular-nums" style={{ fontSize, letterSpacing: -2, color: isSelected ? "var(--tc-primary)" : "var(--tc-ink-mute)", opacity: isSelected ? 1 : 0.5 }}>
                   {numero != null ? numero.padStart(2, "0") : "—"}
                 </div>
-                <div className="text-center font-bold uppercase" style={{ fontSize: 9, letterSpacing: 0.5, marginTop: 2, color: isSelected ? "var(--tc-primary)" : "var(--tc-ink-mute)", opacity: isSelected ? 1 : 0.5 }}>
+                <div className="text-center font-bold uppercase" style={{ fontSize: 10, letterSpacing: 0.5, marginTop: 2, color: isSelected ? "var(--tc-primary)" : "var(--tc-ink-mute)", opacity: isSelected ? 1 : 0.5 }}>
                   {s.cursoEscolar ?? "—"}
                 </div>
               </div>
@@ -487,17 +487,17 @@ function SolicitudRow({ solicitud: s, numero: numeroAmpliacion, isSelected, onSe
               {s.nombre} {s.apellidos}
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="rounded-md font-bold" style={{ padding: "2px 8px", fontSize: 11, background: "var(--tc-card)", color: isSelected ? "var(--tc-primary-dark)" : "var(--tc-ink-soft)", letterSpacing: 0.2 }}>
+              <span className="rounded-md font-bold" style={{ padding: "2px 8px", fontSize: 12, background: "var(--tc-card)", color: isSelected ? "var(--tc-primary-dark)" : "var(--tc-ink-soft)", letterSpacing: 0.2 }}>
                 {s.ensenanzaCurso ?? ""}
               </span>
               {s.especialidad && (
                 <span className="text-xs truncate" style={{ color: "var(--tc-ink-mute)" }}>{s.especialidad}</span>
               )}
               {s.repetidor && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">REPETIDOR</span>
+                <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">REPETIDOR</span>
               )}
               {s.tieneConvalidacion && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-600 border border-violet-200">CONVALIDACIÓN</span>
+                <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-100 text-violet-600 border border-violet-200">CONVALIDACIÓN</span>
               )}
             </div>
           </div>

@@ -191,7 +191,7 @@ export default function TabBar({ active, counts, pendingUploads, localCount, tem
               >
                 {count !== undefined && count > 0 && (
                   <span
-                    className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold"
+                    className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[12px] font-bold"
                     style={
                       activa
                         ? { background: "var(--tc-primary)", color: "#fff" }
@@ -226,7 +226,7 @@ export default function TabBar({ active, counts, pendingUploads, localCount, tem
           >
             {localCount !== undefined && localCount > 0 && (
               <span
-                className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold"
+                className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[12px] font-bold"
                 style={
                   active === "local"
                     ? { background: "var(--tc-primary)", color: "#fff" }
@@ -238,7 +238,7 @@ export default function TabBar({ active, counts, pendingUploads, localCount, tem
             )}
             {pendingUploads !== undefined && pendingUploads > 0 && (
               <span
-                className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold"
+                className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[12px] font-bold"
                 style={
                   active === "local"
                     ? { background: "var(--tc-primary)", color: "#fff" }
@@ -273,7 +273,7 @@ export default function TabBar({ active, counts, pendingUploads, localCount, tem
             {temporalesPendientes !== undefined && temporalesPendientes > 0 && (
               <span
                 title={`${temporalesPendientes} alumno(s) fantasma sin sustituir`}
-                className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold"
+                className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[12px] font-bold"
                 style={
                   active === "horarios"
                     ? { background: "var(--tc-primary)", color: "#fff" }
@@ -297,7 +297,7 @@ export default function TabBar({ active, counts, pendingUploads, localCount, tem
           >
             {profesoradoCount !== undefined && profesoradoCount > 0 && (
               <span
-                className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold"
+                className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[12px] font-bold"
                 style={
                   active === "profesorado"
                     ? { background: "var(--tc-primary)", color: "#fff" }

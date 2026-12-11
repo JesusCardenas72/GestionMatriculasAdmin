@@ -139,7 +139,7 @@ export function DialogoGruposProfesorado() {
           <Users className="w-5 h-5 shrink-0 text-[var(--tc-primary)]" />
           <div>
             <h3 className="text-sm font-bold text-[var(--tc-ink)]">Claustro y CCP</h3>
-            <p className="text-[11px] text-[var(--tc-ink-mute)]">
+            <p className="text-[12px] text-[var(--tc-ink-mute)]">
               Marca o desmarca a quien deba estar en cada grupo. Lo que cambies a mano se respeta
               aunque cambien los horarios; en la CCP, si cambias después el cargo de alguien en su
               ficha, vuelve a mandar la regla.
@@ -179,7 +179,7 @@ export function DialogoGruposProfesorado() {
                   {NOMBRE_GRUPO[g]}{" "}
                   <span className="tabular-nums text-[12px] font-medium opacity-80">({nMiembros(g)})</span>
                   {retoques > 0 && (
-                    <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)]">
+                    <span className="ml-1.5 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)]">
                       {retoques} a mano
                     </span>
                   )}
@@ -264,13 +264,13 @@ export function DialogoGruposProfesorado() {
                           {p.apellidosNombre}
                         </p>
                         {detalle && (
-                          <p className="text-[11px] text-[var(--tc-ink-soft)] truncate">{detalle}</p>
+                          <p className="text-[12px] text-[var(--tc-ink-soft)] truncate">{detalle}</p>
                         )}
                       </div>
                       <div className="shrink-0 text-right max-w-[45%]">
                         {aMano ? (
                           <span className="inline-flex items-center gap-1.5">
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)] border border-[var(--tc-warn-border)]">
+                            <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)] border border-[var(--tc-warn-border)]">
                               {dentro ? "Añadido a mano" : "Quitado a mano"}
                             </span>
                             <button
@@ -286,7 +286,7 @@ export function DialogoGruposProfesorado() {
                             </button>
                           </span>
                         ) : (
-                          <span className="text-[11px] text-[var(--tc-ink-mute)] truncate block">
+                          <span className="text-[12px] text-[var(--tc-ink-mute)] truncate block">
                             {porRegla ? p.auto[grupo] : ""}
                           </span>
                         )}

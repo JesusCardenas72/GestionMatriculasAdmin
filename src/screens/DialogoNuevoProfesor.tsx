@@ -86,7 +86,7 @@ export function DialogoNuevoProfesor() {
           <UserPlus className="w-5 h-5 shrink-0 text-[var(--tc-primary)]" />
           <div>
             <h3 className="text-sm font-bold text-[var(--tc-ink)]">Nuevo profesor</h3>
-            <p className="text-[11px] text-[var(--tc-ink-mute)]">
+            <p className="text-[12px] text-[var(--tc-ink-mute)]">
               Solo el nombre es obligatorio; el resto se puede completar después en su ficha.
             </p>
           </div>
@@ -120,7 +120,7 @@ export function DialogoNuevoProfesor() {
               const opciones = payload.sugerencias[campo] ?? [];
               return (
                 <label key={campo} className="block">
-                  <span className="block text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
+                  <span className="block text-[12px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
                     {ETIQUETA_CAMPO[campo]}
                     {campo === "apellidosNombre" && " *"}
                   </span>

@@ -177,7 +177,7 @@ export default function RevisarBecaDialog({
         {/* Cabecera */}
         <div className="shrink-0 flex items-center gap-3 px-6 py-3 border-b border-[var(--tc-border)]">
           <div className="flex-1 min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)]">
+            <div className="text-[12px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)]">
               Revisar solicitante · Orden {s.orden} · {posicion}
             </div>
             <h3 className="text-base font-semibold text-[var(--tc-ink)] truncate">
@@ -226,7 +226,7 @@ export default function RevisarBecaDialog({
                     <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
                   )}
                   <span className="flex-1">{i.texto}</span>
-                  <span className="text-[11px] font-semibold uppercase">
+                  <span className="text-[12px] font-semibold uppercase">
                     {i.resuelta ? "Decidido" : "Pendiente"}
                   </span>
                 </div>
@@ -808,7 +808,7 @@ function FichaMatricula({ m }: { m: MatriculaLocal | null }) {
               >
                 {a.nombre}
                 {a.estado !== ESTADO_ASIGNATURA.MATRICULADA && (
-                  <span className="ml-1 text-[11px] no-underline">
+                  <span className="ml-1 text-[12px] no-underline">
                     ({ESTADO_ASIGNATURA_LABEL[a.estado]})
                   </span>
                 )}
@@ -816,7 +816,7 @@ function FichaMatricula({ m }: { m: MatriculaLocal | null }) {
             );
           })}
         </ul>
-        <div className="mt-1 text-[11px] text-[var(--tc-ink-mute)]">
+        <div className="mt-1 text-[12px] text-[var(--tc-ink-mute)]">
           Tachadas: no cuentan (convalidadas o no cursadas).
         </div>
       </div>
@@ -1030,7 +1030,7 @@ function Buscador<T>({
                 · {detalle(x)}
               </span>
               {parecido >= 2 && !texto && (
-                <span className="ml-2 text-[10px] font-semibold uppercase text-[var(--tc-primary)]">
+                <span className="ml-2 text-[11px] font-semibold uppercase text-[var(--tc-primary)]">
                   parecido
                 </span>
               )}
@@ -1126,7 +1126,7 @@ function Ficha({
 }) {
   return (
     <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-bg-panel)] px-3 py-2">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)] mb-1">
+      <div className="text-[12px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)] mb-1">
         {titulo}
       </div>
       {children}
@@ -1246,7 +1246,7 @@ function CampoManualInput({
   const aMano = manual?.[campo] !== undefined;
   return (
     <label className="flex flex-col gap-0.5">
-      <span className="text-[11px] font-medium text-[var(--tc-ink-soft)]">
+      <span className="text-[12px] font-medium text-[var(--tc-ink-soft)]">
         {ETIQUETA_CAMPO_MANUAL[campo]}
         {aMano && (
           <span className="ml-1 text-[var(--tc-primary)]">· a mano</span>
@@ -1282,7 +1282,7 @@ function CampoSiNo({
   const calculado = valorDe(campo, undefined, fila);
   return (
     <label className="flex flex-col gap-0.5">
-      <span className="text-[11px] font-medium text-[var(--tc-ink-soft)]">
+      <span className="text-[12px] font-medium text-[var(--tc-ink-soft)]">
         {ETIQUETA_CAMPO_MANUAL[campo]}
         {aMano && (
           <span className="ml-1 text-[var(--tc-primary)]">· a mano</span>

@@ -1049,12 +1049,12 @@ export default function ProfesoradoScreen({ config }: Props) {
                                 <span className="text-sm font-semibold text-[var(--tc-ink)]">
                                   {NOMBRE_GRUPO[g]}
                                 </span>
-                                <span className="text-[11px] font-medium text-[var(--tc-ink-mute)] tabular-nums">
+                                <span className="text-[12px] font-medium text-[var(--tc-ink-mute)] tabular-nums">
                                   {total} persona{total === 1 ? "" : "s"}
                                   {d.sinEmail.length > 0 && ` · ${d.sinEmail.length} sin correo`}
                                 </span>
                               </span>
-                              <span className="block text-[11px] leading-snug text-[var(--tc-ink-soft)] mt-0.5">
+                              <span className="block text-[12px] leading-snug text-[var(--tc-ink-soft)] mt-0.5">
                                 {DESCRIPCION_GRUPO[g]}
                               </span>
                             </button>
@@ -1069,11 +1069,11 @@ export default function ProfesoradoScreen({ config }: Props) {
                             <span className="text-sm font-semibold text-[var(--tc-ink)]">
                               Profesores marcados
                             </span>
-                            <span className="text-[11px] font-medium text-[var(--tc-ink-mute)] tabular-nums">
+                            <span className="text-[12px] font-medium text-[var(--tc-ink-mute)] tabular-nums">
                               {marcadosVigentes.length} marcado{marcadosVigentes.length === 1 ? "" : "s"}
                             </span>
                           </span>
-                          <span className="block text-[11px] leading-snug text-[var(--tc-ink-soft)] mt-0.5">
+                          <span className="block text-[12px] leading-snug text-[var(--tc-ink-soft)] mt-0.5">
                             {marcadosVigentes.length === 0
                               ? "Marca uno o varios con la casilla de la tabla"
                               : DESCRIPCION_GRUPO.seleccion}
@@ -1114,7 +1114,7 @@ export default function ProfesoradoScreen({ config }: Props) {
                 <FileText className="w-4 h-4" />
                 Listado Horarios.Delphos
                 {marcadosVigentes.length > 0 && (
-                  <span className="ml-0.5 px-1.5 rounded-full bg-white/25 text-[11px] leading-5">
+                  <span className="ml-0.5 px-1.5 rounded-full bg-white/25 text-[12px] leading-5">
                     {marcadosVigentes.length}
                   </span>
                 )}
@@ -1413,7 +1413,7 @@ export default function ProfesoradoScreen({ config }: Props) {
               <div className="min-w-[1080px]">
                 {/* Cabecera */}
                 <div
-                  className="grid gap-2 px-4 py-2 border-b border-[var(--tc-border)] bg-[var(--tc-bg-panel)] text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide"
+                  className="grid gap-2 px-4 py-2 border-b border-[var(--tc-border)] bg-[var(--tc-bg-panel)] text-[12px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide"
                   style={{ gridTemplateColumns: plantillaFilas }}
                 >
                   <input
@@ -1498,13 +1498,13 @@ export default function ProfesoradoScreen({ config }: Props) {
                         />
                         <span className="truncate font-medium text-[var(--tc-ink)] flex items-center gap-1.5">
                           {!p.activo && (
-                            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--tc-bg-panel)] text-[var(--tc-ink-mute)] border border-[var(--tc-border)]">
+                            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--tc-bg-panel)] text-[var(--tc-ink-mute)] border border-[var(--tc-border)]">
                               baja
                             </span>
                           )}
                           {estaSustituido(indiceSust, p.id) && (
                             <span
-                              className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-semibold border"
+                              className="shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-semibold border"
                               style={{
                                 background: "var(--tc-warn-bg)",
                                 color: "var(--tc-warn-ink)",
@@ -1519,7 +1519,7 @@ export default function ProfesoradoScreen({ config }: Props) {
                           )}
                           {esSustitutoTemporal(indiceSust, p.id) && (
                             <span
-                              className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-semibold border"
+                              className="shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-semibold border"
                               style={{
                                 background: "var(--tc-info-bg)",
                                 color: "var(--tc-info-ink)",
@@ -1756,7 +1756,7 @@ function OpcionMenu({
       <span className="mt-0.5 shrink-0 text-[var(--tc-primary)]">{icono}</span>
       <span className="min-w-0">
         <span className="block text-sm font-semibold text-[var(--tc-ink)]">{titulo}</span>
-        <span className="block text-[11px] leading-snug text-[var(--tc-ink-soft)] mt-0.5">
+        <span className="block text-[12px] leading-snug text-[var(--tc-ink-soft)] mt-0.5">
           {descripcion}
         </span>
       </span>
@@ -1864,7 +1864,7 @@ function FichaProfesor({
       <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3">
         {CAMPOS_ARCHIVO.map((campo) => (
           <label key={campo} className="block">
-            <span className="block text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
+            <span className="block text-[12px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
               {ETIQUETA_CAMPO[campo]}
             </span>
             <input
@@ -1910,7 +1910,7 @@ function FichaProfesor({
 
         {/* Clases del curso */}
         <div>
-          <h3 className="text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1.5">
+          <h3 className="text-[12px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1.5">
             Clases en el curso {curso} ({clases.length})
           </h3>
           {clases.length === 0 ? (
@@ -1924,7 +1924,7 @@ function FichaProfesor({
                   <p className="text-[12px] font-medium text-[var(--tc-ink)] truncate">
                     {c.nombreCompleto}
                   </p>
-                  <p className="text-[11px] text-[var(--tc-ink-soft)] truncate">
+                  <p className="text-[12px] text-[var(--tc-ink-soft)] truncate">
                     {[c.asignatura, c.ensenanzaCurso, c.h.h_dia1, c.h.h_ent1]
                       .filter(Boolean)
                       .join(" · ")}
@@ -2012,7 +2012,7 @@ function SeccionSustitucionTemporal({
 
   return (
     <div>
-      <h3 className="text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1.5">
+      <h3 className="text-[12px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1.5">
         Sustitución temporal
       </h3>
 
@@ -2062,12 +2062,12 @@ function SeccionSustitucionTemporal({
 
       {historial.length > 0 && (
         <details className="mt-2">
-          <summary className="text-[11px] text-[var(--tc-ink-soft)] cursor-pointer">
+          <summary className="text-[12px] text-[var(--tc-ink-soft)] cursor-pointer">
             Historial de sustituciones ({historial.length})
           </summary>
           <ul className="mt-1.5 rounded-lg border border-[var(--tc-border)] divide-y divide-[var(--tc-border-soft)]">
             {historial.map((s, i) => (
-              <li key={`${s.sustitutoId}-${s.desde}-${i}`} className="px-2.5 py-1.5 text-[11px] text-[var(--tc-ink-soft)]">
+              <li key={`${s.sustitutoId}-${s.desde}-${i}`} className="px-2.5 py-1.5 text-[12px] text-[var(--tc-ink-soft)]">
                 {linea(s)}
               </li>
             ))}

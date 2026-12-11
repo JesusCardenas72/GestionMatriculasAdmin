@@ -43,7 +43,7 @@ export function CampoAsunto({
         </span>
       </div>
       {vacio && (
-        <p className="text-[11px] mt-1 font-medium" style={{ color: "var(--tc-danger-ink, #b91c1c)" }}>
+        <p className="text-[12px] mt-1 font-medium" style={{ color: "var(--tc-danger-ink, #b91c1c)" }}>
           Escribe un asunto.
         </p>
       )}

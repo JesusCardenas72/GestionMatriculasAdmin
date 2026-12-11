@@ -835,7 +835,7 @@ export default function SolicitudDetail({
         <div
           className="text-center font-bold uppercase"
           style={{
-            fontSize: 10,
+            fontSize: 11,
             letterSpacing: 0.5,
             marginTop: 4,
             color: "var(--tc-primary)",
@@ -849,7 +849,7 @@ export default function SolicitudDetail({
         {/* Eyebrow */}
         <div className="flex items-center gap-2 mb-2 flex-wrap">
           <span
-            className="text-[10.5px] font-bold uppercase tracking-widest"
+            className="text-[11px] font-bold uppercase tracking-widest"
             style={{ color: "var(--tc-ink-mute)" }}
           >
             Solicitud Nº {nOrdenTexto ?? "—"}
@@ -864,7 +864,7 @@ export default function SolicitudDetail({
             </span>
           )}
           {solicitud.ampliacion && originalAmpliacion && (
-            <span className="text-[11px] font-semibold" style={{ color: "var(--tc-violet-ink)" }}>
+            <span className="text-[12px] font-semibold" style={{ color: "var(--tc-violet-ink)" }}>
               de la matrícula Nº {originalAmpliacion.nOrden} ({originalAmpliacion.ensenanzaCurso})
             </span>
           )}
@@ -876,7 +876,7 @@ export default function SolicitudDetail({
             />
           )}
           {solicitud.repetidor && (
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">
+            <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--tc-danger-bg)] text-[var(--tc-danger-ink)] border border-[var(--tc-danger-border)]">
               REPETIDOR
             </span>
           )}
@@ -891,8 +891,8 @@ export default function SolicitudDetail({
         </h2>
 
         {/* Meta */}
-        <div className="flex items-center gap-2 text-[12.5px]" style={{ color: "var(--tc-ink-soft)" }}>
-          <span className="font-bold uppercase tracking-wide text-[10.5px]">Curso</span>
+        <div className="flex items-center gap-2 text-[13px]" style={{ color: "var(--tc-ink-soft)" }}>
+          <span className="font-bold uppercase tracking-wide text-[11px]">Curso</span>
           <span
             className="px-2 py-0.5 rounded font-bold text-xs"
             style={{ background: "var(--tc-bg-panel)", color: "var(--tc-ink)" }}
@@ -900,7 +900,7 @@ export default function SolicitudDetail({
             {solicitud.ensenanzaCurso ?? "—"}
           </span>
           <span style={{ color: "var(--tc-border)" }}>|</span>
-          <span className="font-bold uppercase tracking-wide text-[10.5px]">Esp.</span>
+          <span className="font-bold uppercase tracking-wide text-[11px]">Esp.</span>
           <span className="font-semibold" style={{ color: "var(--tc-ink)" }}>{solicitud.especialidad ?? "—"}</span>
         </div>
       </div>
@@ -1015,7 +1015,7 @@ export default function SolicitudDetail({
               <button
                 type="button"
                 onClick={() => setAllOpen((v) => !v)}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors"
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-semibold transition-colors"
                 style={{
                   color: "var(--tc-ink-soft)",
                   background: "var(--tc-bg-panel)",
@@ -1210,7 +1210,7 @@ export default function SolicitudDetail({
               <button
                 type="button"
                 onClick={() => setAllOpen((v) => !v)}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors"
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-semibold transition-colors"
                 style={{
                   color: "var(--tc-ink-soft)",
                   background: "var(--tc-bg-panel)",
@@ -1355,7 +1355,7 @@ export default function SolicitudDetail({
                 Notas del Administrador
               </span>
               <span
-                className="text-[11px] font-semibold uppercase tracking-wide"
+                className="text-[12px] font-semibold uppercase tracking-wide"
                 style={{ color: "var(--tc-ink-mute)" }}
               >
                 0 asignaturas
@@ -1633,7 +1633,7 @@ function AsignaturaGroup({
           {ESTADO_ASIGNATURA_LABEL[estado]}
         </span>
         <span
-          className="text-[11px] font-semibold uppercase tracking-wide"
+          className="text-[12px] font-semibold uppercase tracking-wide"
           style={{ color: "var(--tc-ink-mute)" }}
         >
           {items.length} {items.length === 1 ? "asignatura" : "asignaturas"}

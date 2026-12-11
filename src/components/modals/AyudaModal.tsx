@@ -24,7 +24,7 @@ function Kbd({ children }: { children: React.ReactNode }) {
 }
 
 function KbdPlus() {
-  return <span className="mx-0.5 text-[10px]" style={{ color: "var(--tc-ink-mute)" }}>+</span>;
+  return <span className="mx-0.5 text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>+</span>;
 }
 
 interface ShortcutRowProps {
@@ -148,11 +148,11 @@ export default function AyudaModal({ open, onClose }: Props) {
           {/* Sección Atajos de Navegación */}
           <Section icon={<ArrowUp className="w-4 h-4" />} title="Navegación por listas">
             <ShortcutRow
-              keys={<><Kbd><ArrowUp className="w-3 h-3" /></Kbd><span className="mx-0.5 text-[10px]" style={{ color: "var(--tc-ink-mute)" }}>/</span><Kbd><ArrowDown className="w-3 h-3" /></Kbd></>}
+              keys={<><Kbd><ArrowUp className="w-3 h-3" /></Kbd><span className="mx-0.5 text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>/</span><Kbd><ArrowDown className="w-3 h-3" /></Kbd></>}
               label="Navegar entre solicitudes de la lista"
             />
             <ShortcutRow
-              keys={<><Kbd><ArrowLeft className="w-3 h-3" /></Kbd><span className="mx-0.5 text-[10px]" style={{ color: "var(--tc-ink-mute)" }}>/</span><Kbd><ArrowRight className="w-3 h-3" /></Kbd></>}
+              keys={<><Kbd><ArrowLeft className="w-3 h-3" /></Kbd><span className="mx-0.5 text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>/</span><Kbd><ArrowRight className="w-3 h-3" /></Kbd></>}
               label="Cambiar entre pestañas"
             />
           </Section>
@@ -167,11 +167,11 @@ export default function AyudaModal({ open, onClose }: Props) {
               label="Cerrar vista expandida del PDF"
             />
             <ShortcutRow
-              keys={<><Kbd>↑</Kbd><span className="mx-0.5 text-[10px]" style={{ color: "var(--tc-ink-mute)" }}>/</span><Kbd>↓</Kbd></>}
+              keys={<><Kbd>↑</Kbd><span className="mx-0.5 text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>/</span><Kbd>↓</Kbd></>}
               label="Ver el PDF de la solicitud anterior/siguiente (sigue ampliado)"
             />
             <ShortcutRow
-              keys={<><Kbd><ArrowLeft className="w-3 h-3" /></Kbd><span className="mx-0.5 text-[10px]" style={{ color: "var(--tc-ink-mute)" }}>/</span><Kbd><ArrowRight className="w-3 h-3" /></Kbd></>}
+              keys={<><Kbd><ArrowLeft className="w-3 h-3" /></Kbd><span className="mx-0.5 text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>/</span><Kbd><ArrowRight className="w-3 h-3" /></Kbd></>}
               label="Cerrar vista ampliada y cambiar de pestaña"
             />
             <ShortcutRow

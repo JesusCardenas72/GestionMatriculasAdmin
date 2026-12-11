@@ -221,7 +221,7 @@ export function ModalComprobacionCoherencia({
         </div>
 
         <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-t border-[var(--tc-border)] bg-[var(--tc-primary-tint)]/40 shrink-0">
-          <span className="text-[10px] text-[var(--tc-ink-mute)] hidden sm:inline">
+          <span className="text-[11px] text-[var(--tc-ink-mute)] hidden sm:inline">
             Arrastra el borde derecho para ensanchar la ventana.
           </span>
           <button
@@ -293,7 +293,7 @@ function Seccion({
         >
           <Info className="w-3.5 h-3.5" />
         </button>
-        <span className={"shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold " + c.chip}>{n}</span>
+        <span className={"shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-bold " + c.chip}>{n}</span>
         <button
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Contraer" : "Expandir"}
@@ -304,14 +304,14 @@ function Seccion({
       </div>
       {info && (
         <div className="px-3 pb-2">
-          <p className="text-[11px] text-[var(--tc-ink-soft)] leading-relaxed rounded-md bg-[var(--tc-bg-panel)] border border-[var(--tc-border-soft)] px-2.5 py-2">
+          <p className="text-[12px] text-[var(--tc-ink-soft)] leading-relaxed rounded-md bg-[var(--tc-bg-panel)] border border-[var(--tc-border-soft)] px-2.5 py-2">
             {descripcion}
           </p>
         </div>
       )}
       {open && (
         <div className="px-3 pb-2.5">
-          <p className="text-[11px] text-[var(--tc-ink-mute)] mb-2 italic">{accion}</p>
+          <p className="text-[12px] text-[var(--tc-ink-mute)] mb-2 italic">{accion}</p>
           <div className="flex flex-col gap-1">{children}</div>
         </div>
       )}
@@ -322,8 +322,8 @@ function Seccion({
 function Fila({ curso, esp, children }: { curso: string; esp: string; children: React.ReactNode }) {
   return (
     <div className="text-[12px] leading-snug flex flex-wrap items-center gap-x-1 gap-y-0.5 px-2 py-1 rounded-md bg-[var(--tc-bg)]">
-      <span className="shrink-0 text-[10px] font-bold text-[var(--tc-ink-mute)] tabular-nums">{curso}</span>
-      {esp && <span className="shrink-0 text-[10px] text-[var(--tc-ink-mute)]">· {esp} ·</span>}
+      <span className="shrink-0 text-[11px] font-bold text-[var(--tc-ink-mute)] tabular-nums">{curso}</span>
+      {esp && <span className="shrink-0 text-[11px] text-[var(--tc-ink-mute)]">· {esp} ·</span>}
       {children}
     </div>
   );
@@ -331,5 +331,5 @@ function Fila({ curso, esp, children }: { curso: string; esp: string; children: 
 
 function Badge({ color, children }: { color: keyof typeof COLORES; children: React.ReactNode }) {
   const c = COLORES[color] ?? COLORES.slate;
-  return <span className={"shrink-0 px-1.5 py-0.5 rounded-full text-[9px] font-bold " + c.chip}>{children}</span>;
+  return <span className={"shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold " + c.chip}>{children}</span>;
 }

@@ -166,7 +166,7 @@ export default function RecordatorioFraccionadoModal({ config, curso, matriculas
                   onChange={() => cambiarFiltro("pendientes")}
                   className="mt-1"
                 />
-                <span>Solo con el 2.º pago pendiente <span className="text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>(quien ya pagó no lo recibe)</span></span>
+                <span>Solo con el 2.º pago pendiente <span className="text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>(quien ya pagó no lo recibe)</span></span>
               </label>
               <label className="flex items-start gap-2 text-sm cursor-pointer" style={{ color: "var(--tc-ink)" }}>
                 <input
@@ -176,7 +176,7 @@ export default function RecordatorioFraccionadoModal({ config, curso, matriculas
                   onChange={() => cambiarFiltro("todos")}
                   className="mt-1"
                 />
-                <span>Todos los de pago fraccionado <span className="text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>(pendientes y pagados)</span></span>
+                <span>Todos los de pago fraccionado <span className="text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>(pendientes y pagados)</span></span>
               </label>
             </fieldset>
             <CampoAsunto value={asunto} onChange={setAsunto} disabled={enviando} />
@@ -190,7 +190,7 @@ export default function RecordatorioFraccionadoModal({ config, curso, matriculas
                 className="w-full px-3 py-2 text-sm border rounded-lg focus:outline-none"
                 style={estiloCampo}
               />
-              <p className="text-[11px] mt-1 leading-relaxed" style={{ color: "var(--tc-ink-mute)" }}>
+              <p className="text-[12px] mt-1 leading-relaxed" style={{ color: "var(--tc-ink-mute)" }}>
                 Se lee: «…durante <em>{plazo || "…"}</em> debe realizar el pago del 2.º plazo».
               </p>
             </div>
@@ -214,7 +214,7 @@ export default function RecordatorioFraccionadoModal({ config, curso, matriculas
                 </p>
                 <ul className="space-y-1">
                   {excluidos.map((x) => (
-                    <li key={x.localId} className="text-[11px] leading-snug" style={{ color: "var(--tc-ink-mute)" }}>
+                    <li key={x.localId} className="text-[12px] leading-snug" style={{ color: "var(--tc-ink-mute)" }}>
                       <span style={{ color: "var(--tc-ink)" }}>{x.nombre}</span> · {x.ensenanzaCurso} — {x.motivo}
                     </li>
                   ))}
@@ -271,24 +271,24 @@ export default function RecordatorioFraccionadoModal({ config, curso, matriculas
                           {formatoEuros(a.segundoPagoTotal)}
                         </span>
                       </div>
-                      <div className="text-[11px] truncate" style={{ color: "var(--tc-ink-mute)" }}>
+                      <div className="text-[12px] truncate" style={{ color: "var(--tc-ink-mute)" }}>
                         {a.conceptos.map((c) => c.ensenanzaCurso + (c.ampliacion ? " (ampl.)" : "")).join(" + ")} · {a.email}
                       </div>
                       {clavesPagadas.has(a.clave) && (
-                        <div className="text-[11px] mt-0.5 font-medium" style={{ color: "var(--tc-warn-ink)" }}>
+                        <div className="text-[12px] mt-0.5 font-medium" style={{ color: "var(--tc-warn-ink)" }}>
                           Ya ha hecho el 2.º pago
                         </div>
                       )}
                       {estado?.tipo === "ok" ? (
-                        <div className="flex items-center gap-1 text-[11px] mt-0.5" style={{ color: "var(--tc-success-ink)" }}>
+                        <div className="flex items-center gap-1 text-[12px] mt-0.5" style={{ color: "var(--tc-success-ink)" }}>
                           <CheckCircle2 className="w-3 h-3" /> Enviado ahora
                         </div>
                       ) : estado?.tipo === "error" ? (
-                        <div className="flex items-start gap-1 text-[11px] mt-0.5" style={{ color: "var(--tc-danger-ink)" }} title={estado.motivo}>
+                        <div className="flex items-start gap-1 text-[12px] mt-0.5" style={{ color: "var(--tc-danger-ink)" }} title={estado.motivo}>
                           <XCircle className="w-3 h-3 mt-0.5 shrink-0" /> <span className="line-clamp-2">No salió: {estado.motivo}</span>
                         </div>
                       ) : enviadoEn ? (
-                        <div className="flex items-center gap-1 text-[11px] mt-0.5" style={{ color: "var(--tc-success-ink)" }}>
+                        <div className="flex items-center gap-1 text-[12px] mt-0.5" style={{ color: "var(--tc-success-ink)" }}>
                           <CheckCircle2 className="w-3 h-3" /> Ya enviado el {new Date(enviadoEn).toLocaleDateString("es-ES")}
                         </div>
                       ) : null}

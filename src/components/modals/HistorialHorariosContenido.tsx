@@ -357,12 +357,12 @@ export function HistorialHorariosContenido({ curso, onActivar, activoId, onClose
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
                           {esActual && (
-                            <span className="shrink-0 px-1.5 py-px rounded-full text-[9px] font-bold border bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)] border-[var(--tc-success-border)]">
+                            <span className="shrink-0 px-1.5 py-px rounded-full text-[10px] font-bold border bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)] border-[var(--tc-success-border)]">
                               ACTUAL
                             </span>
                           )}
                           {estaActivo && (
-                            <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-px rounded-full text-[9px] font-bold border bg-indigo-100 text-indigo-700 border-indigo-200">
+                            <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-px rounded-full text-[10px] font-bold border bg-indigo-100 text-indigo-700 border-indigo-200">
                               <CheckCircle2 className="w-2.5 h-2.5" />
                               ABIERTO
                             </span>
@@ -371,7 +371,7 @@ export function HistorialHorariosContenido({ curso, onActivar, activoId, onClose
                       )}
 
                       {/* Línea 2: fecha/hora · acción · archivo · cambios */}
-                      <div className="flex items-center gap-2 text-[11px] text-[var(--tc-ink-mute)] mt-0.5 min-w-0">
+                      <div className="flex items-center gap-2 text-[12px] text-[var(--tc-ink-mute)] mt-0.5 min-w-0">
                         <span className="shrink-0">
                           {fecha.toLocaleDateString("es-ES")}{" "}
                           {fecha.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}

@@ -326,7 +326,7 @@ export default function HojasFirmasModal({
                         <span className="text-sm text-[var(--tc-ink)] truncate flex-1">{p.apellidosNombre}</span>
                         {cambiado && (
                           <span
-                            className="text-[10px] font-semibold text-[var(--tc-warn-ink)]"
+                            className="text-[11px] font-semibold text-[var(--tc-warn-ink)]"
                             title="Distinto de los firmantes por defecto"
                           >
                             {elegidos.has(p.id) ? "añadido" : "quitado"}
@@ -346,7 +346,7 @@ export default function HojasFirmasModal({
                     <Save className="w-3.5 h-3.5" />
                     Guardar como firmantes por defecto
                   </button>
-                  <p className="text-[11px] leading-snug text-[var(--tc-ink-mute)] mt-2">
+                  <p className="text-[12px] leading-snug text-[var(--tc-ink-mute)] mt-2">
                     Por defecto firma el Claustro (el mismo de los correos). Lo que añadas o quites aquí se
                     recuerda aparte, sin cambiar el Claustro.
                   </p>
@@ -362,7 +362,7 @@ export default function HojasFirmasModal({
                     onChange={(e) => e.target.value && setLunes(lunesDeLaSemana(e.target.value))}
                     className={inputCls}
                   />
-                  <span className="text-[11px] text-[var(--tc-ink-mute)] flex items-center gap-1">
+                  <span className="text-[12px] text-[var(--tc-ink-mute)] flex items-center gap-1">
                     <CalendarDays className="w-3 h-3" />
                     Del {fechaLarga(lunes)} al {fechaLarga(fechaDelDia(lunes, 4))}
                   </span>
@@ -391,13 +391,13 @@ export default function HojasFirmasModal({
                           {fechaDelDia(lunes, d).split("-").reverse().slice(0, 2).join("/")}
                         </span>
                       </span>
-                      <span className="text-[11px] font-medium text-[var(--tc-ink-mute)] tabular-nums">
+                      <span className="text-[12px] font-medium text-[var(--tc-ink-mute)] tabular-nums">
                         {firmantesPorDia[d].length} profesor{firmantesPorDia[d].length === 1 ? "" : "es"}
                       </span>
                     </label>
                   ))}
                 </div>
-                <p className="text-[11px] leading-snug text-[var(--tc-ink-mute)]">
+                <p className="text-[12px] leading-snug text-[var(--tc-ink-mute)]">
                   Cada día sale en hoja aparte, por orden alfabético, con el profesorado que ese día tiene
                   clases o alguna hora de horario complementario. Si hay una baja temporal ese día, firma quien
                   sustituye.

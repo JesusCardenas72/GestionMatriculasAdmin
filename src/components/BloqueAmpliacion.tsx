@@ -37,7 +37,7 @@ export default function BloqueAmpliacion({ ampliacion, original }: Props) {
       >
         <div
           className="font-bold uppercase"
-          style={{ fontSize: 9, letterSpacing: 0.6, color: "var(--tc-violet-ink)", padding: "2px 4px 1px" }}
+          style={{ fontSize: 10, letterSpacing: 0.6, color: "var(--tc-violet-ink)", padding: "2px 4px 1px" }}
         >
           Matrícula original · sustituida por la ampliación
         </div>

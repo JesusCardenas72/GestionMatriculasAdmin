@@ -133,7 +133,7 @@ export function CertificadoHorarioModal({ alumno, nombreInicial, dniInicial, avi
               </div>
             )}
 
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)]">Alumno</div>
+            <div className="text-[12px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)]">Alumno</div>
             <label className={etiqueta}>
               Nombre y apellidos
               <input value={nombre} onChange={(e) => setNombre(e.target.value)} className={campo + " mt-1"} />
@@ -153,7 +153,7 @@ export function CertificadoHorarioModal({ alumno, nombreInicial, dniInicial, avi
               </div>
             </div>
 
-            <div className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)]">Firma</div>
+            <div className="mt-2 text-[12px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)]">Firma</div>
             <div className={etiqueta}>
               Cargo
               <div className="mt-1 flex rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)] p-0.5">
@@ -195,7 +195,7 @@ export function CertificadoHorarioModal({ alumno, nombreInicial, dniInicial, avi
                 Guardar como secretario por defecto
               </button>
             ) : (
-              <p className="inline-flex items-center gap-1.5 text-[11px] text-[var(--tc-ink-mute)]">
+              <p className="inline-flex items-center gap-1.5 text-[12px] text-[var(--tc-ink-mute)]">
                 <Check className="w-3.5 h-3.5" />
                 Es el secretario por defecto
               </p>

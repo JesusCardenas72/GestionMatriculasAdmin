@@ -403,21 +403,21 @@ function EstadosTemporales() {
           <Clock className="w-4 h-4 text-orange-600" />
           <span className="text-xs font-bold text-orange-900">Pendiente</span>
         </div>
-        <p className="text-[11px] text-orange-800">Esperando matrícula real</p>
+        <p className="text-[12px] text-orange-800">Esperando matrícula real</p>
       </div>
       <div className="rounded p-2 bg-[var(--tc-info-bg)] border border-[var(--tc-info-border)]">
         <div className="flex items-center gap-1.5 mb-1">
           <AlertCircle className="w-4 h-4 text-[var(--tc-info-ink)]" />
           <span className="text-xs font-bold text-[var(--tc-info-ink)]">Vinculado</span>
         </div>
-        <p className="text-[11px] text-[var(--tc-info-ink)]">Matrícula real apuntando</p>
+        <p className="text-[12px] text-[var(--tc-info-ink)]">Matrícula real apuntando</p>
       </div>
       <div className="rounded p-2 bg-[var(--tc-bg)] border border-[var(--tc-border)]">
         <div className="flex items-center gap-1.5 mb-1">
           <CheckCircle className="w-4 h-4 text-[var(--tc-ink-soft)]" />
           <span className="text-xs font-bold text-[var(--tc-ink)]">Sustituido</span>
         </div>
-        <p className="text-[11px] text-[var(--tc-ink)]">Sustitución ejecutada</p>
+        <p className="text-[12px] text-[var(--tc-ink)]">Sustitución ejecutada</p>
       </div>
     </div>
   );

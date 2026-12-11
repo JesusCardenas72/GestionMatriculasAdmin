@@ -219,7 +219,7 @@ export function CrearAlumnadoFantasma({
           <FileSpreadsheet className="w-4 h-4" />
           Importar desde Excel o CSV
         </button>
-        <p className="text-[11px] text-[var(--tc-ink-mute)] flex-1 min-w-[200px]">
+        <p className="text-[12px] text-[var(--tc-ink-mute)] flex-1 min-w-[200px]">
           Columnas: <strong>Apellidos</strong>, <strong>Nombre</strong>, <strong>Grado/Curso</strong>{" "}
           (EE1–EE4, EP1–EP6) y <strong>Especialidad</strong>. Se crean con el sufijo <strong>_Temp</strong>.
         </p>
@@ -247,7 +247,7 @@ export function CrearAlumnadoFantasma({
         >
           <CalendarClock className="w-3.5 h-3.5 shrink-0 text-[var(--tc-ink-soft)]" />
           <span className="text-[13px] font-semibold text-[var(--tc-ink)]">Sustitución por alumnado real</span>
-          <span className="flex-1 min-w-0 truncate text-[11px] text-[var(--tc-ink-mute)]">
+          <span className="flex-1 min-w-0 truncate text-[12px] text-[var(--tc-ink-mute)]">
             {" · "}
             {selectorDesde || selectorHasta
               ? `selector en Local ${selectorDesde ? `desde el ${fechaCorta(selectorDesde)}` : ""}${selectorDesde && selectorHasta ? " " : ""}${selectorHasta ? `hasta el ${fechaCorta(selectorHasta)}` : ""}`
@@ -257,14 +257,14 @@ export function CrearAlumnadoFantasma({
         </button>
         {verFechas && (
         <div className="mt-2">
-          <p className="text-[11px] text-[var(--tc-ink-soft)] leading-snug mb-2">
+          <p className="text-[12px] text-[var(--tc-ink-soft)] leading-snug mb-2">
             Indica el rango de fechas durante el cual aparecerá en la pestaña Local (Datos Personales, debajo
             de Provincia) el selector «Sustituye al alumno fantasma». Fuera de ese rango el selector no se
             muestra; puedes cambiar las fechas cuando quieras. Vincula ahí cada matrícula real con su alumno
             fantasma: la sustitución se aplica al generar el Excel (apartado 2).
           </p>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-0.5 text-[11px] font-medium text-[var(--tc-ink-soft)]">
+            <label className="flex flex-col gap-0.5 text-[12px] font-medium text-[var(--tc-ink-soft)]">
               Mostrar selector desde
               <input
                 type="date"
@@ -274,7 +274,7 @@ export function CrearAlumnadoFantasma({
                 className="h-8 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)] px-2 text-sm text-[var(--tc-ink)]"
               />
             </label>
-            <label className="flex flex-col gap-0.5 text-[11px] font-medium text-[var(--tc-ink-soft)]">
+            <label className="flex flex-col gap-0.5 text-[12px] font-medium text-[var(--tc-ink-soft)]">
               … hasta
               <input
                 type="date"

@@ -131,7 +131,7 @@ export default function EnlazarAmpliacionModal({
                       </span>
                       {c.enEspera && (
                         <span
-                          className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold border"
+                          className="shrink-0 px-1.5 py-0.5 rounded-full text-[11px] font-bold border"
                           style={{ color: "var(--tc-violet-ink)", borderColor: "var(--tc-violet-ink)" }}
                           title="Tiene activado el interruptor «Ampliación de matrícula» en Local"
                         >

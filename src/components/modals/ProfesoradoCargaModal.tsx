@@ -215,7 +215,7 @@ export default function ProfesoradoCargaModal({
                         <ArrowRight className="w-3 h-3 shrink-0" />
                         <code className="px-1 rounded bg-black/5">{x.despues || "vacío"}</code>
                         {x.pisaEdicionManual && (
-                          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)] border border-[var(--tc-warn-border)]">
+                          <span className="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)] border border-[var(--tc-warn-border)]">
                             pisa tu corrección
                           </span>
                         )}
@@ -290,7 +290,7 @@ function Contador({ etiqueta, valor, tono }: { etiqueta: string; valor: number; 
       style={{ background: c.bg, color: c.ink, borderColor: c.border }}
     >
       <div className="text-xl font-semibold leading-none">{valor}</div>
-      <div className="text-[11px] font-medium mt-1 opacity-80">{etiqueta}</div>
+      <div className="text-[12px] font-medium mt-1 opacity-80">{etiqueta}</div>
     </div>
   );
 }

@@ -214,7 +214,7 @@ export default function MainScreen({ config, onConfigSave }: Props) {
     <EscenarioHorarioProvider>
     <div className="h-screen flex flex-col bg-[var(--tc-bg)] overflow-hidden">
       <header className="relative h-[72px] shrink-0 bg-[var(--tc-card)] border-b border-[var(--tc-border)] px-7 flex items-center gap-4">
-        <span className="fixed bottom-2 right-3 text-[11px] leading-none text-[var(--tc-ink-mute)] pointer-events-none">
+        <span className="fixed bottom-2 right-3 text-[12px] leading-none text-[var(--tc-ink-mute)] pointer-events-none">
           v.{versionApp} &mdash; by Jesús Cárdenas (C.P.M. &quot;Marcos Redondo&quot;)
         </span>
         <div className="flex items-center gap-3 min-w-0">
@@ -597,14 +597,14 @@ function EscenarioActivoBanner() {
       <button
         type="button"
         onClick={irAHorario}
-        className="shrink-0 px-2.5 py-1 rounded-md border border-[var(--tc-warn-border)] bg-white/60 text-[11px] font-semibold hover:bg-[var(--tc-surface)]"
+        className="shrink-0 px-2.5 py-1 rounded-md border border-[var(--tc-warn-border)] bg-white/60 text-[12px] font-semibold hover:bg-[var(--tc-surface)]"
       >
         Ver en Horarios
       </button>
       <button
         type="button"
         onClick={volverAlActual}
-        className="shrink-0 px-2.5 py-1 rounded-md bg-amber-600 text-white text-[11px] font-semibold hover:bg-amber-700"
+        className="shrink-0 px-2.5 py-1 rounded-md bg-amber-600 text-white text-[12px] font-semibold hover:bg-amber-700"
       >
         Volver a la carga actual
       </button>

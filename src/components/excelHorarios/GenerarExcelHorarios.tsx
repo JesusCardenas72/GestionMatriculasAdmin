@@ -210,7 +210,7 @@ function ModalHuerfanas({
                 alumno/asignatura o los datos de Local y vuelve a generar.
               </p>
               <div className="border border-[var(--tc-border)] rounded-lg overflow-x-auto">
-                <table className="w-full text-[11px] border-collapse">
+                <table className="w-full text-[12px] border-collapse">
                   <thead>
                     <tr className="bg-[var(--tc-primary-tint)] text-[var(--tc-muted)] text-left">
                       <th className="px-2.5 py-2 font-semibold">Alumno</th>
@@ -232,7 +232,7 @@ function ModalHuerfanas({
                         <td className="px-2.5 py-1.5">
                           <span
                             className={
-                              "inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold " +
+                              "inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold " +
                               (h.motivo === "clave_no_casa"
                                 ? "bg-orange-100 text-orange-700"
                                 : "bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)]")
@@ -251,12 +251,12 @@ function ModalHuerfanas({
 
               {/* Leyenda: qué significa cada motivo y por qué ocurre */}
               <div className="mt-4 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-primary-tint)]/30 px-3.5 py-3 space-y-2.5">
-                <p className="text-[11px] font-bold text-[var(--tc-ink)]">¿Qué significa cada motivo?</p>
+                <p className="text-[12px] font-bold text-[var(--tc-ink)]">¿Qué significa cada motivo?</p>
                 <div className="flex items-start gap-2">
-                  <span className="mt-0.5 inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-100 text-orange-700 shrink-0">
+                  <span className="mt-0.5 inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold bg-orange-100 text-orange-700 shrink-0">
                     El Alumn. aparece, asignatura no coincide
                   </span>
-                  <p className="text-[11px] text-[var(--tc-ink)] leading-snug">
+                  <p className="text-[12px] text-[var(--tc-ink)] leading-snug">
                     El <span className="font-semibold">alumno sí aparece</span> en el informe, pero esa{" "}
                     <span className="font-semibold">asignatura</span> concreta no coincide con ninguna de sus filas.
                     Causas habituales: el nombre de la asignatura está escrito distinto (abreviado, con código,
@@ -265,10 +265,10 @@ function ModalHuerfanas({
                   </p>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="mt-0.5 inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] shrink-0">
+                  <span className="mt-0.5 inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] shrink-0">
                     Alumn.-Asign. No incluido en nuevo Excel
                   </span>
-                  <p className="text-[11px] text-[var(--tc-ink)] leading-snug">
+                  <p className="text-[12px] text-[var(--tc-ink)] leading-snug">
                     El <span className="font-semibold">alumno no aparece</span> en el informe actual.
                     Causas habituales: no está entre las matrículas de Local de este curso, está{" "}
                     <span className="font-semibold">excluido por los filtros</span> del informe, o su{" "}
@@ -282,7 +282,7 @@ function ModalHuerfanas({
         </div>
 
         <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-t border-[var(--tc-border)] bg-[var(--tc-primary-tint)]/40 shrink-0">
-          <span className="text-[10px] text-[var(--tc-muted)] hidden sm:inline">
+          <span className="text-[11px] text-[var(--tc-muted)] hidden sm:inline">
             Arrastra la esquina inferior derecha para ensanchar la ventana.
           </span>
           <button
@@ -605,7 +605,7 @@ function ModalGenerarHorarios({
           {/* Informe guardado */}
           <div>
             <label className="block text-sm font-semibold text-[var(--tc-ink)] mb-1">Informe guardado</label>
-            <p className="text-[11px] text-[var(--tc-ink-mute)] mb-2">
+            <p className="text-[12px] text-[var(--tc-ink-mute)] mb-2">
               Las columnas del Excel se toman del informe que elijas. Solo aparecen los informes «Por asignaturas».
             </p>
             <select
@@ -653,11 +653,11 @@ function ModalGenerarHorarios({
                   />
                   <span className="text-sm font-semibold text-[var(--tc-ink)]">Dejar columnas fijas al desplazar</span>
                 </label>
-                <p className="text-[11px] text-[var(--tc-ink-mute)] mt-1 ml-6">
+                <p className="text-[12px] text-[var(--tc-ink-mute)] mt-1 ml-6">
                   Se mantienen visibles a la izquierda aunque te desplaces por la hoja.
                 </p>
                 <div className="mt-2.5 ml-6">
-                  <label className="block text-[11px] font-medium text-[var(--tc-ink-soft)] mb-1">
+                  <label className="block text-[12px] font-medium text-[var(--tc-ink-soft)] mb-1">
                     Última columna fija (incluida):
                   </label>
                   <select
@@ -678,7 +678,7 @@ function ModalGenerarHorarios({
               {/* Dónde insertar las columnas de horario */}
               <div>
                 <span className="text-sm font-semibold text-[var(--tc-ink)]">Dónde insertar las columnas de horario</span>
-                <p className="text-[11px] text-[var(--tc-ink-mute)] mt-1">
+                <p className="text-[12px] text-[var(--tc-ink-mute)] mt-1">
                   Las columnas que rellenarán los profesores (Profesor, Aula, Grupo, Día, Entrada, Salida…) se
                   insertarán en el punto que elijas.
                 </p>
@@ -711,7 +711,7 @@ function ModalGenerarHorarios({
                     No incluir las asignaturas convalidadas
                   </span>
                 </label>
-                <p className="text-[11px] text-[var(--tc-ink-mute)] mt-1 ml-6">
+                <p className="text-[12px] text-[var(--tc-ink-mute)] mt-1 ml-6">
                   Deja fuera del Excel las asignaturas cuyo «Estado asignatura» sea <strong>Convalidada</strong>: el
                   alumno no las cursa, así que el profesorado no tiene que ponerles horario. Si no la marcas, salen
                   todas (como hasta ahora).

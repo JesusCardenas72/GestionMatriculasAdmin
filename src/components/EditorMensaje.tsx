@@ -101,7 +101,7 @@ export function EditorMensaje({
           disabled={disabled}
           onChange={(e) => { e.preventDefault(); handleFontSize(e.target.value); e.target.value = ""; }}
           defaultValue=""
-          className="text-[11px] px-1 py-0.5 rounded border outline-none disabled:opacity-40 cursor-pointer"
+          className="text-[12px] px-1 py-0.5 rounded border outline-none disabled:opacity-40 cursor-pointer"
           style={{ borderColor: "var(--tc-border)", background: "var(--tc-bg)", color: "var(--tc-ink)" }}
           title="Tamaño de fuente"
         >
@@ -122,11 +122,11 @@ export function EditorMensaje({
           </button>
         </div>
         <div className="w-px h-4 mx-0.5" style={{ background: "var(--tc-border)" }} />
-        <button type="button" disabled={disabled} onMouseDown={(e) => { e.preventDefault(); openLinkDialog(); }} className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] hover:bg-[var(--tc-border)] disabled:opacity-40 transition" style={{ color: "var(--tc-ink)" }} title="Insertar enlace">
+        <button type="button" disabled={disabled} onMouseDown={(e) => { e.preventDefault(); openLinkDialog(); }} className="flex items-center gap-1 px-2 py-0.5 rounded text-[12px] hover:bg-[var(--tc-border)] disabled:opacity-40 transition" style={{ color: "var(--tc-ink)" }} title="Insertar enlace">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>
           Enlace
         </button>
-        <button type="button" disabled={disabled} onMouseDown={(e) => { e.preventDefault(); execCmd("removeFormat"); }} className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] hover:bg-[var(--tc-border)] disabled:opacity-40 transition ml-auto" style={{ color: "var(--tc-ink-mute)" }} title="Quitar formato">
+        <button type="button" disabled={disabled} onMouseDown={(e) => { e.preventDefault(); execCmd("removeFormat"); }} className="flex items-center gap-1 px-2 py-0.5 rounded text-[12px] hover:bg-[var(--tc-border)] disabled:opacity-40 transition ml-auto" style={{ color: "var(--tc-ink-mute)" }} title="Quitar formato">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7V4h16v3" /><path d="M5 20h6" /><path d="M13 4 8 20" /><line x1="22" y1="4" x2="10" y2="16" /></svg>
         </button>
       </div>
@@ -151,7 +151,7 @@ export function EditorMensaje({
       `}</style>
       {linkDialogOpen && (
         <div className="mt-2 p-3 rounded-lg border space-y-2" style={{ borderColor: "var(--tc-border)", background: "var(--tc-bg-panel)" }}>
-          <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--tc-ink-soft)" }}>Insertar enlace</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wide" style={{ color: "var(--tc-ink-soft)" }}>Insertar enlace</p>
           <input
             autoFocus
             value={linkUrl}

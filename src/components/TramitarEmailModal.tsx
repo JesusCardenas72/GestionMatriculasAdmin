@@ -158,7 +158,7 @@ export default function TramitarEmailModal({
                 placeholder={esDocumentacion ? "Describe qué documentación falta o qué aclaraciones necesitas..." : "Añade observaciones para el alumno (opcional)..."}
               />
               <div
-                className="text-[11px] mt-1 text-right tabular-nums"
+                className="text-[12px] mt-1 text-right tabular-nums"
                 style={{ color: observaciones.length >= 500 ? "var(--tc-warn-ink)" : "var(--tc-ink-mute)" }}
               >
                 {observaciones.length} / 500
@@ -197,7 +197,7 @@ export default function TramitarEmailModal({
             {esDocumentacion ? (
               <div className="rounded-xl p-4" style={{ background: "var(--tc-warn-bg)", border: "1px solid var(--tc-warn-border)" }}>
                 <p className="text-xs font-bold mb-1.5 flex items-center gap-1.5" style={{ color: "var(--tc-warn-ink)" }}>
-                  <span className="w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] font-bold text-white" style={{ background: "var(--tc-warn-ink)" }}>!</span>
+                  <span className="w-4 h-4 rounded-full inline-flex items-center justify-center text-[11px] font-bold text-white" style={{ background: "var(--tc-warn-ink)" }}>!</span>
                   Estado → Pendiente de validación
                 </p>
                 <p className="text-xs leading-relaxed" style={{ color: "var(--tc-warn-ink)" }}>
@@ -207,7 +207,7 @@ export default function TramitarEmailModal({
             ) : (
               <div className="rounded-xl p-4" style={{ background: "var(--tc-success-bg)", border: "1px solid var(--tc-success-border)" }}>
                 <p className="text-xs font-bold mb-1.5 flex items-center gap-1.5" style={{ color: "var(--tc-success-ink)" }}>
-                  <span className="w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] font-bold text-white" style={{ background: "var(--tc-success-ink)" }}>✓</span>
+                  <span className="w-4 h-4 rounded-full inline-flex items-center justify-center text-[11px] font-bold text-white" style={{ background: "var(--tc-success-ink)" }}>✓</span>
                   Estado → Tramitado
                 </p>
                 <p className="text-xs leading-relaxed" style={{ color: "var(--tc-success-ink)" }}>

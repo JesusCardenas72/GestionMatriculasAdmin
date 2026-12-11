@@ -83,7 +83,7 @@ export default function LaunchGate() {
       className="relative min-h-screen flex items-center justify-center p-6"
       style={{ background: "var(--tc-bg)" }}
     >
-      <span className="fixed bottom-2 right-3 text-[11px] leading-none text-[var(--tc-ink-mute)] pointer-events-none">
+      <span className="fixed bottom-2 right-3 text-[12px] leading-none text-[var(--tc-ink-mute)] pointer-events-none">
         v.{versionApp} &mdash; by Jesús Cárdenas (C.P.M. &quot;Marcos Redondo&quot;)
       </span>
       <div

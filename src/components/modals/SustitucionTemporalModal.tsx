@@ -213,7 +213,7 @@ export default function SustitucionTemporalModal({
           )}
 
           <label className="block">
-            <span className="block text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
+            <span className="block text-[12px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
               Le sustituye
             </span>
             <select
@@ -240,7 +240,7 @@ export default function SustitucionTemporalModal({
                 del Claustro ni de la CCP.
               </p>
               <label className="block">
-                <span className="block text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
+                <span className="block text-[12px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
                   {ETIQUETA_CAMPO.apellidosNombre}
                 </span>
                 <input
@@ -256,7 +256,7 @@ export default function SustitucionTemporalModal({
                 {CAMPOS_ARCHIVO.filter((c) => c !== "apellidosNombre" && c !== "unidad").map(
                   (campo) => (
                     <label key={campo} className="block">
-                      <span className="block text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
+                      <span className="block text-[12px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
                         {ETIQUETA_CAMPO[campo]}
                       </span>
                       <input
@@ -284,7 +284,7 @@ export default function SustitucionTemporalModal({
                 </datalist>
               ))}
 
-              <p className="text-[11px] text-[var(--tc-ink-mute)]">
+              <p className="text-[12px] text-[var(--tc-ink-mute)]">
                 La <strong>unidad</strong> no se pone: es del titular y su alumnado la conserva. El{" "}
                 <strong>cargo</strong> solo si lo desempeña por sí mismo; el del titular ya lo hereda
                 mientras dure la sustitución. Todo esto se puede cambiar después en su ficha.
@@ -294,7 +294,7 @@ export default function SustitucionTemporalModal({
 
           <div className="flex gap-3">
             <label className="flex-1">
-              <span className="block text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
+              <span className="block text-[12px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
                 Desde
               </span>
               <input
@@ -305,7 +305,7 @@ export default function SustitucionTemporalModal({
               />
             </label>
             <label className="flex-1">
-              <span className="block text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
+              <span className="block text-[12px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
                 Hasta (si se sabe)
               </span>
               <input
@@ -316,13 +316,13 @@ export default function SustitucionTemporalModal({
               />
             </label>
           </div>
-          <p className="text-[11px] text-[var(--tc-ink-mute)] -mt-2">
+          <p className="text-[12px] text-[var(--tc-ink-mute)] -mt-2">
             Si dejas «Hasta» en blanco, la sustitución sigue vigente hasta que la termines a mano.
             Con fecha, se cierra sola ese día.
           </p>
 
           <label className="block">
-            <span className="block text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
+            <span className="block text-[12px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide mb-1">
               Motivo (opcional)
             </span>
             <input
@@ -366,7 +366,7 @@ export default function SustitucionTemporalModal({
           )}
 
           {indice.porSustituto.size > 0 && (
-            <p className="text-[11px] text-[var(--tc-ink-mute)]">
+            <p className="text-[12px] text-[var(--tc-ink-mute)]">
               Los sustitutos temporales no aparecen en el desplegable de profesores del Excel de
               horarios: las clases siguen a nombre del titular.
             </p>

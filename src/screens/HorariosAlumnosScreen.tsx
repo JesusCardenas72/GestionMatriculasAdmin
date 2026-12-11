@@ -980,7 +980,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
               })}
               {historicoActivo.fileName ? ` · ${historicoActivo.fileName}` : ""}
             </span>
-            <p className="text-[11px] text-[var(--tc-warn-ink)] leading-tight">
+            <p className="text-[12px] text-[var(--tc-warn-ink)] leading-tight">
               Estás viendo una carga anterior. Los cambios y envíos deben hacerse sobre la carga actual.
             </p>
           </div>
@@ -1037,7 +1037,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
             <History className="w-4 h-4" />
             Historial de envíos
             {campanyas.length > 0 && (
-              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] border border-[var(--tc-border)]">
+              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[12px] font-bold bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] border border-[var(--tc-border)]">
                 {campanyas.length}
               </span>
             )}
@@ -1083,7 +1083,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
         left={
         <div className="h-full flex flex-col bg-[var(--tc-card)]">
         <div className="p-3 border-b border-[var(--tc-border)] space-y-2">
-          <p className="text-[11px] text-[var(--tc-ink-mute)] truncate" title={carga.fileName}>
+          <p className="text-[12px] text-[var(--tc-ink-mute)] truncate" title={carga.fileName}>
             {carga.fileName} · {carga.alumnos.length} alumnos
             {carga.incompletas > 0 && ` · ${carga.incompletas} incompletas`}
           </p>
@@ -1102,7 +1102,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
             <button
               onClick={() => setMostrarFiltros(v => !v)}
               className={
-                "flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition " +
+                "flex items-center gap-1 px-2 py-1 rounded-lg text-[12px] font-semibold border transition " +
                 (mostrarFiltros
                   ? "bg-[var(--tc-primary-tint)] text-[var(--tc-primary)] border-[var(--tc-primary)]"
                   : "bg-[var(--tc-bg)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]")
@@ -1114,7 +1114,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
             <button
               onClick={() => setShowCoberturaModal(true)}
               title="Comprobar qué alumnos matriculados han recibido su horario por email"
-              className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition bg-[var(--tc-bg)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]"
+              className="flex items-center gap-1 px-2 py-1 rounded-lg text-[12px] font-semibold border transition bg-[var(--tc-bg)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]"
             >
               <ClipboardList className="w-3 h-3" />
               Comprobar cobertura
@@ -1123,7 +1123,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
               <button
                 onClick={() => setSeleccionados(new Set(pendientesConEmail.map(a => a.clave)))}
                 title="Selecciona los alumnos que aún no han recibido el horario y ya tienen email"
-                className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)] border border-[var(--tc-info-border)] hover:bg-[var(--tc-info-bg)] transition"
+                className="flex items-center gap-1 px-2 py-1 rounded-lg text-[12px] font-semibold bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)] border border-[var(--tc-info-border)] hover:bg-[var(--tc-info-bg)] transition"
               >
                 <ListChecks className="w-3 h-3" />
                 Sel. sin enviar con email ({pendientesConEmail.length})
@@ -1135,7 +1135,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
               <button
                 onClick={() => setFiltroEnvio(v => v === "todos" ? "enviados" : v === "enviados" ? "pendientes" : "todos")}
                 className={
-                  "flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold border transition " +
+                  "flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border transition " +
                   (filtroEnvio !== "todos"
                     ? "bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)] border-[var(--tc-success-border)]"
                     : "bg-[var(--tc-card)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]")
@@ -1147,7 +1147,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
               <button
                 onClick={() => setFiltroEmail(v => v === "todos" ? "conEmail" : v === "conEmail" ? "sinEmail" : "todos")}
                 className={
-                  "flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold border transition " +
+                  "flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border transition " +
                   (filtroEmail !== "todos"
                     ? "bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)] border-[var(--tc-warn-border)]"
                     : "bg-[var(--tc-card)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]")
@@ -1159,7 +1159,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                 onClick={() => setFiltro2Espec(v => !v)}
                 title="Solo alumnos con el mismo nombre y dos instrumentos (dos especialidades)"
                 className={
-                  "flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold border transition " +
+                  "flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border transition " +
                   (filtro2Espec
                     ? "bg-violet-100 text-violet-700 border-violet-200"
                     : "bg-[var(--tc-card)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]")
@@ -1178,7 +1178,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                 onClick={() => setSoloNuevos(v => !v)}
                 title="Alumnos matriculados que sustituyeron a un alumno fantasma"
                 className={
-                  "flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition " +
+                  "flex items-center gap-1 px-2 py-1 rounded-lg text-[12px] font-semibold border transition " +
                   (soloNuevos
                     ? "bg-orange-100 text-orange-700 border-orange-300"
                     : "bg-[var(--tc-bg)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]")
@@ -1190,7 +1190,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                 <button
                   onClick={() => setSeleccionados(new Set(nuevosSinEnviar.map(a => a.clave)))}
                   title="Selecciona los alumnos nuevos a los que aún no se les ha enviado el horario"
-                  className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 transition"
+                  className="flex items-center gap-1 px-2 py-1 rounded-lg text-[12px] font-semibold bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 transition"
                 >
                   <CheckSquare className="w-3 h-3" />
                   Sel. nuevos sin enviar ({nuevosSinEnviar.length})
@@ -1225,7 +1225,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
           </div>
 
           {error && (
-            <p className="text-[11px] text-[var(--tc-warn-ink)] flex items-start gap-1.5">
+            <p className="text-[12px] text-[var(--tc-warn-ink)] flex items-start gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" /> {error}
             </p>
           )}
@@ -1268,7 +1268,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                         {esFantasma(a) && (
                           <span
                             title="Plaza fantasma (PDTE.) aún sin matricular"
-                            className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-px rounded-full text-[9px] font-bold border bg-[var(--tc-border)] text-[var(--tc-ink-soft)] border-[var(--tc-border)]"
+                            className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-px rounded-full text-[10px] font-bold border bg-[var(--tc-border)] text-[var(--tc-ink-soft)] border-[var(--tc-border)]"
                           >
                             <Ghost className="w-2.5 h-2.5" />
                             FANTASMA
@@ -1277,7 +1277,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                         {enviosPorClave.has(a.clave) && (
                           <span
                             title={`Horario enviado el ${new Date(enviosPorClave.get(a.clave)!).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}`}
-                            className="shrink-0 px-1.5 py-px rounded-full text-[9px] font-bold border bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)] border-[var(--tc-success-border)]"
+                            className="shrink-0 px-1.5 py-px rounded-full text-[10px] font-bold border bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)] border-[var(--tc-success-border)]"
                           >
                             Enviado
                           </span>
@@ -1288,7 +1288,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                               ? "Alumno nuevo (sustituyó a un alumno fantasma) — horario ya enviado"
                               : "Alumno nuevo (sustituyó a un alumno fantasma) — horario SIN enviar"}
                             className={
-                              "shrink-0 px-1.5 py-px rounded-full text-[9px] font-bold border " +
+                              "shrink-0 px-1.5 py-px rounded-full text-[10px] font-bold border " +
                               (clavesEnviadas.has(a.clave)
                                 ? "bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] border-[var(--tc-border)]"
                                 : "bg-orange-100 text-orange-700 border-orange-200")
@@ -1298,10 +1298,10 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-[var(--tc-ink-soft)] truncate leading-tight">
+                      <div className="text-[11px] text-[var(--tc-ink-soft)] truncate leading-tight">
                         {buildCursoLabel(a.ensenanzaCurso, a.especialidad) || "—"}
                       </div>
-                      <div className="text-[10px] leading-tight flex items-center gap-1.5 min-w-0">
+                      <div className="text-[11px] leading-tight flex items-center gap-1.5 min-w-0">
                         {a.email
                           ? <span className="text-[var(--tc-primary)] truncate min-w-0">{a.email}</span>
                           : <span className="text-[var(--tc-warn-ink)] font-medium shrink-0">sin email</span>}
@@ -1449,26 +1449,26 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
           style={{ left: tooltipEnvio.x + 16, top: tooltipEnvio.y + 16 }}
         >
           <div className="px-3.5 pt-3 pb-1.5 border-b border-white/10">
-            <p className="text-[11px] font-bold tracking-wide">
+            <p className="text-[12px] font-bold tracking-wide">
               {tooltipEnvio.tipo === 'seleccionados' ? 'Enviar seleccionados' : 'Enviar a todos'}
             </p>
           </div>
           <div className="px-3.5 py-2.5 space-y-1">
             {tooltipEnvio.tipo === 'seleccionados' ? (
               <>
-                <p className="text-[11px] leading-snug opacity-75">
+                <p className="text-[12px] leading-snug opacity-75">
                   Abre el modal para enviar horarios por email a los {nSeleccionados} alumno{nSeleccionados !== 1 ? 's' : ''} que has seleccionado.
                 </p>
-                <p className="text-[10px] leading-snug opacity-60">
+                <p className="text-[11px] leading-snug opacity-60">
                   Se excluyen automáticamente los alumnos sin email o plazas fantasma.
                 </p>
               </>
             ) : (
               <>
-                <p className="text-[11px] leading-snug opacity-75">
+                <p className="text-[12px] leading-snug opacity-75">
                   Envía los horarios por email a todos los {alumnosConEmail} alumno{alumnosConEmail !== 1 ? 's' : ''} con email registrado.
                 </p>
-                <p className="text-[10px] leading-snug opacity-60">
+                <p className="text-[11px] leading-snug opacity-60">
                   Se excluyen automáticamente las plazas fantasma.
                 </p>
               </>
@@ -1504,10 +1504,10 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                 <strong className="text-[var(--tc-ink)]">formato de referencia</strong> para los Excel de horarios de este curso.
               </p>
               <div className="rounded-lg border border-[var(--tc-success-border)] bg-[var(--tc-success-bg)] px-3 py-2 space-y-1">
-                <p className="text-[11px] font-semibold text-[var(--tc-success-ink)]">
+                <p className="text-[12px] font-semibold text-[var(--tc-success-ink)]">
                   ✓ Preset creado en Informes: <em>«{modalFormatoDetectado.presetNombre}»</em>
                 </p>
-                <p className="text-[11px] text-[var(--tc-success-ink)]">
+                <p className="text-[12px] text-[var(--tc-success-ink)]">
                   {modalFormatoDetectado.campos.length} columnas · {modalFormatoDetectado.campos.join(' · ')}
                 </p>
               </div>
@@ -1574,7 +1574,7 @@ function PestanaHorarios({
       {!!aviso && (
         <span
           title={avisoTitulo}
-          className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold"
+          className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[12px] font-bold"
           style={{ background: "var(--tc-warn-bg)", color: "var(--tc-warn-ink)", border: "1px solid var(--tc-warn-border)" }}
         >
           {aviso}
@@ -1643,7 +1643,7 @@ function ModalElegirAccion({
       >
         <div className="px-5 py-4" style={{ borderBottom: "1px solid var(--tc-border-soft)" }}>
           <h2 className="text-sm font-semibold" style={{ color: "var(--tc-ink)" }}>¿Cómo quieres exportar el listado?</h2>
-          <p className="text-[11px] mt-0.5" style={{ color: "var(--tc-ink-mute)" }}>Se usarán las opciones activas en este momento</p>
+          <p className="text-[12px] mt-0.5" style={{ color: "var(--tc-ink-mute)" }}>Se usarán las opciones activas en este momento</p>
         </div>
         <div className="px-5 py-4 flex flex-col gap-3">
           <button
@@ -1656,7 +1656,7 @@ function ModalElegirAccion({
             <Printer className="w-5 h-5 shrink-0" style={{ color: "var(--tc-primary)" }} />
             <div>
               <div className="text-sm font-semibold">Imprimir</div>
-              <div className="text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>Abre el diálogo de impresión del sistema operativo</div>
+              <div className="text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>Abre el diálogo de impresión del sistema operativo</div>
             </div>
           </button>
           <button
@@ -1669,7 +1669,7 @@ function ModalElegirAccion({
             <FileCode2 className="w-5 h-5 shrink-0" style={{ color: "var(--tc-primary)" }} />
             <div>
               <div className="text-sm font-semibold">Guardar en disco</div>
-              <div className="text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>Guarda el listado como archivo HTML en tu equipo</div>
+              <div className="text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>Guarda el listado como archivo HTML en tu equipo</div>
             </div>
           </button>
         </div>
@@ -1732,18 +1732,18 @@ function ModalExportarListado({
           </div>
           <div>
             <h2 className="text-sm font-semibold" style={{ color: "var(--tc-ink)" }}>Generar HTML</h2>
-            <p className="text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>Elige las asignaturas a incluir</p>
+            <p className="text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>Elige las asignaturas a incluir</p>
           </div>
         </div>
 
         <div className="px-5 py-3 overflow-y-auto flex-1">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--tc-ink-mute)" }}>Asignaturas</span>
+            <span className="text-[12px] font-bold uppercase tracking-wide" style={{ color: "var(--tc-ink-mute)" }}>Asignaturas</span>
             <button
               type="button"
               disabled={procesando}
               onClick={() => setSeleccionadas(todasMarcadas ? new Set() : new Set(todasAsignaturas))}
-              className="text-[11px] font-semibold disabled:opacity-40"
+              className="text-[12px] font-semibold disabled:opacity-40"
               style={{ color: "var(--tc-primary)" }}
             >
               {todasMarcadas ? "Quitar todas" : "Todas"}
@@ -1771,7 +1771,7 @@ function ModalExportarListado({
             ))}
           </div>
           {ningunaSeleccionada && (
-            <p className="text-[11px] mt-1.5 font-medium" style={{ color: "var(--tc-danger-ink)" }}>
+            <p className="text-[12px] mt-1.5 font-medium" style={{ color: "var(--tc-danger-ink)" }}>
               Selecciona al menos una asignatura.
             </p>
           )}
@@ -1843,7 +1843,7 @@ function AgrupDropdown({
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition whitespace-nowrap ${open ? "border-[var(--tc-primary)] bg-[var(--tc-primary-tint)] text-[var(--tc-primary)]" : "border-[var(--tc-border)] bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] hover:border-[var(--tc-primary)] hover:text-[var(--tc-primary)]"}`}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[12px] font-semibold transition whitespace-nowrap ${open ? "border-[var(--tc-primary)] bg-[var(--tc-primary-tint)] text-[var(--tc-primary)]" : "border-[var(--tc-border)] bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] hover:border-[var(--tc-primary)] hover:text-[var(--tc-primary)]"}`}
         title={`Agrupación actual: ${etiqueta}`}
       >
         <ListChecks className="w-3.5 h-3.5 shrink-0" />
@@ -1860,11 +1860,11 @@ function AgrupDropdown({
         >
           {/* Cabecera */}
           <div className="flex items-center justify-between px-3 py-2 border-b" style={{ borderColor: "var(--tc-border-soft)" }}>
-            <span className="text-[10.5px] font-bold uppercase tracking-wide" style={{ color: "var(--tc-ink-mute)" }}>Agrupación</span>
+            <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--tc-ink-mute)" }}>Agrupación</span>
             <button
               type="button"
               onClick={() => { onReset(); }}
-              className="text-[10px] font-semibold px-1.5 py-0.5 rounded hover:underline"
+              className="text-[11px] font-semibold px-1.5 py-0.5 rounded hover:underline"
               style={{ color: "var(--tc-primary)" }}
               title="Volver a Asignatura → Curso → Grupo"
             >
@@ -1878,8 +1878,8 @@ function AgrupDropdown({
               const info = NIVELES_DISPONIBLES.find(n => n.id === nid)!;
               return (
                 <div key={nid} className="flex items-center gap-1.5 rounded-lg px-2 py-1" style={{ background: "var(--tc-bg-panel)", border: "1px solid var(--tc-border-soft)" }}>
-                  <span className="text-[9.5px] font-bold w-3.5 text-center shrink-0 tabular-nums" style={{ color: "var(--tc-ink-mute)" }}>{idx + 1}</span>
-                  <span className="text-[11.5px] font-semibold flex-1" style={{ color: "var(--tc-ink)" }}>{info.label}</span>
+                  <span className="text-[10px] font-bold w-3.5 text-center shrink-0 tabular-nums" style={{ color: "var(--tc-ink-mute)" }}>{idx + 1}</span>
+                  <span className="text-[12px] font-semibold flex-1" style={{ color: "var(--tc-ink)" }}>{info.label}</span>
                   <button type="button" disabled={idx === 0} onClick={() => onMover(idx, -1)} className="p-0.5 rounded disabled:opacity-25 hover:text-[var(--tc-primary)]" title="Subir">
                     <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="18 15 12 9 6 15"/></svg>
                   </button>
@@ -1899,23 +1899,23 @@ function AgrupDropdown({
                 key={n.id}
                 type="button"
                 onClick={() => onToggle(n.id)}
-                className="w-full flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] text-left transition hover:bg-[var(--tc-bg-panel)]"
+                className="w-full flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] text-left transition hover:bg-[var(--tc-bg-panel)]"
                 style={{ color: "var(--tc-ink-mute)", border: "1px dashed var(--tc-border)" }}
               >
-                <span className="text-[10px] w-3.5 text-center shrink-0">＋</span>
+                <span className="text-[11px] w-3.5 text-center shrink-0">＋</span>
                 <span>{n.label}</span>
               </button>
             ))}
 
             {niveles.length === 0 && (
-              <p className="text-[10.5px] text-center py-0.5" style={{ color: "var(--tc-ink-mute)" }}>Solo se muestran grupos directamente.</p>
+              <p className="text-[11px] text-center py-0.5" style={{ color: "var(--tc-ink-mute)" }}>Solo se muestran grupos directamente.</p>
             )}
           </div>
 
           {/* Pie: nivel hoja fijo */}
           <div className="mx-2.5 mb-2.5 mt-1 flex items-center gap-1.5 rounded-lg px-2 py-1" style={{ background: "var(--tc-border-soft)", border: "1px solid var(--tc-border-soft)" }}>
-            <span className="text-[9.5px] font-bold w-3.5 text-center shrink-0" style={{ color: "var(--tc-ink-mute)" }}>↳</span>
-            <span className="text-[11px] flex-1" style={{ color: "var(--tc-ink-mute)" }}>Grupo <span className="text-[9.5px]">(siempre al final)</span></span>
+            <span className="text-[10px] font-bold w-3.5 text-center shrink-0" style={{ color: "var(--tc-ink-mute)" }}>↳</span>
+            <span className="text-[12px] flex-1" style={{ color: "var(--tc-ink-mute)" }}>Grupo <span className="text-[10px]">(siempre al final)</span></span>
           </div>
         </div>
       )}
@@ -2208,7 +2208,7 @@ function ListadosPanel({
               onClick={() => setVersion("alumnos")}
               {...tip("Vista Alumnado", ["Nombre completo + Especialidad para publicar al alumnado."])}
               className={
-                "px-2.5 py-1 text-[11px] font-semibold rounded-md transition " +
+                "px-2.5 py-1 text-[12px] font-semibold rounded-md transition " +
                 (version === "alumnos"
                   ? "bg-[var(--tc-card)] text-[var(--tc-primary)] shadow-sm"
                   : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink-soft)]")
@@ -2220,7 +2220,7 @@ function ListadosPanel({
               onClick={() => setVersion("profesores")}
               {...tip("Vista Profesorado", ["Añade Email y Teléfono del alumno. Uso interno del profesorado."])}
               className={
-                "px-2.5 py-1 text-[11px] font-semibold rounded-md transition " +
+                "px-2.5 py-1 text-[12px] font-semibold rounded-md transition " +
                 (version === "profesores"
                   ? "bg-[var(--tc-card)] text-[var(--tc-primary)] shadow-sm"
                   : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink-soft)]")
@@ -2237,7 +2237,7 @@ function ListadosPanel({
                   : "Se genera con los datos del almacén de horarios de este curso.",
               ])}
               className={
-                "px-2.5 py-1 text-[11px] font-semibold rounded-md transition inline-flex items-center gap-1 " +
+                "px-2.5 py-1 text-[12px] font-semibold rounded-md transition inline-flex items-center gap-1 " +
                 (version === "documento"
                   ? "bg-[var(--tc-card)] text-[var(--tc-primary)] shadow-sm"
                   : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink-soft])")
@@ -2250,7 +2250,7 @@ function ListadosPanel({
 
           {docEntriesFuenteEtiqueta && version === "documento" && (
             <span
-              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[var(--tc-warn-bg)] border border-[var(--tc-warn-border)] text-[var(--tc-warn-ink)] text-[10.5px] font-semibold"
+              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[var(--tc-warn-bg)] border border-[var(--tc-warn-border)] text-[var(--tc-warn-ink)] text-[11px] font-semibold"
               title={`El PDF se está generando con los datos de: ${docEntriesFuenteEtiqueta}. Vuelve a la carga actual desde «Historial de horarios» si quieres usar los datos del almacén.`}
             >
               <History className="w-3 h-3 shrink-0" />
@@ -2259,7 +2259,7 @@ function ListadosPanel({
           )}
 
           {docError && version === "documento" && (
-            <span className="text-[11px] text-[var(--tc-danger-ink)] truncate">{docError}</span>
+            <span className="text-[12px] text-[var(--tc-danger-ink)] truncate">{docError}</span>
           )}
         </div>
 
@@ -2365,11 +2365,11 @@ function ListadosPanel({
           style={{ left: tooltip.x + 16, top: tooltip.y + 16 }}
         >
           <div className="px-3.5 pt-3 pb-1.5 border-b border-white/10">
-            <p className="text-[11px] font-bold tracking-wide">{tooltip.title}</p>
+            <p className="text-[12px] font-bold tracking-wide">{tooltip.title}</p>
           </div>
           <div className="px-3.5 py-2.5 space-y-1">
             {tooltip.lines.map((l, i) => (
-              <p key={i} className="text-[11px] leading-snug opacity-75">{l}</p>
+              <p key={i} className="text-[12px] leading-snug opacity-75">{l}</p>
             ))}
           </div>
         </div>
@@ -2391,7 +2391,7 @@ function ListadosPanel({
           <button
             onClick={() => aplicarDocZoom(1)}
             title="Zoom con Ctrl + rueda del ratón. Clic para restablecer al 100%."
-            className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--tc-ink)] text-white text-[11px] font-semibold shadow-lg hover:opacity-90 transition"
+            className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--tc-ink)] text-white text-[12px] font-semibold shadow-lg hover:opacity-90 transition"
           >
             <Search className="w-3 h-3" />
             {Math.round(docZoom * 100)}%
@@ -2578,7 +2578,7 @@ function ModalCoberturaEnvios({ reporte, onCerrar }: { reporte: ReporteCobertura
                 }}
               >
                 <div className="text-xl font-bold" style={{ color: n === 0 && estado !== "recibido" ? "#059669" : meta.color }}>{n}</div>
-                <div className="text-[10.5px] font-medium uppercase tracking-wide" style={{ color: "var(--tc-ink-mute)" }}>{meta.label}</div>
+                <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--tc-ink-mute)" }}>{meta.label}</div>
               </button>
             );
           })}
@@ -2612,7 +2612,7 @@ function ModalCoberturaEnvios({ reporte, onCerrar }: { reporte: ReporteCobertura
         {/* Listado */}
         <div className="px-6 py-3 overflow-y-auto flex-1">
           {filtro !== "todos" && (
-            <button onClick={() => setFiltro("todos")} className="mb-2 text-[11px] font-medium text-[var(--tc-primary)] hover:underline">
+            <button onClick={() => setFiltro("todos")} className="mb-2 text-[12px] font-medium text-[var(--tc-primary)] hover:underline">
               ← Ver todos ({reporte.total})
             </button>
           )}
@@ -2630,13 +2630,13 @@ function ModalCoberturaEnvios({ reporte, onCerrar }: { reporte: ReporteCobertura
                   >
                     <div className="min-w-0 flex-1">
                       <div className="text-[13px] font-medium truncate" style={{ color: "var(--tc-ink)" }}>{l.nombre}</div>
-                      <div className="text-[10.5px] truncate" style={{ color: "var(--tc-ink-mute)" }}>
+                      <div className="text-[11px] truncate" style={{ color: "var(--tc-ink-mute)" }}>
                         {buildCursoLabel(l.ensenanzaCurso, l.especialidad) || "—"}
                         {l.estado === "recibido" && l.fecha && ` · ${fmtFecha(l.fecha)}`}
                       </div>
                     </div>
                     <span
-                      className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold border"
+                      className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold border"
                       style={{ background: meta.bg, color: meta.color, borderColor: meta.border }}
                     >
                       {meta.label}
@@ -2647,7 +2647,7 @@ function ModalCoberturaEnvios({ reporte, onCerrar }: { reporte: ReporteCobertura
             </div>
           )}
           {filtro === "fueraRemesa" && reporte.fueraRemesa > 0 && (
-            <p className="text-[11px] leading-snug mt-2" style={{ color: "var(--tc-ink-mute)" }}>
+            <p className="text-[12px] leading-snug mt-2" style={{ color: "var(--tc-ink-mute)" }}>
               Estos alumnos están matriculados solo en asignaturas que <b>no forman parte de esta remesa</b> de
               horarios, así que es normal que no tengan horario que enviar. No se cuentan como pendientes.
             </p>
@@ -2783,7 +2783,7 @@ function ModalChequeoDoc({ reporte, onCerrar, onIrAFila }: { reporte: ReporteChe
           ].map(({ n, t, grave }) => (
             <div key={t} className="rounded-xl px-3 py-2 text-center" style={{ background: "var(--tc-bg-panel)", border: "1px solid var(--tc-border)" }}>
               <div className="text-xl font-bold" style={{ color: n === 0 ? "#059669" : grave ? "#dc2626" : "#d97706" }}>{n}</div>
-              <div className="text-[10.5px] font-medium uppercase tracking-wide" style={{ color: "var(--tc-ink-mute)" }}>{t}</div>
+              <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--tc-ink-mute)" }}>{t}</div>
             </div>
           ))}
         </div>
@@ -2809,7 +2809,7 @@ function ModalChequeoDoc({ reporte, onCerrar, onIrAFila }: { reporte: ReporteChe
           />
           <SeccionChequeo titulo="Incoherencias" color="#d97706" items={r.incoherencias.map(i => `[${i.motivo}]  ${i.detalle}`)} vacio="Ninguna: todos los datos tienen los campos clave." />
 
-          <p className="text-[11px] leading-snug pt-1" style={{ color: "var(--tc-ink-mute)" }}>
+          <p className="text-[12px] leading-snug pt-1" style={{ color: "var(--tc-ink-mute)" }}>
             Nota: un alumno con varias asignaturas aparece en una fila por cada una; eso es normal y no se considera duplicado.
             Si el mismo par <b>(alumno, asignatura)</b> aparece varias veces en líneas consecutivas, el PDF conserva solo la primera
             y se lista aquí como <i>Repetido eliminado</i> para que puedas revisar el origen.
@@ -2871,7 +2871,7 @@ function SeccionChequeo({
         style={{ background: color + "12" }}
       >
         <span className="text-[12px] font-semibold" style={{ color }}>{titulo} ({items.length})</span>
-        <span className="text-[11px]" style={{ color }}>{abierto ? "Ocultar" : "Ver"}</span>
+        <span className="text-[12px]" style={{ color }}>{abierto ? "Ocultar" : "Ver"}</span>
       </button>
       {abierto && (
         <ul className="divide-y max-h-52 overflow-y-auto" style={{ borderColor: "var(--tc-border-soft)" }}>
@@ -2884,14 +2884,14 @@ function SeccionChequeo({
                   title={itemHint}
                   className="group w-full flex items-center gap-2 px-3 py-1.5 text-left transition hover:bg-[var(--tc-primary-tint)]"
                 >
-                  <span className="flex-1 text-[11.5px] font-mono leading-snug" style={{ color: "var(--tc-ink-soft)" }}>{it}</span>
-                  <span className="shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold opacity-0 group-hover:opacity-100 transition" style={{ color: "var(--tc-primary)" }}>
+                  <span className="flex-1 text-[12px] font-mono leading-snug" style={{ color: "var(--tc-ink-soft)" }}>{it}</span>
+                  <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold opacity-0 group-hover:opacity-100 transition" style={{ color: "var(--tc-primary)" }}>
                     Ver en PDF
                     <FileText className="w-3 h-3" />
                   </span>
                 </button>
               ) : (
-                <span className="block px-3 py-1.5 text-[11.5px] font-mono leading-snug" style={{ color: "var(--tc-ink-soft)" }}>{it}</span>
+                <span className="block px-3 py-1.5 text-[12px] font-mono leading-snug" style={{ color: "var(--tc-ink-soft)" }}>{it}</span>
               )}
             </li>
           ))}
@@ -2928,7 +2928,7 @@ function ModalConfigDocGrupal({
 
   const inputCls = "w-full rounded-lg border px-2.5 py-1.5 text-[13px] outline-none focus:border-[var(--tc-primary)]";
   const inputStyle = { borderColor: "var(--tc-border)", background: "var(--tc-bg)", color: "var(--tc-ink)" } as const;
-  const labelCls = "text-[11px] font-bold uppercase tracking-wide";
+  const labelCls = "text-[12px] font-bold uppercase tracking-wide";
   const labelStyle = { color: "var(--tc-ink-mute)" } as const;
 
   return (
@@ -2948,7 +2948,7 @@ function ModalConfigDocGrupal({
           </div>
           <div>
             <h2 className="text-sm font-semibold" style={{ color: "var(--tc-ink)" }}>Configurar documento de horarios grupales</h2>
-            <p className="text-[11px]" style={{ color: "var(--tc-ink-mute)" }}>Textos de la portada y asignaturas incluidas. Se recuerdan para la próxima vez.</p>
+            <p className="text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>Textos de la portada y asignaturas incluidas. Se recuerdan para la próxima vez.</p>
           </div>
         </div>
 
@@ -3021,11 +3021,11 @@ function ModalConfigDocGrupal({
             {/* Alumnos con asignatura pendiente de un curso inferior (sufijo "(5º)") */}
             <div>
               <label className={labelCls} style={labelStyle}>Alumnado con asignatura pendiente</label>
-              <p className="text-[11px] mt-0.5 mb-1.5" style={{ color: "var(--tc-ink-mute)" }}>
+              <p className="text-[12px] mt-0.5 mb-1.5" style={{ color: "var(--tc-ink-mute)" }}>
                 Alumnos cuya asignatura acaba en «(5º)», «(4º)»… es que la arrastran pendiente de un curso inferior.
               </p>
               <div className="space-y-1.5">
-                <label className="flex items-start gap-2 cursor-pointer text-[12.5px] select-none">
+                <label className="flex items-start gap-2 cursor-pointer text-[13px] select-none">
                   <input
                     type="radio"
                     name="doc-pendientes"
@@ -3037,7 +3037,7 @@ function ModalConfigDocGrupal({
                     <b>Separar</b> en su propio curso (agrupado por Asignatura-Curso).
                   </span>
                 </label>
-                <label className="flex items-start gap-2 cursor-pointer text-[12.5px] select-none">
+                <label className="flex items-start gap-2 cursor-pointer text-[13px] select-none">
                   <input
                     type="radio"
                     name="doc-pendientes"
@@ -3060,7 +3060,7 @@ function ModalConfigDocGrupal({
               <button
                 type="button"
                 onClick={() => setSeleccionadas(todasMarcadas ? new Set() : new Set(todasAsignaturas))}
-                className="text-[11px] font-semibold"
+                className="text-[12px] font-semibold"
                 style={{ color: "var(--tc-primary)" }}
               >
                 {todasMarcadas ? "Quitar todas" : "Todas"}
@@ -3092,7 +3092,7 @@ function ModalConfigDocGrupal({
               ))}
             </div>
             {ningunaSeleccionada && todasAsignaturas.length > 0 && (
-              <p className="text-[11px] mt-1.5 font-medium" style={{ color: "var(--tc-danger-ink)" }}>
+              <p className="text-[12px] mt-1.5 font-medium" style={{ color: "var(--tc-danger-ink)" }}>
                 Selecciona al menos una asignatura.
               </p>
             )}
@@ -3190,11 +3190,11 @@ function HistorialPanel({
               className="w-full text-left px-3 py-3 pr-8"
             >
               <div className="text-sm font-medium text-[var(--tc-ink)] truncate">{c.nombre}</div>
-              <div className="text-[11px] text-[var(--tc-ink-mute)] mt-0.5 flex items-center gap-1">
+              <div className="text-[12px] text-[var(--tc-ink-mute)] mt-0.5 flex items-center gap-1">
                 <Clock className="w-3 h-3" />
                 {new Date(c.fecha).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })}
               </div>
-              <div className="text-[11px] mt-0.5 flex items-center gap-2">
+              <div className="text-[12px] mt-0.5 flex items-center gap-2">
                 <span className="text-[var(--tc-success-ink)]">{c.alumnos.filter(a => a.estado === 'ok').length} ok</span>
                 {c.alumnos.filter(a => a.estado === 'error').length > 0 && (
                   <span className="text-[var(--tc-danger-ink)]">{c.alumnos.filter(a => a.estado === 'error').length} error</span>
@@ -3376,18 +3376,18 @@ function ConfigRemesaCard({ config }: { config: ConfigEnvioCampanya }) {
         <div className="px-4 pb-4 pt-1 space-y-3 border-t border-[var(--tc-border)]">
           {config.asunto && (
             <div>
-              <p className="text-[11px] font-semibold text-[var(--tc-ink-soft)] uppercase tracking-wide mb-1">Asunto</p>
+              <p className="text-[12px] font-semibold text-[var(--tc-ink-soft)] uppercase tracking-wide mb-1">Asunto</p>
               <p className="text-sm text-[var(--tc-ink)]">{config.asunto} (Secretaría)</p>
             </div>
           )}
 
           <div>
-            <p className="text-[11px] font-semibold text-[var(--tc-ink-soft)] uppercase tracking-wide mb-1">Formato del horario</p>
+            <p className="text-[12px] font-semibold text-[var(--tc-ink-soft)] uppercase tracking-wide mb-1">Formato del horario</p>
             <p className="text-sm text-[var(--tc-ink)]">{formatoLabel}</p>
           </div>
 
           <div>
-            <p className="text-[11px] font-semibold text-[var(--tc-ink-soft)] uppercase tracking-wide mb-1">Asignaturas informadas</p>
+            <p className="text-[12px] font-semibold text-[var(--tc-ink-soft)] uppercase tracking-wide mb-1">Asignaturas informadas</p>
             {config.todasAsignaturas ? (
               <p className="text-sm text-[var(--tc-ink)]">Todas las asignaturas</p>
             ) : config.asignaturas.length > 0 ? (
@@ -3402,7 +3402,7 @@ function ConfigRemesaCard({ config }: { config: ConfigEnvioCampanya }) {
           </div>
 
           <div>
-            <p className="text-[11px] font-semibold text-[var(--tc-ink-soft)] uppercase tracking-wide mb-1">Documentos adjuntos</p>
+            <p className="text-[12px] font-semibold text-[var(--tc-ink-soft)] uppercase tracking-wide mb-1">Documentos adjuntos</p>
             {adjuntos.length > 0 ? (
               <ul className="space-y-1">
                 {adjuntos.map(a => (
@@ -3418,7 +3418,7 @@ function ConfigRemesaCard({ config }: { config: ConfigEnvioCampanya }) {
           </div>
 
           <div>
-            <p className="text-[11px] font-semibold text-[var(--tc-ink-soft)] uppercase tracking-wide mb-1">Mensaje del correo</p>
+            <p className="text-[12px] font-semibold text-[var(--tc-ink-soft)] uppercase tracking-wide mb-1">Mensaje del correo</p>
             {mensajeVacio ? (
               <p className="text-sm text-[var(--tc-ink-mute)] italic">Sin mensaje personalizado</p>
             ) : (

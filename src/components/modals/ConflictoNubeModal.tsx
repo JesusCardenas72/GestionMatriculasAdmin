@@ -119,9 +119,9 @@ export function ConflictoNubeModal({
               <table className="w-full">
                 <thead>
                   <tr className="bg-[var(--tc-bg-panel)]">
-                    <th className="text-left px-3 py-2 font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide text-[10px] w-1/4">Campo</th>
-                    <th className="text-left px-3 py-2 font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide text-[10px] w-[38%]">Tu versión (local)</th>
-                    <th className="text-left px-3 py-2 font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide text-[10px] w-[38%]">Versión de la nube</th>
+                    <th className="text-left px-3 py-2 font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide text-[11px] w-1/4">Campo</th>
+                    <th className="text-left px-3 py-2 font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide text-[11px] w-[38%]">Tu versión (local)</th>
+                    <th className="text-left px-3 py-2 font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide text-[11px] w-[38%]">Versión de la nube</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--tc-border-soft)]">

@@ -92,7 +92,7 @@ export function CampoDestinatarios({
           color: "var(--tc-ink)",
         }}
       />
-      <p className="text-[11px] mt-1" style={{ color: d.malEscritos.length ? "var(--tc-danger-ink)" : "var(--tc-ink-mute)" }}>
+      <p className="text-[12px] mt-1" style={{ color: d.malEscritos.length ? "var(--tc-danger-ink)" : "var(--tc-ink-mute)" }}>
         {d.malEscritos.length
           ? `No parece un correo: ${d.malEscritos.join(", ")}`
           : "Varios, separados por coma. Cada dirección recibe su propio correo."}

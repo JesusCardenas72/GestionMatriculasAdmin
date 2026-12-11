@@ -104,13 +104,13 @@ export default function GlobalSearch({ pools, onSelect }: Props) {
                     <span className="flex-1 min-w-0">
                       <span className="block text-xs font-semibold truncate" style={{ color: "var(--tc-ink)" }}>
                         {s.nOrden != null && (
-                          <span className="inline-flex items-center justify-center min-w-[20px] h-[16px] px-1 mr-1.5 rounded bg-[var(--tc-bg-panel)] text-[10px] font-bold" style={{ color: "var(--tc-ink-mute)" }}>
+                          <span className="inline-flex items-center justify-center min-w-[20px] h-[16px] px-1 mr-1.5 rounded bg-[var(--tc-bg-panel)] text-[11px] font-bold" style={{ color: "var(--tc-ink-mute)" }}>
                             #{s.nOrden}
                           </span>
                         )}
                         {s.nombre} {s.apellidos}
                       </span>
-                      <span className="block text-[10px] truncate" style={{ color: "var(--tc-ink-mute)" }}>
+                      <span className="block text-[11px] truncate" style={{ color: "var(--tc-ink-mute)" }}>
                         {isEmailMatch ? (
                           <span style={{ color: "var(--tc-primary)" }}>{s.email}</span>
                         ) : (
@@ -122,7 +122,7 @@ export default function GlobalSearch({ pools, onSelect }: Props) {
                         )}
                       </span>
                     </span>
-                    <span className={"shrink-0 px-1.5 py-0.5 rounded-full text-[9px] font-semibold " + ESTADO_COLOR[estado]}>
+                    <span className={"shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-semibold " + ESTADO_COLOR[estado]}>
                       {ESTADO_LABEL[estado]}
                     </span>
                   </button>

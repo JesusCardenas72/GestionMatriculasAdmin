@@ -70,7 +70,7 @@ export default function SeccionComplementario({
   return (
     <div>
       <div className="flex items-center gap-1.5 mb-1.5">
-        <h3 className="flex-1 text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide">
+        <h3 className="flex-1 text-[12px] font-semibold text-[var(--tc-ink-mute)] uppercase tracking-wide">
           Horario complementario {curso}
         </h3>
         {horario?.archivo && carpeta && (
@@ -97,7 +97,7 @@ export default function SeccionComplementario({
 
       {editando ? (
         <div className="flex flex-col gap-1.5">
-          <div className="grid grid-cols-[52px_1fr_1fr] gap-1 text-[10px] font-semibold text-[var(--tc-ink-mute)] uppercase">
+          <div className="grid grid-cols-[52px_1fr_1fr] gap-1 text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase">
             <span></span>
             <span>Día</span>
             <span>Horario</span>
@@ -108,7 +108,7 @@ export default function SeccionComplementario({
               className="grid grid-cols-[52px_1fr_1fr] gap-1 items-center"
               title={ETIQUETA_COMPLEMENTARIO[c]}
             >
-              <span className="text-[11px] font-semibold text-[var(--tc-primary)]">{c}</span>
+              <span className="text-[12px] font-semibold text-[var(--tc-primary)]">{c}</span>
               {(["dia", "horario"] as const).map((campo) => (
                 <input
                   key={campo}
@@ -125,7 +125,7 @@ export default function SeccionComplementario({
             </div>
           ))}
 
-          <p className="mt-1 text-[10px] font-semibold text-[var(--tc-ink-mute)] uppercase">
+          <p className="mt-1 text-[11px] font-semibold text-[var(--tc-ink-mute)] uppercase">
             Acompañamiento y clases de apoyo
           </p>
           {apoyo.map((f, i) => (
@@ -233,7 +233,7 @@ export default function SeccionComplementario({
                   <td className="pr-2 py-0.5 text-[var(--tc-ink)] align-top">{f.dia}</td>
                   <td className="py-0.5 text-[var(--tc-ink)]">
                     {f.horario}
-                    <span className="block text-[11px] text-[var(--tc-ink-mute)]">
+                    <span className="block text-[12px] text-[var(--tc-ink-mute)]">
                       {f.actividad}
                       {f.aula ? ` · aula ${f.aula}` : ""}
                     </span>
@@ -242,7 +242,7 @@ export default function SeccionComplementario({
               ))}
             </tbody>
           </table>
-          <p className="mt-1 text-[10px] text-[var(--tc-ink-mute)]">
+          <p className="mt-1 text-[11px] text-[var(--tc-ink-mute)]">
             {horario!.archivo ? `De «${horario!.archivo}»` : "Metido a mano"}
             {horario!.editadoAMano && horario!.archivo ? " · retocado a mano" : ""}
           </p>

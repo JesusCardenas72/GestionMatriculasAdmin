@@ -682,7 +682,7 @@ function Etiqueta({
   return (
     <div className={`rounded p-2 border ${COLORES_ETIQUETA[color]}`}>
       <span className="block text-xs font-bold mb-1">{titulo}</span>
-      <p className="text-[11px] opacity-90">{texto}</p>
+      <p className="text-[12px] opacity-90">{texto}</p>
     </div>
   );
 }

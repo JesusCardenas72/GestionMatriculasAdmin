@@ -578,11 +578,11 @@ function ListaValoresFiltro({
           onChange={() => onToggleTodos(!todos)}
           className="w-3.5 h-3.5 rounded border-[var(--tc-border)] text-[var(--tc-warn-ink)] focus:ring-amber-500"
         />
-        <span className="text-[11px] font-semibold text-[var(--tc-ink-soft)]">(Seleccionar todo)</span>
+        <span className="text-[12px] font-semibold text-[var(--tc-ink-soft)]">(Seleccionar todo)</span>
       </label>
       <div className="max-h-44 overflow-y-auto border border-[var(--tc-border-soft)] rounded-md">
         {visibles.length === 0 ? (
-          <div className="text-[11px] text-[var(--tc-ink-mute)] px-2 py-2">Sin coincidencias.</div>
+          <div className="text-[12px] text-[var(--tc-ink-mute)] px-2 py-2">Sin coincidencias.</div>
         ) : (
           visibles.map(v => (
             <label
@@ -746,7 +746,7 @@ function GrupoCamposDisponibles({
     <>
       {mostrarSeparador && <div className="h-px bg-[var(--tc-bg-panel)] my-1" />}
       <div className="flex items-center justify-between gap-2 px-3 pt-1.5 pb-1">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--tc-warn-ink)]/70">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--tc-warn-ink)]/70">
           {titulo}
         </span>
         <button
@@ -1873,7 +1873,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
         {hayFiltroActivo && (
           <button
             onClick={() => { quitarFiltrosDeCampo(campoKey); onClose(); }}
-            className="flex items-center gap-1.5 w-full text-[11px] font-medium text-[var(--tc-danger-ink)] hover:text-[var(--tc-danger-ink)] hover:bg-[var(--tc-danger-bg)] rounded-md px-1.5 py-1 mb-2 transition-colors"
+            className="flex items-center gap-1.5 w-full text-[12px] font-medium text-[var(--tc-danger-ink)] hover:text-[var(--tc-danger-ink)] hover:bg-[var(--tc-danger-bg)] rounded-md px-1.5 py-1 mb-2 transition-colors"
             title="Quitar el filtro de esta columna"
           >
             <FilterX className="w-3.5 h-3.5" />
@@ -1882,7 +1882,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
         )}
         <div className="flex flex-col gap-2">
           {condiciones.length === 0 && (
-            <span className="text-[11px] text-[var(--tc-ink-mute)]">Sin condiciones.</span>
+            <span className="text-[12px] text-[var(--tc-ink-mute)]">Sin condiciones.</span>
           )}
           {condiciones.map(filtro => {
             const meta   = CAMPO_MAP.get(filtro.campo) ?? CAMPOS_META[0];
@@ -1928,9 +1928,9 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
 
         {/* Lista de valores (estilo Excel), combinada con las condiciones (Y) */}
         <div className="mt-2.5 pt-2 border-t border-[var(--tc-border-soft)]">
-          <span className="text-[11px] font-semibold text-[var(--tc-ink-soft)]">Seleccionar valores</span>
+          <span className="text-[12px] font-semibold text-[var(--tc-ink-soft)]">Seleccionar valores</span>
           {valores.length === 0 ? (
-            <div className="text-[11px] text-[var(--tc-ink-mute)] mt-1">
+            <div className="text-[12px] text-[var(--tc-ink-mute)] mt-1">
               {isLoading ? 'Cargando…' : 'Sin datos.'}
             </div>
           ) : (
@@ -2996,7 +2996,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                   </select>
                 </label>
               </div>
-              <p className="text-[11px] text-[var(--tc-ink-soft)]">
+              <p className="text-[12px] text-[var(--tc-ink-soft)]">
                 Lo que cambies aquí (columnas, filtros, orden, agrupamiento, PDF) se guarda en el
                 informe «{informe.nombre}» y sale igual en Informes.
                 {vinculoGuardadoEn && (
@@ -3007,11 +3007,11 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                 )}
               </p>
               {avisoVinculo && (
-                <p className="text-[11px] font-medium text-[var(--tc-warn-ink)]">{avisoVinculo}</p>
+                <p className="text-[12px] font-medium text-[var(--tc-warn-ink)]">{avisoVinculo}</p>
               )}
               {soloProfesores && soloProfesores.length > 0 && (
                 <p
-                  className="text-[11px] font-medium text-indigo-700"
+                  className="text-[12px] font-medium text-indigo-700"
                   title={soloProfesores.join('\n')}
                 >
                   Solo {soloProfesores.length === 1
@@ -3025,7 +3025,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
             <h2 className="text-[15px] font-bold text-[var(--tc-ink)] leading-tight">Informes</h2>
           )}
           {modoEdicion && (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold uppercase tracking-wide shadow-sm animate-pulse">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[12px] font-bold uppercase tracking-wide shadow-sm animate-pulse">
               Editando
             </span>
           )}
@@ -3089,7 +3089,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                 ref={exportMenuRef}
                 className="absolute right-0 top-full mt-1.5 bg-[var(--tc-surface)] border border-[var(--tc-border)] rounded-xl shadow-xl z-30 overflow-hidden min-w-[210px] py-1"
               >
-                <div className="px-4 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)]">
+                <div className="px-4 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)]">
                   Exportar
                 </div>
                 <button
@@ -3150,7 +3150,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
               {/* Nombre del informe (el vinculado no se renombra: se perdería el vínculo) */}
               {!presetVinculado && (<>
               <div className="px-4 pt-3 pb-2.5">
-                <label className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)] mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wide text-[var(--tc-ink-mute)] mb-1.5">
                   Nombre del informe
                 </label>
                 <input
@@ -3309,7 +3309,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
               onClick={() => cambiarModo(op.modo)}
               title={op.titulo}
               className={
-                'px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap ' +
+                'px-2.5 py-1 text-[12px] font-semibold rounded-md transition-colors whitespace-nowrap ' +
                 (modoActual === op.modo
                   ? 'bg-[var(--tc-surface)] text-[var(--tc-warn-ink)] shadow-sm'
                   : 'text-[var(--tc-ink-soft)] hover:text-[var(--tc-ink)]')
@@ -3333,7 +3333,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                 : 'Editar registros directamente en la tabla (se guardan en Local, pendientes de subir)'
             }
             className={
-              'flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg border transition-colors ' +
+              'flex items-center gap-1.5 px-2.5 py-1.5 text-[12px] font-semibold rounded-lg border transition-colors ' +
               (modoEdicion
                 ? 'bg-red-600 text-white border-red-600 hover:bg-red-700'
                 : 'bg-[var(--tc-surface)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:bg-[var(--tc-bg)] hover:text-[var(--tc-ink)]')
@@ -3362,7 +3362,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                   onClick={() => setInforme(prev => ({ ...prev, filtros: conFiltroAnulados(prev.filtros, op.estado) }))}
                   title={op.titulo}
                   className={
-                    'px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap ' +
+                    'px-2.5 py-1 text-[12px] font-semibold rounded-md transition-colors whitespace-nowrap ' +
                     (actual === op.estado
                       ? (op.estado === 'anulados' ? 'bg-[var(--tc-surface)] text-[var(--tc-danger-ink)] shadow-sm' : 'bg-[var(--tc-surface)] text-[var(--tc-warn-ink)] shadow-sm')
                       : 'text-[var(--tc-ink-soft)] hover:text-[var(--tc-ink)]')
@@ -3738,7 +3738,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                                       : <ChevronDown className="w-3.5 h-3.5" />
                                     }
                                     {informe.orden.length > 1 && (
-                                      <span className="text-[10px] font-bold text-[var(--tc-warn-ink)]/50 leading-none">{ordenIdx + 1}</span>
+                                      <span className="text-[11px] font-bold text-[var(--tc-warn-ink)]/50 leading-none">{ordenIdx + 1}</span>
                                     )}
                                   </button>
                                 ) : (
@@ -4031,7 +4031,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                                 <span className={nivelLabelClase(lvl) + ' tracking-wide uppercase'}>
                                   {val}
                                 </span>
-                                <span className="ml-3 text-[11px] font-normal normal-case tracking-normal opacity-60">
+                                <span className="ml-3 text-[12px] font-normal normal-case tracking-normal opacity-60">
                                   {count} registro{count !== 1 ? 's' : ''}
                                 </span>
                               </td>
@@ -4115,7 +4115,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                       <tr key={`sin-clases-${nombre}`} className={nivelClase(0) + ' select-none'}>
                         <td colSpan={camposEnTabla.length + 1} className="py-2 px-4">
                           <span className={nivelLabelClase(0) + ' tracking-wide uppercase'}>{nombre}</span>
-                          <span className="ml-3 text-[11px] font-normal opacity-60">sin clases</span>
+                          <span className="ml-3 text-[12px] font-normal opacity-60">sin clases</span>
                         </td>
                       </tr>,
                       filaComplementario(nombre, `comp-sin-${nombre}`),
@@ -4209,14 +4209,14 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                       <p className="text-xs font-semibold text-[var(--tc-success-ink)]">
                         Formato registrado{formatoHorarios.presetNombre ? `: «${formatoHorarios.presetNombre}»` : ''}
                       </p>
-                      <p className="text-[11px] text-[var(--tc-success-ink)] mt-0.5">
+                      <p className="text-[12px] text-[var(--tc-success-ink)] mt-0.5">
                         El informe actual debe coincidir exactamente con este formato ({formatoHorarios.camposVisibles.length} columnas).
                       </p>
                     </div>
                     <button
                       onClick={handleBorrarFormatoGuardado}
                       title="Borrar formato guardado para este curso"
-                      className="shrink-0 text-[10px] text-[var(--tc-success-ink)] hover:text-[var(--tc-danger-ink)] underline ml-1"
+                      className="shrink-0 text-[11px] text-[var(--tc-success-ink)] hover:text-[var(--tc-danger-ink)] underline ml-1"
                     >
                       Cambiar
                     </button>
@@ -4247,12 +4247,12 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                       Dejar columnas fijas al desplazar
                     </span>
                   </label>
-                  <p className="text-[11px] text-[var(--tc-ink-mute)] mt-1 ml-6 pl-0.5">
+                  <p className="text-[12px] text-[var(--tc-ink-mute)] mt-1 ml-6 pl-0.5">
                     Las columnas fijas se mantienen visibles a la izquierda aunque te desplaces
                     horizontalmente por la hoja.
                   </p>
                   <div className="mt-2.5 ml-6 pl-0.5">
-                    <label className="block text-[11px] font-medium text-[var(--tc-ink-soft)] mb-1">
+                    <label className="block text-[12px] font-medium text-[var(--tc-ink-soft)] mb-1">
                       Última columna que queda fija (incluida):
                     </label>
                     <select
@@ -4275,12 +4275,12 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                   <span className="text-sm font-semibold text-[var(--tc-ink)]">
                     Dónde insertar las columnas de horario
                   </span>
-                  <p className="text-[11px] text-[var(--tc-ink-mute)] mt-1">
+                  <p className="text-[12px] text-[var(--tc-ink-mute)] mt-1">
                     Las columnas donde los profesores rellenarán los datos de las clases
                     (Profesor, Aula, Grupo, Día, Entrada, Salida…) se insertarán en el punto que elijas.
                   </p>
                   <div className="mt-2.5">
-                    <label className="block text-[11px] font-medium text-[var(--tc-ink-soft)] mb-1">
+                    <label className="block text-[12px] font-medium text-[var(--tc-ink-soft)] mb-1">
                       Insertar las columnas de horario:
                     </label>
                     <select
@@ -4363,11 +4363,11 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                 <div className="grid grid-cols-2 gap-2">
                   <div className="rounded-lg border border-[var(--tc-success-border)] bg-[var(--tc-success-bg)] px-3 py-2">
                     <p className="text-lg font-bold text-[var(--tc-success-ink)] tabular-nums">{fusionPendiente.resultado.conservadas}</p>
-                    <p className="text-[11px] text-[var(--tc-success-ink)]">horarios conservados tal cual</p>
+                    <p className="text-[12px] text-[var(--tc-success-ink)]">horarios conservados tal cual</p>
                   </div>
                   <div className="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2">
                     <p className="text-lg font-bold text-orange-700 tabular-nums">{fusionPendiente.resultado.heredadas}</p>
-                    <p className="text-[11px] text-orange-700">heredados de alumnos fantasma sustituidos</p>
+                    <p className="text-[12px] text-orange-700">heredados de alumnos fantasma sustituidos</p>
                   </div>
                 </div>
 
@@ -4376,7 +4376,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                     <p className="text-xs font-semibold text-[var(--tc-warn-ink)] mb-1">
                       Asignaturas de alumnos nuevos SIN horario heredado (quedarán vacías para que los profesores las rellenen):
                     </p>
-                    <ul className="text-[11px] text-[var(--tc-warn-ink)] list-disc ml-4 space-y-0.5">
+                    <ul className="text-[12px] text-[var(--tc-warn-ink)] list-disc ml-4 space-y-0.5">
                       {fusionPendiente.resultado.sinHorario.map((s, i) => <li key={i}>{s}</li>)}
                     </ul>
                   </div>
@@ -4387,7 +4387,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                     <p className="text-xs font-semibold text-[var(--tc-danger-ink)] mb-1">
                       Atención: estos horarios del Excel NO encajan con ningún alumno del informe actual y se perderán:
                     </p>
-                    <ul className="text-[11px] text-[var(--tc-danger-ink)] list-disc ml-4 space-y-0.5">
+                    <ul className="text-[12px] text-[var(--tc-danger-ink)] list-disc ml-4 space-y-0.5">
                       {fusionPendiente.resultado.huerfanas.map((s, i) => <li key={i}>{s}</li>)}
                     </ul>
                   </div>
@@ -4468,7 +4468,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                       o los filtros del informe y vuelve a generar.
                     </p>
                     <div className="border border-[var(--tc-border)] rounded-lg overflow-hidden">
-                      <table className="w-full text-[11px] border-collapse">
+                      <table className="w-full text-[12px] border-collapse">
                         <thead>
                           <tr className="bg-[var(--tc-bg)] text-[var(--tc-ink-soft)] text-left">
                             <th className="px-2.5 py-2 font-semibold">Alumno</th>
@@ -4490,7 +4490,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                               <td className="px-2.5 py-1.5">
                                 <span
                                   className={
-                                    'inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ' +
+                                    'inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold ' +
                                     (h.motivo === 'clave_no_casa'
                                       ? 'bg-orange-100 text-orange-700'
                                       : 'bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)]')
@@ -4543,7 +4543,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
               <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--tc-border-soft)] shrink-0 gap-3">
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold text-[var(--tc-ink-soft)] w-16 shrink-0">Título:</span>
+                    <span className="text-[12px] font-semibold text-[var(--tc-ink-soft)] w-16 shrink-0">Título:</span>
                     <input
                       type="text"
                       value={previewTitulo}
@@ -4553,7 +4553,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                     />
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold text-[var(--tc-ink-soft)] w-16 shrink-0">Subtítulo:</span>
+                    <span className="text-[12px] font-semibold text-[var(--tc-ink-soft)] w-16 shrink-0">Subtítulo:</span>
                     <input
                       type="text"
                       value={previewSubtitulo}
@@ -4570,7 +4570,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                     <button
                       onClick={() => setPreviewOrientacion('portrait')}
                       className={
-                        'px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors ' +
+                        'px-2.5 py-1 text-[12px] font-semibold rounded-md transition-colors ' +
                         (previewOrientacion === 'portrait'
                           ? 'bg-[var(--tc-surface)] text-[var(--tc-primary)] shadow-sm'
                           : 'text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]')
@@ -4581,7 +4581,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                     <button
                       onClick={() => setPreviewOrientacion('landscape')}
                       className={
-                        'px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors ' +
+                        'px-2.5 py-1 text-[12px] font-semibold rounded-md transition-colors ' +
                         (previewOrientacion === 'landscape'
                           ? 'bg-[var(--tc-surface)] text-[var(--tc-primary)] shadow-sm'
                           : 'text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)]')
@@ -4599,7 +4599,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                     >
                       <ZoomOut className="w-3.5 h-3.5" />
                     </button>
-                    <span className="text-[11px] font-semibold text-[var(--tc-ink-soft)] w-10 text-center">
+                    <span className="text-[12px] font-semibold text-[var(--tc-ink-soft)] w-10 text-center">
                       {Math.round(previewZoom * 100)}%
                     </span>
                     <button
@@ -4652,7 +4652,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
 
               {/* Barra de datos de selección a mostrar en la cabecera del PDF */}
               <div className="flex items-center gap-x-4 gap-y-1.5 px-5 py-2 border-b border-[var(--tc-border-soft)] shrink-0 flex-wrap bg-[var(--tc-bg)]/70">
-                <span className="text-[11px] font-semibold text-[var(--tc-ink-soft)]">Mostrar en la cabecera:</span>
+                <span className="text-[12px] font-semibold text-[var(--tc-ink-soft)]">Mostrar en la cabecera:</span>
                 {[
                   { label: 'Filtros', checked: previewMostrarFiltros, set: setPreviewMostrarFiltros, disabled: filtrosActivos.length === 0 },
                   { label: 'Orden', checked: previewMostrarOrden, set: setPreviewMostrarOrden, disabled: informe.orden.length === 0 },
@@ -4662,7 +4662,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                   <label
                     key={t.label}
                     className={
-                      'flex items-center gap-1.5 text-[11px] font-medium select-none ' +
+                      'flex items-center gap-1.5 text-[12px] font-medium select-none ' +
                       (t.disabled ? 'text-[var(--tc-ink-mute)] cursor-not-allowed' : 'text-[var(--tc-ink-soft)] cursor-pointer')
                     }
                     title={t.disabled ? 'No hay datos para esta sección' : undefined}
@@ -4680,7 +4680,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
 
                 <span className="h-4 w-px bg-[var(--tc-border)]" />
 
-                <label className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--tc-ink-soft)] cursor-pointer select-none"
+                <label className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--tc-ink-soft)] cursor-pointer select-none"
                   title="Si se desmarca, los títulos de columna solo salen al principio del documento, no al empezar cada hoja."
                 >
                   <input
@@ -4692,7 +4692,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                   Repetir los títulos de columna en cada hoja
                 </label>
 
-                <label className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--tc-ink-soft)] cursor-pointer select-none"
+                <label className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--tc-ink-soft)] cursor-pointer select-none"
                   title="Escribe «Página X de Y» en la esquina inferior derecha de cada hoja al guardar o imprimir el PDF (no se ve en esta vista previa)."
                 >
                   <input
@@ -4710,14 +4710,14 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                   <>
                     <span className="h-4 w-px bg-[var(--tc-border)]" />
                     <label
-                      className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--tc-ink-soft)] select-none"
+                      className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--tc-ink-soft)] select-none"
                       title="Empieza una hoja nueva cada vez que termina un grupo y empieza el siguiente. En la vista previa el corte se marca con una línea naranja."
                     >
                       Salto de página:
                       <select
                         value={previewSaltoNivel === null ? '' : String(previewSaltoNivel)}
                         onChange={e => setPreviewSaltoNivel(e.target.value === '' ? null : Number(e.target.value))}
-                        className="px-1.5 py-0.5 text-[11px] rounded-md border border-[var(--tc-border)] bg-[var(--tc-surface)] text-[var(--tc-ink)] focus:ring-1 focus:ring-amber-500 focus:outline-none"
+                        className="px-1.5 py-0.5 text-[12px] rounded-md border border-[var(--tc-border)] bg-[var(--tc-surface)] text-[var(--tc-ink)] focus:ring-1 focus:ring-amber-500 focus:outline-none"
                       >
                         <option value="">Sin saltos</option>
                         {nivelesAgrup.map((k, i) => (
@@ -4733,7 +4733,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                 {anexoDelphos && (
                   <>
                     <span className="h-4 w-px bg-[var(--tc-border)]" />
-                    <label className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--tc-ink-soft)] cursor-pointer select-none"
+                    <label className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--tc-ink-soft)] cursor-pointer select-none"
                       title="Bajo las clases de cada profesor, su horario complementario (Profesorado → Horario complementario)"
                     >
                       <input
@@ -4745,7 +4745,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                       Horario complementario
                     </label>
                     <label className={
-                        'flex items-center gap-1.5 text-[11px] font-medium select-none ' +
+                        'flex items-center gap-1.5 text-[12px] font-medium select-none ' +
                         (previewComplementario ? 'text-[var(--tc-ink-soft)] cursor-pointer' : 'text-[var(--tc-ink-mute)] cursor-not-allowed')
                       }
                       title="Profesores que tienen horario complementario pero ninguna clase en el listado"
@@ -4762,13 +4762,13 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                   </>
                 )}
 
-                <span className="ml-auto text-[11px] text-[var(--tc-ink-mute)]">
+                <span className="ml-auto text-[12px] text-[var(--tc-ink-mute)]">
                   Arrastra la separación entre títulos para ajustar el ancho de las columnas
                 </span>
                 <button
                   onClick={() => setPreviewAnchos(null)}
                   disabled={!previewAnchos}
-                  className="px-2 py-1 text-[11px] font-semibold rounded-md border border-[var(--tc-border)] text-[var(--tc-ink-soft)] hover:bg-[var(--tc-surface)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="px-2 py-1 text-[12px] font-semibold rounded-md border border-[var(--tc-border)] text-[var(--tc-ink-soft)] hover:bg-[var(--tc-surface)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   title="Vuelve a repartir el ancho automáticamente según el contenido de cada columna"
                 >
                   Anchos automáticos
@@ -4776,7 +4776,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                 <button
                   onClick={handleGuardarConfigPdf}
                   disabled={!hayCambiosPdf}
-                  className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold rounded-md border border-[var(--tc-warn-border)] bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)] hover:bg-[var(--tc-warn-bg)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="flex items-center gap-1.5 px-2 py-1 text-[12px] font-semibold rounded-md border border-[var(--tc-warn-border)] bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)] hover:bg-[var(--tc-warn-bg)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   title="Guarda en el informe el título, el subtítulo, los datos de la cabecera, la repetición de los títulos de columna, la numeración de páginas, el salto de página entre grupos y el ancho de cada columna"
                 >
                   <Save className="w-3 h-3" />
@@ -4787,7 +4787,7 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
               {previewGuardado && (
                 <div
                   className={
-                    'px-5 py-1.5 text-[11px] font-medium border-b shrink-0 ' +
+                    'px-5 py-1.5 text-[12px] font-medium border-b shrink-0 ' +
                     (previewGuardado.ok
                       ? 'text-[var(--tc-success-ink)] bg-[var(--tc-success-bg)] border-[var(--tc-success-border)]'
                       : 'text-[var(--tc-warn-ink)] bg-[var(--tc-warn-bg)] border-[var(--tc-warn-border)]')
@@ -4847,8 +4847,8 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                   {modalFormatoGuardado ? <> (preset <em>«{modalFormatoGuardado}»</em>)</> : ''}.
                 </p>
                 <div className="rounded-lg border border-[var(--tc-success-border)] bg-[var(--tc-success-bg)] px-3 py-2">
-                  <p className="text-[11px] font-semibold text-[var(--tc-success-ink)] mb-1">Columnas registradas ({formatoHorarios?.camposVisibles.length ?? 0}):</p>
-                  <p className="text-[11px] text-[var(--tc-success-ink)]">
+                  <p className="text-[12px] font-semibold text-[var(--tc-success-ink)] mb-1">Columnas registradas ({formatoHorarios?.camposVisibles.length ?? 0}):</p>
+                  <p className="text-[12px] text-[var(--tc-success-ink)]">
                     {(formatoHorarios?.camposVisibles ?? []).map(k => CAMPO_MAP.get(k as CampoKey)?.label ?? k).join(' · ')}
                   </p>
                 </div>
@@ -4902,14 +4902,14 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                   estas columnas en este orden:
                 </p>
                 <div className="rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)] px-3 py-2">
-                  <p className="text-[11px] text-[var(--tc-ink-soft)] font-semibold mb-1">Formato guardado ({modalFormatoMismatch.camposGuardados.length} columnas):</p>
-                  <p className="text-[11px] text-[var(--tc-ink)]">
+                  <p className="text-[12px] text-[var(--tc-ink-soft)] font-semibold mb-1">Formato guardado ({modalFormatoMismatch.camposGuardados.length} columnas):</p>
+                  <p className="text-[12px] text-[var(--tc-ink)]">
                     {modalFormatoMismatch.camposGuardados.map(k => CAMPO_MAP.get(k as CampoKey)?.label ?? k).join(' · ')}
                   </p>
                 </div>
                 <div className="rounded-lg border border-[var(--tc-warn-border)] bg-[var(--tc-warn-bg)] px-3 py-2">
-                  <p className="text-[11px] text-[var(--tc-warn-ink)] font-semibold mb-1">Informe actual ({modalFormatoMismatch.camposActuales.length} columnas):</p>
-                  <p className="text-[11px] text-[var(--tc-warn-ink)]">
+                  <p className="text-[12px] text-[var(--tc-warn-ink)] font-semibold mb-1">Informe actual ({modalFormatoMismatch.camposActuales.length} columnas):</p>
+                  <p className="text-[12px] text-[var(--tc-warn-ink)]">
                     {modalFormatoMismatch.camposActuales.map(k => CAMPO_MAP.get(k as CampoKey)?.label ?? k).join(' · ')}
                   </p>
                 </div>
@@ -4919,12 +4919,12 @@ export default function InformesScreen({ config, presetVinculado, onCerrar, solo
                   const faltan = modalFormatoMismatch.camposGuardados.filter(k => !actuales.has(k));
                   const sobran = modalFormatoMismatch.camposActuales.filter(k => !guardados.has(k));
                   return (faltan.length > 0 || sobran.length > 0) ? (
-                    <div className="text-[11px] text-[var(--tc-ink-soft)] space-y-0.5">
+                    <div className="text-[12px] text-[var(--tc-ink-soft)] space-y-0.5">
                       {faltan.length > 0 && <p>Faltan en el informe actual: <span className="font-medium text-[var(--tc-danger-ink)]">{faltan.map(k => CAMPO_MAP.get(k as CampoKey)?.label ?? k).join(', ')}</span></p>}
                       {sobran.length > 0 && <p>Columnas extra en el informe actual: <span className="font-medium text-[var(--tc-warn-ink)]">{sobran.map(k => CAMPO_MAP.get(k as CampoKey)?.label ?? k).join(', ')}</span></p>}
                     </div>
                   ) : (
-                    <p className="text-[11px] text-[var(--tc-ink-soft)]">Las columnas son las mismas pero en distinto orden.</p>
+                    <p className="text-[12px] text-[var(--tc-ink-soft)]">Las columnas son las mismas pero en distinto orden.</p>
                   );
                 })()}
                 <p className="text-xs text-[var(--tc-ink-mute)]">

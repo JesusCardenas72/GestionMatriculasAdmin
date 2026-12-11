@@ -450,7 +450,7 @@ export function DialogoHorarioComplementario() {
             <h3 className="text-sm font-bold text-[var(--tc-ink)]">
               Horario complementario{payload ? ` — curso ${payload.curso}` : ""}
             </h3>
-            <p className="text-[11px] text-[var(--tc-ink-mute)]">
+            <p className="text-[12px] text-[var(--tc-ink-mute)]">
               Lee los PDF «Formulario comunicación horario complementario» de cada profesor y guarda
               sus horas no lectivas tal como las escribió. Luego salen en el Listado Horarios.Delphos.
             </p>
@@ -572,7 +572,7 @@ export function DialogoHorarioComplementario() {
             ) : (
               <table className="w-full text-[13px] border-separate border-spacing-0 rounded-xl border border-[var(--tc-border)] bg-[var(--tc-card)] overflow-hidden">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wide text-[var(--tc-ink-mute)] bg-[var(--tc-bg-panel)]">
+                  <tr className="text-left text-[12px] uppercase tracking-wide text-[var(--tc-ink-mute)] bg-[var(--tc-bg-panel)]">
                     <th className="w-8 px-2 py-2"></th>
                     <th className="px-2 py-2 font-semibold">Archivo</th>
                     <th className="px-2 py-2 font-semibold">Estado</th>
@@ -623,13 +623,13 @@ export function DialogoHorarioComplementario() {
                               <span className="break-all">{f.nombre}</span>
                             </button>
                             {f.lectura?.profesor && (
-                              <p className="pl-[18px] text-[11px] text-[var(--tc-ink-mute)] truncate">
+                              <p className="pl-[18px] text-[12px] text-[var(--tc-ink-mute)] truncate">
                                 Pone: «{f.lectura.profesor}»
                               </p>
                             )}
                           </td>
                           <td className="px-2 py-2 border-t border-[var(--tc-border-soft)] whitespace-nowrap">
-                            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${est.clase}`}>
+                            <span className={`text-[12px] font-semibold px-2 py-0.5 rounded-full border ${est.clase}`}>
                               {est.texto}
                             </span>
                           </td>
@@ -668,22 +668,22 @@ export function DialogoHorarioComplementario() {
                               }
                             />
                             {f.eleccion === "" && (
-                              <p className="text-[11px] text-[var(--tc-warn-ink)] mt-0.5">
+                              <p className="text-[12px] text-[var(--tc-warn-ink)] mt-0.5">
                                 No se ha reconocido a quién pertenece.
                               </p>
                             )}
                             {revisar && (
-                              <p className="text-[11px] text-[var(--tc-warn-ink)] mt-0.5">
+                              <p className="text-[12px] text-[var(--tc-warn-ink)] mt-0.5">
                                 Coincidencia dudosa: compruébalo.
                               </p>
                             )}
                             {repetidos.has(f.eleccion) && (
-                              <p className="text-[11px] text-[var(--tc-danger-ink)] mt-0.5">
+                              <p className="text-[12px] text-[var(--tc-danger-ink)] mt-0.5">
                                 Hay otro PDF marcado para este profesor: se quedará el último.
                               </p>
                             )}
                             {f.guardadoCon && f.eleccion !== f.guardadoCon && (
-                              <p className="text-[11px] text-[var(--tc-ink-mute)] mt-0.5">
+                              <p className="text-[12px] text-[var(--tc-ink-mute)] mt-0.5">
                                 Estaba guardado con {nombrePorId.get(f.guardadoCon) ?? f.guardadoCon}.
                               </p>
                             )}
@@ -732,7 +732,7 @@ export function DialogoHorarioComplementario() {
                         : `Se cargan los ${filas.length} PDF de la carpeta: no queda ninguno fuera.`}
                     </p>
                     {sinCargar.length > 0 && (
-                      <p className="text-[11px] text-[var(--tc-ink-soft)]">
+                      <p className="text-[12px] text-[var(--tc-ink-soft)]">
                         Elige el profesor de cada uno y se cargará, aunque el PDF no se haya podido
                         leer (entonces se rellena a mano en su ficha).
                       </p>
@@ -755,10 +755,10 @@ export function DialogoHorarioComplementario() {
                             <ExternalLink className="w-3.5 h-3.5 mt-0.5 shrink-0" />
                             {f.nombre}
                           </button>
-                          <p className="text-[11px] text-[var(--tc-warn-ink)]">
+                          <p className="text-[12px] text-[var(--tc-warn-ink)]">
                             {TEXTO_SIN_CARGAR[motivo]}
                           </p>
-                          <p className="text-[11px] text-[var(--tc-ink-mute)] truncate">
+                          <p className="text-[12px] text-[var(--tc-ink-mute)] truncate">
                             {f.lectura?.profesor
                               ? `El PDF pone: «${f.lectura.profesor}»`
                               : f.error
@@ -777,7 +777,7 @@ export function DialogoHorarioComplementario() {
                                 : "border-[var(--tc-border)]"
                             }
                           />
-                          <p className="text-[11px] text-[var(--tc-ink-mute)] mt-0.5">
+                          <p className="text-[12px] text-[var(--tc-ink-mute)] mt-0.5">
                             Al elegir profesor se marca solo para cargarlo.
                           </p>
                         </div>
@@ -803,7 +803,7 @@ export function DialogoHorarioComplementario() {
                   <span className="font-semibold">
                     Profesorado en activo sin horario complementario ({sinHorario.length})
                   </span>
-                  <span className="text-[11px] text-[var(--tc-ink-mute)]">
+                  <span className="text-[12px] text-[var(--tc-ink-mute)]">
                     tras guardar lo marcado
                   </span>
                 </button>
