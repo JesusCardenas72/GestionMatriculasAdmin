@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CalendarClock, FileSpreadsheet, Loader2, Download, Printer, AlertCircle,
-  Search, Trash2, Mail, History, CheckSquare, Square, Send, X, Clock,
-  CheckCircle2, XCircle, ClipboardList, FileCode2, Ghost, Filter, ListChecks,
+  Search, Trash2, History, Send, X, Clock,
+  CheckCircle2, XCircle, ClipboardList, FileCode2, Filter, ListChecks,
   RotateCcw, FileText, Settings2, ShieldCheck, AlertTriangle, Copy, Award,
 } from "lucide-react";
 import { CertificadoHorarioModal } from "../components/modals/CertificadoHorarioModal";
@@ -32,6 +32,14 @@ import { ExcelHorariosPanel } from "../components/excelHorarios/ExcelHorariosPan
 import { MENSAJE_SIN_URL_EMAIL } from "../api/email";
 import { avisar, confirmar } from "../utils/dialogos";
 import { enriquecerConLocal, indicesContactoLocal } from "../utils/contactoAlumnadoHorario";
+import {
+  FILTROS_REVISION, coincideBusqueda, contarPorFiltro, cumpleFiltroCorreos, cumpleFiltroRevision,
+  nombresConDosEspecialidades, type CriteriosFiltro, type FiltroCorreos, type FiltroRevision,
+} from "../utils/filtrosHorarios";
+import { BarraFases, SelectorCarga, SubpestanasComunicar, type DefFase, type Fase, type SubComunicar } from "../components/horarios/BarraFases";
+import { FiltroSegmentado, MenuExportar, SelectorFormato } from "../components/horarios/ControlesHorarios";
+import { CorreosPanel } from "../components/horarios/CorreosPanel";
+import { MenuComprobar } from "../components/horarios/MenuComprobar";
 
 interface Props {
   config: AppConfig;
@@ -39,12 +47,6 @@ interface Props {
   onIrAProfesorado?: () => void;
 }
 
-/**
- * Qué ocupa la pantalla bajo la fila de pestañas: una de las tres pestañas o el
- * Historial de envíos (que se abre con su botón, a la derecha de las pestañas).
- */
-type VistaPrincipal = "excel" | "individuales" | "listados" | "envios";
-type PestanaHorarios = Exclude<VistaPrincipal, "envios">;
 
 /**
  * Estado de cobertura de una matrícula real frente al registro de envíos.
@@ -117,20 +119,15 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busqueda, setBusqueda] = useState("");
-  const [soloNuevos, setSoloNuevos] = useState(false);
   const [generandoPdf, setGenerandoPdf] = useState(false);
   const [imprimiendo, setImprimiendo] = useState(false);
   const [descargandoHtml, setDescargandoHtml] = useState(false);
-  // `null` hasta saber si hay horarios guardados (decide la pestaña inicial).
-  const [vistaPrincipal, setVistaPrincipal] = useState<VistaPrincipal | null>(null);
-  // Pestaña a la que se vuelve al cerrar el Historial de envíos.
-  const ultimaPestanaRef = useRef<PestanaHorarios>("individuales");
-  const irAPestana = useCallback((p: PestanaHorarios) => {
-    ultimaPestanaRef.current = p;
-    setVistaPrincipal(p);
-  }, []);
-  const alternarEnvios = () =>
-    setVistaPrincipal(v => (v === "envios" ? ultimaPestanaRef.current : "envios"));
+  // Fase visible; `null` hasta saber si hay horarios guardados (decide la inicial).
+  const [vistaPrincipal, setVistaPrincipal] = useState<Fase | null>(null);
+  const [subComunicar, setSubComunicar] = useState<SubComunicar>("correos");
+  // Chequeo de Documento de grupos pedido desde el menú «Comprobar» y aún sin lanzar.
+  const [chequeoPendiente, setChequeoPendiente] = useState(false);
+  const irAPestana = useCallback((f: Fase) => setVistaPrincipal(f), []);
 
   // Formato visual del horario (vista previa, descargas y email). Se recuerda
   // entre sesiones; por defecto, el formato de notas adhesivas.
@@ -145,12 +142,9 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
   const [campanyas, setCampanyas] = useState<CampanyaEnvio[]>([]);
   const [campanytaSeleccionada, setCampanyaSeleccionada] = useState<string | null>(null);
 
-  // Filtros de la lista de alumnos
-  const [mostrarFiltros, setMostrarFiltros] = useState(false);
-  const [filtroEnvio, setFiltroEnvio] = useState<"todos" | "enviados" | "pendientes">("todos");
-  const [filtroEmail, setFiltroEmail] = useState<"todos" | "conEmail" | "sinEmail">("todos");
-  // 2Espec: solo alumnos con el mismo nombre y dos instrumentos (dos especialidades)
-  const [filtro2Espec, setFiltro2Espec] = useState(false);
+  // Filtros (una opción a la vez, siempre a la vista) de Revisar y de Correos
+  const [filtroRevision, setFiltroRevision] = useState<FiltroRevision>("todos");
+  const [filtroCorreos, setFiltroCorreos] = useState<FiltroCorreos>("todos");
 
   // Modal de historial de horarios
   const [showHistorialHorariosModal, setShowHistorialHorariosModal] = useState(false);
@@ -173,8 +167,6 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
     presetNombre: string;
   } | null>(null);
 
-  const [tooltipEnvio, setTooltipEnvio] = useState<{ x: number; y: number; tipo: 'seleccionados' | 'todos' } | null>(null);
-
   useEffect(() => {
     window.adminAPI.horarios.campanyas.listar().then(setCampanyas).catch(() => {});
   }, []);
@@ -187,7 +179,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
         setCampanyas(updated);
         setCampanyaSeleccionada(updated[0]?.id ?? null);
       }).catch(() => {});
-      setVistaPrincipal("envios");
+      setVistaPrincipal("seguimiento");
     });
     return off;
   }, []);
@@ -426,11 +418,11 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
     }
   }, [curso, enriquecerEmails, activarEscenario, volverAlActualCtx]);
 
-  // Pestaña inicial: con horarios guardados, Horarios Individuales (el trabajo
-  // del día a día); sin ellos, Excel de Horarios, que es donde se empieza.
+  // Fase inicial: con horarios guardados, Revisar (el trabajo del día a día);
+  // sin ellos, Preparar, que es donde se empieza.
   useEffect(() => {
     if (autoLoadando || vistaPrincipal !== null) return;
-    irAPestana(carga ? "individuales" : "excel");
+    irAPestana(carga ? "revisar" : "preparar");
   }, [autoLoadando, carga, vistaPrincipal, irAPestana]);
 
   /** Vuelve a la carga actual (la más reciente guardada en el almacén). */
@@ -447,45 +439,27 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
     }
   }, [curso, enriquecerEmails, volverAlActualCtx]);
 
-  const alumnosFiltrados = useMemo(() => {
-    if (!carga) return [];
-    // Horarios Individuales muestra solo alumnado real: las plazas fantasma
-    // (temporales pendientes) nunca aparecen en esta lista.
-    let base = carga.alumnos.filter(a => !esFantasma(a));
-    if (filtroEnvio === "enviados") base = base.filter(a => enviosPorClave.has(a.clave));
-    else if (filtroEnvio === "pendientes") base = base.filter(a => !enviosPorClave.has(a.clave));
-    if (filtroEmail === "conEmail") base = base.filter(a => a.email);
-    else if (filtroEmail === "sinEmail") base = base.filter(a => !a.email);
-    if (filtro2Espec) {
-      // Nombres que aparecen con exactamente dos instrumentos (especialidades)
-      // distintos entre el alumnado real de la carga.
-      const especPorNombre = new Map<string, Set<string>>();
-      for (const a of carga.alumnos) {
-        if (esFantasma(a)) continue;
-        const k = normNombre(a.nombre);
-        const esp = (a.especialidad ?? "").trim();
-        if (!esp) continue;
-        (especPorNombre.get(k) ?? especPorNombre.set(k, new Set()).get(k)!).add(esp);
-      }
-      const nombresDobles = new Set(
-        [...especPorNombre].filter(([, esps]) => esps.size === 2).map(([k]) => k),
-      );
-      base = base.filter(a => nombresDobles.has(normNombre(a.nombre)));
-    }
-    if (soloNuevos) base = base.filter(esNuevo);
-    const q = busqueda.trim().toLowerCase();
-    if (q) base = base.filter(a =>
-      a.nombre.toLowerCase().includes(q) ||
-      a.especialidad.toLowerCase().includes(q) ||
-      a.ensenanzaCurso.toLowerCase().includes(q),
-    );
-    return base;
-  }, [carga, filtroEnvio, filtroEmail, filtro2Espec, soloNuevos, esFantasma, enviosPorClave, esNuevo, busqueda]);
+  /** Alumnado real de la carga: las plazas fantasma nunca salen en Revisar ni en Correos. */
+  const alumnosReales = useMemo(
+    () => (carga ? carga.alumnos.filter(a => !esFantasma(a)) : []),
+    [carga, esFantasma],
+  );
 
-  /** Nuevos (por sustitución) presentes en la carga actual que aún no han recibido email. */
-  const nuevosSinEnviar = useMemo(
-    () => (carga ? carga.alumnos.filter(a => esNuevo(a) && !clavesEnviadas.has(a.clave) && a.email) : []),
-    [carga, esNuevo, clavesEnviadas],
+  const criteriosFiltro = useMemo<CriteriosFiltro>(() => ({
+    enviado: (a) => enviosPorClave.has(a.clave),
+    esNuevo,
+    dosEspecialidades: nombresConDosEspecialidades(alumnosReales),
+  }), [enviosPorClave, esNuevo, alumnosReales]);
+
+  const cuentaRevision = useMemo(
+    () => contarPorFiltro(alumnosReales, FILTROS_REVISION, (a, f) => cumpleFiltroRevision(a, f, criteriosFiltro)),
+    [alumnosReales, criteriosFiltro],
+  );
+
+  /** Lista de «2 · Revisar»: filtro elegido + búsqueda. */
+  const alumnosFiltrados = useMemo(
+    () => alumnosReales.filter(a => cumpleFiltroRevision(a, filtroRevision, criteriosFiltro) && coincideBusqueda(a, busqueda)),
+    [alumnosReales, filtroRevision, criteriosFiltro, busqueda],
   );
 
   /**
@@ -506,25 +480,6 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
     const etiqueta = `Snapshot del ${fecha}${escenarioActivo.fileName ? ` · ${escenarioActivo.fileName}` : ""}`;
     return { entries: escenarioActivo.entries, etiqueta };
   }, [escenarioActivo]);
-
-  const todosSeleccionados =
-    alumnosFiltrados.length > 0 && alumnosFiltrados.every(a => seleccionados.has(a.clave));
-
-  const toggleTodos = () => {
-    if (todosSeleccionados) {
-      setSeleccionados(prev => {
-        const s = new Set(prev);
-        alumnosFiltrados.forEach(a => s.delete(a.clave));
-        return s;
-      });
-    } else {
-      setSeleccionados(prev => {
-        const s = new Set(prev);
-        alumnosFiltrados.forEach(a => s.add(a.clave));
-        return s;
-      });
-    }
-  };
 
   const seleccionado = carga?.alumnos.find(a => a.clave === selectedClave) ?? null;
 
@@ -671,12 +626,6 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
     setCampanyas(updated);
   };
 
-  const nSeleccionados = seleccionados.size;
-  const alumnosConEmail = useMemo(
-    () => carga?.alumnos.filter(a => a.email && !esFantasma(a)).length ?? 0,
-    [carga, esFantasma],
-  );
-
   /** Alumnos con email, no fantasma, que aún no han recibido ningún envío. */
   const pendientesConEmail = useMemo(
     () => carga ? carga.alumnos.filter(a => a.email && !esFantasma(a) && !enviosPorClave.has(a.clave)) : [],
@@ -809,117 +758,106 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
     );
   }
 
+  const fases: DefFase[] = [
+    {
+      id: "preparar", n: 1, texto: "Preparar",
+      titulo: "Alumnado fantasma, generar el Excel para el profesorado y cargarlo relleno",
+      aviso: { n: fantasmasSinSustituir, texto: `${fantasmasSinSustituir} fantasma${fantasmasSinSustituir === 1 ? "" : "s"}`, tono: "aviso" },
+    },
+    {
+      id: "revisar", n: 2, texto: "Revisar",
+      titulo: "El horario de cada alumno: vista previa, certificado y descargas",
+    },
+    {
+      id: "comunicar", n: 3, texto: "Comunicar",
+      titulo: "Correos con el horario, listados por asignatura y documento de grupos",
+      aviso: carga ? { n: pendientesConEmail.length, texto: `${pendientesConEmail.length} sin enviar`, tono: "aviso" } : undefined,
+    },
+    {
+      id: "seguimiento", n: 4, texto: "Seguimiento",
+      titulo: "Campañas de correo enviadas y quién ha recibido su horario",
+      aviso: { n: campanyas.length, texto: `${campanyas.length} envío${campanyas.length === 1 ? "" : "s"}`, tono: "neutro" },
+    },
+  ];
+
+  const enviarUno = seleccionado && !esFantasma(seleccionado) ? seleccionado : null;
+
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
-      {historicoActivo && (
-        <div className="shrink-0 flex items-center gap-3 px-5 py-2.5 bg-[var(--tc-warn-bg)] border-b border-[var(--tc-warn-border)] text-[var(--tc-warn-ink)]">
-          <History className="w-4 h-4 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <span className="text-sm font-bold">Horario Histórico</span>
-            <span className="text-sm">
-              {" "}— Carga del{" "}
-              {new Date(historicoActivo.timestamp).toLocaleDateString("es-ES", {
-                day: "numeric", month: "long", year: "numeric",
-              })}{" "}
-              {new Date(historicoActivo.timestamp).toLocaleTimeString("es-ES", {
-                hour: "2-digit", minute: "2-digit",
-              })}
-              {historicoActivo.fileName ? ` · ${historicoActivo.fileName}` : ""}
-            </span>
-            <p className="text-[12px] text-[var(--tc-warn-ink)] leading-tight">
-              Estás viendo una carga anterior. Los cambios y envíos deben hacerse sobre la carga actual.
-            </p>
-          </div>
-          <button
-            onClick={volverAlActual}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 transition"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Volver a la carga actual
-          </button>
-        </div>
-      )}
-      {/* Pestañas a todo el ancho + historiales siempre a mano */}
-      <div className="h-12 shrink-0 border-b border-[var(--tc-border)] bg-[var(--tc-card)] px-3 flex items-stretch gap-1">
-        <PestanaHorarios
-          activa={vistaPrincipal === "excel"}
-          onClick={() => irAPestana("excel")}
-          icono={<FileSpreadsheet className="w-4 h-4" />}
-          texto="Excel de Horarios"
-          aviso={fantasmasSinSustituir}
-          avisoTitulo={`${fantasmasSinSustituir} alumno(s) fantasma sin sustituir`}
-        />
-        <PestanaHorarios
-          activa={vistaPrincipal === "individuales"}
-          onClick={() => irAPestana("individuales")}
-          icono={<CalendarClock className="w-4 h-4" />}
-          texto="Horarios Individuales"
-        />
-        <PestanaHorarios
-          activa={vistaPrincipal === "listados"}
-          onClick={() => irAPestana("listados")}
-          icono={<ClipboardList className="w-4 h-4" />}
-          texto="Listados por Asignaturas"
-        />
-        <div className="ml-auto flex items-center gap-2 pl-3">
-          <button
-            onClick={() => setShowHistorialHorariosModal(true)}
-            title="Cargas y generaciones del Excel: ábrelas, ponles nombre o restáuralas"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--tc-border)] text-[13px] font-medium text-[var(--tc-ink-soft)] hover:text-[var(--tc-ink)] hover:bg-[var(--tc-bg-panel)] transition whitespace-nowrap"
-          >
-            <Clock className="w-4 h-4" />
-            Historial de horarios
-          </button>
-          <button
-            onClick={alternarEnvios}
-            title={vistaPrincipal === "envios" ? "Cerrar el historial de envíos" : "Correos de horarios enviados, por campaña"}
-            className={
-              "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[13px] font-medium transition whitespace-nowrap " +
-              (vistaPrincipal === "envios"
-                ? "border-[var(--tc-primary)] text-[var(--tc-primary)] bg-[var(--tc-primary-tint)]"
-                : "border-[var(--tc-border)] text-[var(--tc-ink-soft)] hover:text-[var(--tc-ink)] hover:bg-[var(--tc-bg-panel)]")
-            }
-          >
-            <History className="w-4 h-4" />
-            Historial de envíos
-            {campanyas.length > 0 && (
-              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[12px] font-bold bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] border border-[var(--tc-border)]">
-                {campanyas.length}
-              </span>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {vistaPrincipal === "envios" && error && (
-        <p className="shrink-0 px-5 py-2 text-[12px] text-[var(--tc-warn-ink)] bg-[var(--tc-warn-bg)] border-b border-[var(--tc-warn-border)] flex items-center gap-1.5">
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {error}
-        </p>
+      {/* Fases del trabajo + qué carga se está viendo (abre el Historial de horarios) */}
+      <BarraFases
+        fases={fases}
+        activa={vistaPrincipal}
+        onIr={irAPestana}
+        derecha={
+          <>
+          <MenuComprobar
+            curso={curso}
+            matriculas={localMatriculas}
+            hayHorarios={!!carga}
+            onCobertura={() => setShowCoberturaModal(true)}
+            onIntegridad={() => {
+              setSubComunicar("grupos");
+              irAPestana("comunicar");
+              setChequeoPendiente(true);
+            }}
+          />
+          <SelectorCarga
+            curso={curso}
+            carga={carga}
+            historico={historicoActivo}
+            onAbrirHistorial={() => setShowHistorialHorariosModal(true)}
+            onVolverActual={() => void volverAlActual()}
+          />
+          </>
+        }
+      />
+      {vistaPrincipal === "comunicar" && carga && (
+        <SubpestanasComunicar activa={subComunicar} onIr={setSubComunicar} />
       )}
 
       <div className="flex-1 flex overflow-hidden min-h-0">
-      {vistaPrincipal === "excel" ? (
+      {vistaPrincipal === "preparar" ? (
         <ExcelHorariosPanel
           curso={curso}
           carga={carga}
           cargando={cargando}
           onCargar={handleCargar}
           onBorrar={handleBorrarCargados}
-          onVerIndividuales={() => irAPestana("individuales")}
+          onVerIndividuales={() => irAPestana("revisar")}
           onIrAProfesorado={onIrAProfesorado}
         />
-      ) : vistaPrincipal === "envios" ? (
-        <HistorialPanel
-          campanyas={campanyas}
-          activa={campanytaActiva}
-          onSelect={setCampanyaSeleccionada}
-          onEliminarCampanya={handleEliminarCampanya}
-          onEliminarAlumno={handleEliminarAlumnoCampanya}
-          onReenviar={carga ? abrirModalEnvio : undefined}
-        />
+      ) : vistaPrincipal === "seguimiento" ? (
+        <div className="flex-1 flex flex-col overflow-hidden min-h-0">
+          {carga && (
+            <ResumenCobertura
+              reporte={reporteCobertura}
+              nuevosSinEnviar={alumnosReales.filter(a => cumpleFiltroCorreos(a, "pendientes", criteriosFiltro) && esNuevo(a)).length}
+              onVerDetalle={() => setShowCoberturaModal(true)}
+              onIrACorreos={(filtro) => {
+                setFiltroCorreos(filtro);
+                setSubComunicar("correos");
+                irAPestana("comunicar");
+              }}
+            />
+          )}
+          {error && (
+            <p className="shrink-0 px-5 py-2 text-[12px] text-[var(--tc-warn-ink)] bg-[var(--tc-warn-bg)] border-b border-[var(--tc-warn-border)] flex items-center gap-1.5">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {error}
+            </p>
+          )}
+          <HistorialPanel
+            campanyas={campanyas}
+            activa={campanytaActiva}
+            onSelect={setCampanyaSeleccionada}
+            onEliminarCampanya={handleEliminarCampanya}
+            onEliminarAlumno={handleEliminarAlumnoCampanya}
+            onReenviar={carga ? abrirModalEnvio : undefined}
+          />
+        </div>
       ) : !carga ? (
-        <SinHorariosCargados onIrAExcel={() => irAPestana("excel")} />
-      ) : vistaPrincipal === "individuales" ? (
+        <SinHorariosCargados onIrAExcel={() => irAPestana("preparar")} />
+      ) : vistaPrincipal === "revisar" ? (
       <ResizableColumns
         id="horarios"
         defaultLeftSize="320px"
@@ -930,146 +868,29 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
         <div className="h-full flex flex-col bg-[var(--tc-card)]">
         <div className="p-3 border-b border-[var(--tc-border)] space-y-2">
           <p className="text-[12px] text-[var(--tc-ink-mute)] truncate" title={carga.fileName}>
-            {carga.fileName} · {carga.alumnos.length} alumnos
-            {carga.incompletas > 0 && ` · ${carga.incompletas} incompletas`}
+            {alumnosReales.length} alumnos
+            {carga.incompletas > 0 && ` · ${carga.incompletas} filas incompletas`}
           </p>
           <div className="relative w-full">
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--tc-ink-mute)]" />
             <input
               value={busqueda}
               onChange={e => setBusqueda(e.target.value)}
-              placeholder="Buscar alumno…"
+              placeholder="Buscar alumno, curso o especialidad…"
               className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)] text-sm outline-none focus:border-[var(--tc-primary)]"
             />
           </div>
-
-          {/* Botón Filtros + chips */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <button
-              onClick={() => setMostrarFiltros(v => !v)}
-              className={
-                "flex items-center gap-1 px-2 py-1 rounded-lg text-[12px] font-semibold border transition " +
-                (mostrarFiltros
-                  ? "bg-[var(--tc-primary-tint)] text-[var(--tc-primary)] border-[var(--tc-primary)]"
-                  : "bg-[var(--tc-bg)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]")
-              }
-            >
-              <Filter className="w-3 h-3" />
-              Filtros
-            </button>
-            <button
-              onClick={() => setShowCoberturaModal(true)}
-              title="Comprobar qué alumnos matriculados han recibido su horario por email"
-              className="flex items-center gap-1 px-2 py-1 rounded-lg text-[12px] font-semibold border transition bg-[var(--tc-bg)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]"
-            >
-              <ClipboardList className="w-3 h-3" />
-              Comprobar cobertura
-            </button>
-            {pendientesConEmail.length > 0 && (
-              <button
-                onClick={() => setSeleccionados(new Set(pendientesConEmail.map(a => a.clave)))}
-                title="Selecciona los alumnos que aún no han recibido el horario y ya tienen email"
-                className="flex items-center gap-1 px-2 py-1 rounded-lg text-[12px] font-semibold bg-[var(--tc-info-bg)] text-[var(--tc-info-ink)] border border-[var(--tc-info-border)] hover:bg-[var(--tc-info-bg)] transition"
-              >
-                <ListChecks className="w-3 h-3" />
-                Sel. sin enviar con email ({pendientesConEmail.length})
-              </button>
-            )}
-          </div>
-          {mostrarFiltros && (
-            <div className="flex flex-col gap-1 px-1 py-1.5 rounded-lg bg-[var(--tc-bg-panel)] border border-[var(--tc-border)]">
-              <button
-                onClick={() => setFiltroEnvio(v => v === "todos" ? "enviados" : v === "enviados" ? "pendientes" : "todos")}
-                className={
-                  "flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border transition " +
-                  (filtroEnvio !== "todos"
-                    ? "bg-[var(--tc-success-bg)] text-[var(--tc-success-ink)] border-[var(--tc-success-border)]"
-                    : "bg-[var(--tc-card)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]")
-                }
-              >
-                <Mail className="w-3 h-3" />
-                {filtroEnvio === "todos" ? "Envío: todos" : filtroEnvio === "enviados" ? "Solo enviados" : "Solo pendientes"}
-              </button>
-              <button
-                onClick={() => setFiltroEmail(v => v === "todos" ? "conEmail" : v === "conEmail" ? "sinEmail" : "todos")}
-                className={
-                  "flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border transition " +
-                  (filtroEmail !== "todos"
-                    ? "bg-[var(--tc-warn-bg)] text-[var(--tc-warn-ink)] border-[var(--tc-warn-border)]"
-                    : "bg-[var(--tc-card)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]")
-                }
-              >
-                {filtroEmail === "todos" ? "Email: todos" : filtroEmail === "conEmail" ? "Con email" : "Sin email"}
-              </button>
-              <button
-                onClick={() => setFiltro2Espec(v => !v)}
-                title="Solo alumnos con el mismo nombre y dos instrumentos (dos especialidades)"
-                className={
-                  "flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border transition " +
-                  (filtro2Espec
-                    ? "bg-violet-100 text-violet-700 border-violet-200"
-                    : "bg-[var(--tc-card)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]")
-                }
-              >
-                <ListChecks className="w-3 h-3" />
-                {filtro2Espec ? "2Espec: activo" : "2Espec"}
-              </button>
-            </div>
-          )}
-
-          {/* Nuevos por sustitución de temporales */}
-          {nombresNuevos.size > 0 && (
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <button
-                onClick={() => setSoloNuevos(v => !v)}
-                title="Alumnos matriculados que sustituyeron a un alumno fantasma"
-                className={
-                  "flex items-center gap-1 px-2 py-1 rounded-lg text-[12px] font-semibold border transition " +
-                  (soloNuevos
-                    ? "bg-orange-100 text-orange-700 border-orange-300"
-                    : "bg-[var(--tc-bg)] text-[var(--tc-ink-soft)] border-[var(--tc-border)] hover:text-[var(--tc-ink)]")
-                }
-              >
-                Solo nuevos (sustituciones)
-              </button>
-              {nuevosSinEnviar.length > 0 && (
-                <button
-                  onClick={() => setSeleccionados(new Set(nuevosSinEnviar.map(a => a.clave)))}
-                  title="Selecciona los alumnos nuevos a los que aún no se les ha enviado el horario"
-                  className="flex items-center gap-1 px-2 py-1 rounded-lg text-[12px] font-semibold bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 transition"
-                >
-                  <CheckSquare className="w-3 h-3" />
-                  Sel. nuevos sin enviar ({nuevosSinEnviar.length})
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* Selección + envío */}
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={toggleTodos}
-              className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs text-[var(--tc-ink-soft)] hover:bg-[var(--tc-bg-panel)] transition"
-            >
-              {todosSeleccionados
-                ? <CheckSquare className="w-3.5 h-3.5 text-[var(--tc-primary)]" />
-                : <Square className="w-3.5 h-3.5" />}
-              {todosSeleccionados ? "Quitar todos" : "Sel. todos"}
-            </button>
-            {nSeleccionados > 0 && (
-              <button
-                onClick={() => abrirModalEnvio([...seleccionados])}
-                onMouseEnter={(e) => setTooltipEnvio({ x: e.clientX, y: e.clientY, tipo: 'seleccionados' })}
-                onMouseMove={(e) => setTooltipEnvio(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : prev)}
-                onMouseLeave={() => setTooltipEnvio(null)}
-                className="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--tc-primary-tint)] text-[var(--tc-primary)] text-xs font-medium hover:opacity-80 transition"
-              >
-                <Send className="w-3.5 h-3.5" />
-                Enviar ({nSeleccionados})
-              </button>
-            )}
-          </div>
-
+          <FiltroSegmentado
+            etiqueta="Filtrar alumnado"
+            valor={filtroRevision}
+            onCambiar={setFiltroRevision}
+            opciones={[
+              { id: "todos", texto: "Todos", n: cuentaRevision.todos },
+              { id: "nuevos", texto: "Nuevos", n: cuentaRevision.nuevos, titulo: "Matriculados que sustituyeron a un alumno fantasma" },
+              { id: "dosEspecialidades", texto: "2 especialidades", n: cuentaRevision.dosEspecialidades, titulo: "Mismo alumno con dos instrumentos" },
+              { id: "sinEmail", texto: "Sin email", n: cuentaRevision.sinEmail },
+            ]}
+          />
           {error && (
             <p className="text-[12px] text-[var(--tc-warn-ink)] flex items-start gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" /> {error}
@@ -1080,29 +901,14 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
         <div className="flex-1 overflow-y-auto p-2">
           {alumnosFiltrados.map(a => {
             const activo = a.clave === selectedClave;
-            const estaSeleccionado = seleccionados.has(a.clave);
             const totalMin = horasPorAsignatura(a.clases).reduce((s, x) => s + x.minutos, 0);
             return (
               <div key={a.clave} className="relative group mb-1">
-                <div className="flex items-start gap-1.5">
-                  <button
-                    onClick={() => {
-                      setSeleccionados(prev => {
-                        const s = new Set(prev);
-                        if (s.has(a.clave)) s.delete(a.clave); else s.add(a.clave);
-                        return s;
-                      });
-                    }}
-                    className="mt-2.5 ml-1 shrink-0 text-[var(--tc-ink-mute)] hover:text-[var(--tc-primary)] transition"
-                  >
-                    {estaSeleccionado
-                      ? <CheckSquare className="w-4 h-4 text-[var(--tc-primary)]" />
-                      : <Square className="w-4 h-4" />}
-                  </button>
                   <button
                     onClick={() => setSelectedClave(a.clave)}
+                    aria-current={activo ? "true" : undefined}
                     className={
-                      "flex-1 text-left px-2 py-2 pr-7 rounded-lg transition " +
+                      "w-full text-left px-3 py-2 pr-8 rounded-lg transition " +
                       (activo
                         ? "bg-[var(--tc-primary-tint)]"
                         : "hover:bg-[var(--tc-bg-panel)]")
@@ -1111,15 +917,6 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                     <div className="min-w-0">
                       <div className="text-sm font-medium text-[var(--tc-ink)] leading-snug flex items-center gap-1.5 min-w-0">
                         <span className="truncate min-w-0">{a.nombre || "—"}</span>
-                        {esFantasma(a) && (
-                          <span
-                            title="Plaza fantasma (PDTE.) aún sin matricular"
-                            className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-px rounded-full text-[10px] font-bold border bg-[var(--tc-border)] text-[var(--tc-ink-soft)] border-[var(--tc-border)]"
-                          >
-                            <Ghost className="w-2.5 h-2.5" />
-                            FANTASMA
-                          </span>
-                        )}
                         {enviosPorClave.has(a.clave) && (
                           <span
                             title={`Horario enviado el ${new Date(enviosPorClave.get(a.clave)!).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}`}
@@ -1155,11 +952,11 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                       </div>
                     </div>
                   </button>
-                </div>
                 <button
                   onClick={() => handleEliminarAlumno(a.clave)}
-                  title="Borrar horario de este alumno"
-                  className="absolute top-1/2 -translate-y-1/2 right-1.5 p-1 rounded-md text-[var(--tc-ink-mute)] opacity-0 group-hover:opacity-100 hover:!text-[var(--tc-danger-ink)] hover:bg-[var(--tc-danger-bg)] transition"
+                  title="Quitar de la lista este horario (no borra nada guardado)"
+                  aria-label={`Quitar a ${a.nombre} de la lista`}
+                  className="absolute top-1/2 -translate-y-1/2 right-1.5 p-1 rounded-md text-[var(--tc-ink-mute)] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:!text-[var(--tc-danger-ink)] hover:bg-[var(--tc-danger-bg)] transition"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -1170,53 +967,17 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
             <p className="text-sm text-[var(--tc-ink-mute)] text-center mt-6">Sin resultados.</p>
           )}
         </div>
-
-        {/* Botón Enviar todos */}
-        <div className="p-3 border-t border-[var(--tc-border)] space-y-1.5">
-          <button
-            onClick={() => abrirModalEnvio(carga.alumnos.filter(a => a.email && !esFantasma(a)).map(a => a.clave))}
-            onMouseEnter={(e) => setTooltipEnvio({ x: e.clientX, y: e.clientY, tipo: 'todos' })}
-            onMouseMove={(e) => setTooltipEnvio(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : prev)}
-            onMouseLeave={() => setTooltipEnvio(null)}
-            disabled={alumnosConEmail === 0}
-            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:opacity-90 transition disabled:opacity-40"
-          >
-            <Mail className="w-4 h-4" />
-            Enviar a todos ({alumnosConEmail} con email)
-          </button>
-        </div>
       </div>}
       right={
       <div className="h-full flex flex-col bg-[var(--tc-bg)] overflow-hidden min-h-0">
             {seleccionado ? (
               <>
-                <div className="h-12 shrink-0 border-b border-[var(--tc-border)] bg-[var(--tc-card)] px-5 flex items-center justify-between">
-                  <span className="text-sm font-medium text-[var(--tc-ink)] truncate">
+                <div className="min-h-12 shrink-0 border-b border-[var(--tc-border)] bg-[var(--tc-card)] px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-medium text-[var(--tc-ink)] truncate min-w-0">
                     {seleccionado.nombre} — {buildCursoLabel(seleccionado.ensenanzaCurso, seleccionado.especialidad)}
                   </span>
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)] p-0.5 mr-1">
-                      {([
-                        { id: "notas", label: "Notas" },
-                        { id: "clasico", label: "Clásico" },
-                      ] as const).map((opt) => (
-                        <button
-                          key={opt.id}
-                          onClick={() => cambiarFormato(opt.id)}
-                          title={opt.id === "notas"
-                            ? "Formato de notas adhesivas (hecho a mano)"
-                            : "Formato clásico con logos"}
-                          className={
-                            "px-2.5 py-1 rounded-md text-xs font-medium transition " +
-                            (formato === opt.id
-                              ? "bg-[var(--tc-primary)] text-white"
-                              : "text-[var(--tc-ink-soft)] hover:bg-[var(--tc-bg-panel)]")
-                          }
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
+                    <SelectorFormato formato={formato} onCambiar={cambiarFormato} />
                     <button
                       onClick={() => setCertificadoAbierto(true)}
                       title="Certificado de horario firmado por Secretaría, listo para imprimir"
@@ -1225,30 +986,24 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
                       <Award className="w-4 h-4" />
                       Certificado
                     </button>
-                    <button
-                      onClick={handleImprimirPdf}
-                      disabled={imprimiendo || generandoPdf || descargandoHtml}
-                      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)] text-sm font-medium text-[var(--tc-ink)] hover:bg-[var(--tc-bg-panel)] transition disabled:opacity-60"
-                    >
-                      {imprimiendo ? <Loader2 className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />}
-                      Imprimir
-                    </button>
-                    <button
-                      onClick={handleDescargarPdf}
-                      disabled={generandoPdf || imprimiendo || descargandoHtml}
-                      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)] text-sm font-medium text-[var(--tc-ink)] hover:bg-[var(--tc-bg-panel)] transition disabled:opacity-60"
-                    >
-                      {generandoPdf ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                      Descargar PDF
-                    </button>
-                    <button
-                      onClick={handleDescargarHtml}
-                      disabled={descargandoHtml || generandoPdf || imprimiendo}
-                      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)] text-sm font-medium text-[var(--tc-ink)] hover:bg-[var(--tc-bg-panel)] transition disabled:opacity-60"
-                    >
-                      {descargandoHtml ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileCode2 className="w-4 h-4" />}
-                      Descargar HTML
-                    </button>
+                    {enviarUno && (
+                      <button
+                        onClick={() => abrirModalEnvio([enviarUno.clave])}
+                        title={enviarUno.email ? `Enviar este horario a ${enviarUno.email}` : "Este alumno no tiene email en Local"}
+                        className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)] text-sm font-medium text-[var(--tc-ink)] hover:bg-[var(--tc-bg-panel)] transition"
+                      >
+                        <Send className="w-4 h-4" />
+                        Enviar por email
+                      </button>
+                    )}
+                    <MenuExportar
+                      ocupado={imprimiendo || generandoPdf || descargandoHtml}
+                      acciones={[
+                        { id: "imprimir", texto: "Imprimir", descripcion: "Abre el horario en PDF listo para imprimir", icono: <Printer className="w-4 h-4" />, onClick: handleImprimirPdf },
+                        { id: "pdf", texto: "Guardar PDF", descripcion: "Guarda el horario en PDF en tu equipo", icono: <Download className="w-4 h-4" />, onClick: handleDescargarPdf },
+                        { id: "html", texto: "Guardar HTML", descripcion: "Archivo que se abre en cualquier navegador", icono: <FileCode2 className="w-4 h-4" />, onClick: handleDescargarHtml },
+                      ]}
+                    />
                   </div>
                 </div>
                 <iframe
@@ -1273,9 +1028,31 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
               </div>
             )}
       </div>} />
+      ) : subComunicar === "correos" ? (
+        <CorreosPanel
+          alumnos={alumnosReales}
+          criterios={criteriosFiltro}
+          fechaEnvio={a => enviosPorClave.get(a.clave)}
+          seleccionados={seleccionados}
+          onCambiarSeleccion={setSeleccionados}
+          filtro={filtroCorreos}
+          onCambiarFiltro={setFiltroCorreos}
+          formato={formato}
+          onCambiarFormato={cambiarFormato}
+          cobertura={{ recibidos: reporteCobertura.recibidos, total: reporteCobertura.total - reporteCobertura.fueraRemesa }}
+          onVerCobertura={() => setShowCoberturaModal(true)}
+          onEnviar={abrirModalEnvio}
+          historico={!!historicoActivo}
+          onVolverActual={() => void volverAlActual()}
+          error={error}
+        />
       ) : (
       <div className="flex-1 flex flex-col bg-[var(--tc-bg)] overflow-hidden">
         <ListadosPanel
+          key={subComunicar}
+          modo={subComunicar === "grupos" ? "grupos" : "listados"}
+          chequearAhora={chequeoPendiente}
+          onChequeado={() => setChequeoPendiente(false)}
           alumnos={carga.alumnos}
           anio={anio}
           curso={curso}
@@ -1287,42 +1064,6 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
       </div>
       )}
       </div>
-
-      {/* Tooltip de envío */}
-      {tooltipEnvio && (
-        <div
-          className="fixed z-[9999] pointer-events-none w-56 rounded-xl bg-[var(--tc-ink)] text-white shadow-2xl overflow-hidden"
-          style={{ left: tooltipEnvio.x + 16, top: tooltipEnvio.y + 16 }}
-        >
-          <div className="px-3.5 pt-3 pb-1.5 border-b border-white/10">
-            <p className="text-[12px] font-bold tracking-wide">
-              {tooltipEnvio.tipo === 'seleccionados' ? 'Enviar seleccionados' : 'Enviar a todos'}
-            </p>
-          </div>
-          <div className="px-3.5 py-2.5 space-y-1">
-            {tooltipEnvio.tipo === 'seleccionados' ? (
-              <>
-                <p className="text-[12px] leading-snug opacity-75">
-                  Abre el modal para enviar horarios por email a los {nSeleccionados} alumno{nSeleccionados !== 1 ? 's' : ''} que has seleccionado.
-                </p>
-                <p className="text-[11px] leading-snug opacity-60">
-                  Se excluyen automáticamente los alumnos sin email o plazas fantasma.
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="text-[12px] leading-snug opacity-75">
-                  Envía los horarios por email a todos los {alumnosConEmail} alumno{alumnosConEmail !== 1 ? 's' : ''} con email registrado.
-                </p>
-                <p className="text-[11px] leading-snug opacity-60">
-                  Se excluyen automáticamente las plazas fantasma.
-                </p>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-
 
       {/* Modal de historial de horarios */}
       {showHistorialHorariosModal && (
@@ -1388,49 +1129,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
 
 // ── Subcomponentes ─────────────────────────────────────────────────────────
 
-/** Una pestaña de la fila superior de Horarios (subrayada cuando está activa). */
-function PestanaHorarios({
-  activa,
-  onClick,
-  icono,
-  texto,
-  aviso,
-  avisoTitulo,
-}: {
-  activa: boolean;
-  onClick: () => void;
-  icono: React.ReactNode;
-  texto: string;
-  /** Número del aviso naranja (no se muestra si es 0 o no se indica). */
-  aviso?: number;
-  avisoTitulo?: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={
-        "px-4 flex items-center gap-2 text-sm font-medium border-b-2 transition whitespace-nowrap " +
-        (activa
-          ? "border-[var(--tc-primary)] text-[var(--tc-primary)]"
-          : "border-transparent text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink)] hover:border-[var(--tc-border)]")
-      }
-    >
-      {icono}
-      {texto}
-      {!!aviso && (
-        <span
-          title={avisoTitulo}
-          className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[12px] font-bold"
-          style={{ background: "var(--tc-warn-bg)", color: "var(--tc-warn-ink)", border: "1px solid var(--tc-warn-border)" }}
-        >
-          {aviso}
-        </span>
-      )}
-    </button>
-  );
-}
-
-/** Horarios Individuales y Listados sin ningún horario cargado todavía. */
+/** Revisar y Comunicar sin ningún horario cargado todavía. */
 function SinHorariosCargados({ onIrAExcel }: { onIrAExcel: () => void }) {
   return (
     <div className="flex-1 flex items-center justify-center p-6">
@@ -1448,7 +1147,7 @@ function SinHorariosCargados({ onIrAExcel }: { onIrAExcel: () => void }) {
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--tc-primary)] text-white font-medium text-sm hover:opacity-90 transition"
         >
           <FileSpreadsheet className="w-4 h-4" />
-          Ir a Excel de Horarios
+          Ir a «1 · Preparar»
         </button>
       </div>
     </div>
@@ -1459,82 +1158,6 @@ function SinHorariosCargados({ onIrAExcel }: { onIrAExcel: () => void }) {
  * Panel de listados de alumnado agrupados por Asignatura → Curso → Grupo/Aula/Profesor.
  * Vista previa en pantalla + exportación a HTML autónomo e impresión.
  */
-/** Modal previo: elige entre imprimir o guardar en disco (sin selección de asignaturas). */
-function ModalElegirAccion({
-  onImprimir,
-  onGuardar,
-  onCancelar,
-}: {
-  onImprimir: () => Promise<void>;
-  onGuardar: () => Promise<void>;
-  onCancelar: () => void;
-}) {
-  const [procesando, setProcesando] = useState(false);
-
-  async function handle(fn: () => Promise<void>) {
-    setProcesando(true);
-    try { await fn(); } finally { setProcesando(false); }
-  }
-
-  return (
-    <div
-      className="fixed inset-0 z-[300] flex items-center justify-center p-4"
-      style={{ background: "rgba(45,36,29,.5)", backdropFilter: "blur(3px)" }}
-      onClick={() => !procesando && onCancelar()}
-    >
-      <div
-        className="w-full max-w-xs rounded-2xl overflow-hidden flex flex-col"
-        style={{ background: "var(--tc-card)", border: "1px solid var(--tc-border)", boxShadow: "0 16px 48px -12px rgba(45,36,29,.35)" }}
-        onClick={e => e.stopPropagation()}
-      >
-        <div className="px-5 py-4" style={{ borderBottom: "1px solid var(--tc-border-soft)" }}>
-          <h2 className="text-sm font-semibold" style={{ color: "var(--tc-ink)" }}>¿Cómo quieres exportar el listado?</h2>
-          <p className="text-[12px] mt-0.5" style={{ color: "var(--tc-ink-mute)" }}>Se usarán las opciones activas en este momento</p>
-        </div>
-        <div className="px-5 py-4 flex flex-col gap-3">
-          <button
-            type="button"
-            disabled={procesando}
-            onClick={() => void handle(onImprimir)}
-            className="flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition hover:bg-[var(--tc-bg-panel)] disabled:opacity-50"
-            style={{ borderColor: "var(--tc-border)", color: "var(--tc-ink)" }}
-          >
-            <Printer className="w-5 h-5 shrink-0" style={{ color: "var(--tc-primary)" }} />
-            <div>
-              <div className="text-sm font-semibold">Imprimir</div>
-              <div className="text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>Abre el diálogo de impresión del sistema operativo</div>
-            </div>
-          </button>
-          <button
-            type="button"
-            disabled={procesando}
-            onClick={() => void handle(onGuardar)}
-            className="flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition hover:bg-[var(--tc-bg-panel)] disabled:opacity-50"
-            style={{ borderColor: "var(--tc-border)", color: "var(--tc-ink)" }}
-          >
-            <FileCode2 className="w-5 h-5 shrink-0" style={{ color: "var(--tc-primary)" }} />
-            <div>
-              <div className="text-sm font-semibold">Guardar en disco</div>
-              <div className="text-[12px]" style={{ color: "var(--tc-ink-mute)" }}>Guarda el listado como archivo HTML en tu equipo</div>
-            </div>
-          </button>
-        </div>
-        <div className="px-5 pb-4 flex justify-end">
-          <button
-            type="button"
-            disabled={procesando}
-            onClick={onCancelar}
-            className="px-3.5 py-1.5 rounded-lg text-sm disabled:opacity-40"
-            style={{ color: "var(--tc-ink-soft)" }}
-          >
-            Cancelar
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** Modal de exportación HTML: selección de asignaturas a incluir. */
 function ModalExportarListado({
   todasAsignaturas,
@@ -1770,6 +1393,9 @@ function AgrupDropdown({
 }
 
 function ListadosPanel({
+  modo,
+  chequearAhora = false,
+  onChequeado,
   alumnos,
   anio,
   curso,
@@ -1778,6 +1404,11 @@ function ListadosPanel({
   idxAnulados,
   onRecargar,
 }: {
+  /** «Listados por asignatura» (Alumnado / Profesorado) o «Documento de grupos». */
+  modo: "listados" | "grupos";
+  /** Lanza el chequeo de integridad en cuanto el documento esté listo (menú «Comprobar»). */
+  chequearAhora?: boolean;
+  onChequeado?: () => void;
   alumnos: HorarioAlumno[];
   anio: string;
   curso: string;
@@ -1796,9 +1427,8 @@ function ListadosPanel({
   /** Re-leer el Excel del curso y regenerar el documento. */
   onRecargar?: () => void | Promise<void>;
 }) {
-  const [version, setVersion] = useState<VersionListado | "documento">("alumnos");
+  const [version, setVersion] = useState<VersionListado | "documento">(modo === "grupos" ? "documento" : "alumnos");
   const [nivelesAgrupacion, setNivelesAgrupacion] = useState<NivelAgrupacion[]>(["asignatura", "curso"]);
-  const [modalElegir, setModalElegir] = useState(false);
   const [modalAccion, setModalAccion] = useState<"html" | null>(null);
   const [tooltip, setTooltip] = useState<{ title: string; lines: string[]; x: number; y: number } | null>(null);
 
@@ -1984,6 +1614,15 @@ function ListadosPanel({
     });
   }
 
+  // Chequeo pedido desde el menú «Comprobar»: se lanza en cuanto el documento
+  // está listo y se avisa para que no se repita.
+  useEffect(() => {
+    if (!chequearAhora || version !== "documento" || !docHtml || docEntries.length === 0) return;
+    onChequeado?.();
+    docChequear();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chequearAhora, version, docHtml, docEntries]);
+
   // Asignaturas únicas presentes en los datos cargados
   const todasAsignaturas = useMemo(() => listarAsignaturasUnicas(alumnos), [alumnos]);
 
@@ -2084,60 +1723,46 @@ function ListadosPanel({
       {/* ── Barra superior ────────────────────────────────────────────────── */}
       <div className="shrink-0 border-b border-[var(--tc-border)] bg-[var(--tc-card)] px-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="text-sm font-medium text-[var(--tc-ink)] whitespace-nowrap">
-            Listados por asignatura
-          </span>
-
-          {/* Conmutador de versión */}
-          <div className="flex items-center bg-[var(--tc-bg-panel)] rounded-lg p-0.5">
-            <button
-              onClick={() => setVersion("alumnos")}
-              {...tip("Vista Alumnado", ["Nombre completo + Especialidad para publicar al alumnado."])}
-              className={
-                "px-2.5 py-1 text-[12px] font-semibold rounded-md transition " +
-                (version === "alumnos"
-                  ? "bg-[var(--tc-card)] text-[var(--tc-primary)] shadow-sm"
-                  : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink-soft)]")
-              }
-            >
-              Alumnado
-            </button>
-            <button
-              onClick={() => setVersion("profesores")}
-              {...tip("Vista Profesorado", ["Añade Email y Teléfono del alumno. Uso interno del profesorado."])}
-              className={
-                "px-2.5 py-1 text-[12px] font-semibold rounded-md transition " +
-                (version === "profesores"
-                  ? "bg-[var(--tc-card)] text-[var(--tc-primary)] shadow-sm"
-                  : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink-soft)]")
-              }
-            >
-              Profesorado
-            </button>
-            <button
-              onClick={() => setVersion("documento")}
-              {...tip("Grupos", [
-                "Documento paginado tipo «Horarios grupales» para publicar: portada, índice con páginas y una tabla por grupo.",
-                docEntriesFuenteEtiqueta
-                  ? `Se está generando con: ${docEntriesFuenteEtiqueta}.`
-                  : "Se genera con los datos del almacén de horarios de este curso.",
-              ])}
-              className={
-                "px-2.5 py-1 text-[12px] font-semibold rounded-md transition inline-flex items-center gap-1 " +
-                (version === "documento"
-                  ? "bg-[var(--tc-card)] text-[var(--tc-primary)] shadow-sm"
-                  : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink-soft])")
-              }
-            >
-              <FileText className="w-3 h-3" />
-              Grupos
-            </button>
-          </div>
+          {modo === "listados" ? (
+            /* Para quién es el listado */
+            <div role="group" aria-label="Para quién es el listado" className="flex items-center bg-[var(--tc-bg-panel)] rounded-lg p-0.5">
+              <button
+                onClick={() => setVersion("alumnos")}
+                aria-pressed={version === "alumnos"}
+                {...tip("Para el alumnado", ["Nombre completo + Especialidad, para publicar."])}
+                className={
+                  "px-2.5 py-1 text-[12px] font-semibold rounded-md transition " +
+                  (version === "alumnos"
+                    ? "bg-[var(--tc-card)] text-[var(--tc-primary)] shadow-sm"
+                    : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink-soft)]")
+                }
+              >
+                Para el alumnado
+              </button>
+              <button
+                onClick={() => setVersion("profesores")}
+                aria-pressed={version === "profesores"}
+                {...tip("Para el profesorado", ["Añade email y teléfono del alumno. Uso interno."])}
+                className={
+                  "px-2.5 py-1 text-[12px] font-semibold rounded-md transition " +
+                  (version === "profesores"
+                    ? "bg-[var(--tc-card)] text-[var(--tc-primary)] shadow-sm"
+                    : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink-soft)]")
+                }
+              >
+                Para el profesorado
+              </button>
+            </div>
+          ) : (
+            <span className="text-[12px] text-[var(--tc-ink-mute)]">
+              Portada, índice con páginas y una tabla por grupo, listo para publicar.
+            </span>
+          )}
 
           {docEntriesFuenteEtiqueta && version === "documento" && (
             <span
               className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[var(--tc-warn-bg)] border border-[var(--tc-warn-border)] text-[var(--tc-warn-ink)] text-[11px] font-semibold"
-              title={`El PDF se está generando con los datos de: ${docEntriesFuenteEtiqueta}. Vuelve a la carga actual desde «Historial de horarios» si quieres usar los datos del almacén.`}
+              title={`El PDF se está generando con los datos de: ${docEntriesFuenteEtiqueta}. Vuelve a la carga actual con el botón de arriba a la derecha si quieres usar los datos del almacén.`}
             >
               <History className="w-3 h-3 shrink-0" />
               <span className="truncate max-w-[280px]">Fuente: {docEntriesFuenteEtiqueta}</span>
@@ -2149,35 +1774,23 @@ function ListadosPanel({
           )}
         </div>
 
-        {version !== "documento" && (
-          /* Control de agrupación — botón compacto + dropdown */
-          <AgrupDropdown
-            niveles={nivelesAgrupacion}
-            onMover={moverNivel}
-            onToggle={toggleNivel}
-            onReset={() => setNivelesAgrupacion(["asignatura", "curso"])}
-          />
-        )}
-
         {version !== "documento" ? (
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => setModalElegir(true)}
-              {...tip("Imprimir listado", ["Imprime en formato compacto lo que se ve en la vista previa: filtros, agrupación y asignaturas activas.", "Desde el diálogo de impresión puedes imprimir en papel o elegir «Guardar como PDF»."])}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)] text-sm font-medium text-[var(--tc-ink)] hover:bg-[var(--tc-bg-panel)] transition"
-            >
-              <Printer className="w-4 h-4" />
-              Imprimir
-            </button>
-
-            <button
-              onClick={() => setModalAccion("html")}
-              {...tip("Generar HTML", ["Elige asignaturas y guarda el listado como archivo .html autónomo.", "Puedes abrirlo en cualquier navegador o compartirlo sin la app."])}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[var(--tc-primary)] text-white text-sm font-medium hover:opacity-90 transition"
-            >
-              <FileCode2 className="w-4 h-4" />
-              Generar HTML
-            </button>
+            <AgrupDropdown
+              niveles={nivelesAgrupacion}
+              onMover={moverNivel}
+              onToggle={toggleNivel}
+              onReset={() => setNivelesAgrupacion(["asignatura", "curso"])}
+            />
+            <MenuExportar
+              principal
+              acciones={[
+                { id: "imprimir", texto: "Imprimir", descripcion: "Lo que se ve en la vista previa (filtros, agrupación y asignaturas activas). Desde el diálogo también puedes guardarlo como PDF.", icono: <Printer className="w-4 h-4" />, onClick: () => ejecutarImprimir(undefined) },
+                { id: "pdf", texto: "PDF de lo que se ve", descripcion: "PDF compacto, abierto para imprimir o guardar", icono: <Download className="w-4 h-4" />, onClick: () => generarPdfListadoRef.current() },
+                { id: "html", texto: "Guardar HTML completo", descripcion: "Archivo autónomo para abrir en cualquier navegador o compartir sin la app", icono: <FileCode2 className="w-4 h-4" />, onClick: () => ejecutarExportar(undefined) },
+                { id: "html-asig", texto: "Guardar HTML eligiendo asignaturas…", descripcion: "Primero eliges qué asignaturas incluir", icono: <ListChecks className="w-4 h-4" />, onClick: () => setModalAccion("html") },
+              ]}
+            />
           </div>
         ) : (
           <div className="flex items-center gap-2 shrink-0">
@@ -2221,25 +1834,14 @@ function ListadosPanel({
               </button>
             )}
 
-            <button
-              onClick={() => void docImprimirPdf()}
-              disabled={docProcesando || docEntries.length === 0}
-              {...tip("Imprimir documento", ["Genera el PDF apaisado y lo abre listo para imprimir."])}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-bg)] text-sm font-medium text-[var(--tc-ink)] hover:bg-[var(--tc-bg-panel)] transition disabled:opacity-50"
-            >
-              {docProcesando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />}
-              Imprimir
-            </button>
-
-            <button
-              onClick={() => void docGuardarPdf()}
-              disabled={docProcesando || docEntries.length === 0}
-              {...tip("Guardar PDF", ["Genera el documento PDF apaisado y lo guarda en tu equipo."])}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[var(--tc-primary)] text-white text-sm font-medium hover:opacity-90 transition disabled:opacity-50"
-            >
-              {docProcesando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-              Guardar PDF
-            </button>
+            <MenuExportar
+              principal
+              ocupado={docProcesando}
+              acciones={[
+                { id: "imprimir", texto: "Imprimir", descripcion: "Genera el PDF apaisado y lo abre listo para imprimir", icono: <Printer className="w-4 h-4" />, onClick: docImprimirPdf, deshabilitada: docEntries.length === 0 },
+                { id: "pdf", texto: "Guardar PDF", descripcion: "Genera el PDF apaisado y lo guarda en tu equipo", icono: <Download className="w-4 h-4" />, onClick: docGuardarPdf, deshabilitada: docEntries.length === 0 },
+              ]}
+            />
           </div>
         )}
       </div>
@@ -2292,15 +1894,6 @@ function ListadosPanel({
         >
           Documento regenerado
         </div>
-      )}
-
-      {/* ── Modal: elegir imprimir o guardar (sin selección de asignaturas) ─ */}
-      {modalElegir && (
-        <ModalElegirAccion
-          onImprimir={async () => { await ejecutarImprimir(undefined); setModalElegir(false); }}
-          onGuardar={async () => { await ejecutarExportar(undefined); setModalElegir(false); }}
-          onCancelar={() => setModalElegir(false)}
-        />
       )}
 
       {/* ── Modal de exportación HTML (selector de asignaturas) ───────────── */}
@@ -2358,6 +1951,74 @@ const ESTADO_COBERTURA_META: Record<EstadoCobertura, { label: string; color: str
     desc: "Solo está matriculado en asignaturas que NO forman parte de esta remesa de horarios, así que es normal que no tenga horario que enviar. No cuenta como pendiente ni como fallo.",
   },
 };
+
+/**
+ * Franja de «4 · Seguimiento»: cuántas matrículas han recibido su horario y qué
+ * falta, con atajos a «Comunicar › Correos» ya filtrado y al informe completo.
+ */
+function ResumenCobertura({
+  reporte,
+  nuevosSinEnviar,
+  onVerDetalle,
+  onIrACorreos,
+}: {
+  reporte: ReporteCobertura;
+  nuevosSinEnviar: number;
+  onVerDetalle: () => void;
+  onIrACorreos: (filtro: FiltroCorreos) => void;
+}) {
+  const esperados = reporte.total - reporte.fueraRemesa;
+  const pct = esperados > 0 ? Math.round((reporte.recibidos / esperados) * 100) : 0;
+  const tarjetas: { texto: string; n: number; tono: string; accion?: { texto: string; onClick: () => void } }[] = [
+    { texto: "Recibido", n: reporte.recibidos, tono: "success" },
+    { texto: "Pendiente de enviar", n: reporte.pendientes, tono: "info", accion: reporte.pendientes > 0 ? { texto: "Enviar", onClick: () => onIrACorreos("pendientes") } : undefined },
+    { texto: "Sin email", n: reporte.sinEmail, tono: "warn" },
+    { texto: "No están en la carga", n: reporte.noEnCarga, tono: "danger", accion: reporte.noEnCarga > 0 ? { texto: "Ver", onClick: onVerDetalle } : undefined },
+    { texto: "Nuevos sin enviar", n: nuevosSinEnviar, tono: "warn", accion: nuevosSinEnviar > 0 ? { texto: "Enviar", onClick: () => onIrACorreos("nuevos") } : undefined },
+  ];
+  return (
+    <section aria-label="Cobertura de envíos" className="shrink-0 border-b border-[var(--tc-border)] bg-[var(--tc-card)] px-5 py-3">
+      <div className="flex items-center gap-3 mb-2">
+        <h2 className="text-sm font-semibold text-[var(--tc-ink)]">Cobertura</h2>
+        <span className="text-[13px] text-[var(--tc-ink-soft)]">
+          {reporte.recibidos} de {esperados} matrículas tienen su horario enviado ({pct} %)
+        </span>
+        <button
+          type="button"
+          onClick={onVerDetalle}
+          className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--tc-border)] text-[13px] font-medium text-[var(--tc-ink)] hover:bg-[var(--tc-bg-panel)] transition"
+        >
+          <ClipboardList className="w-4 h-4" />
+          Ver informe completo
+        </button>
+      </div>
+      <div className="grid gap-2 grid-cols-2 md:grid-cols-5">
+        {tarjetas.map(t => (
+          <div
+            key={t.texto}
+            className="rounded-lg px-3 py-2 border flex items-center gap-2"
+            style={{ background: `var(--tc-${t.tono}-bg)`, borderColor: `var(--tc-${t.tono}-border)`, color: `var(--tc-${t.tono}-ink)` }}
+          >
+            <span className="min-w-0">
+              <span className="block text-lg font-semibold tabular-nums leading-tight">{t.n}</span>
+              <span className="block text-[12px] leading-tight">{t.texto}</span>
+            </span>
+            {t.accion && (
+              <button
+                type="button"
+                onClick={t.accion.onClick}
+                className="ml-auto shrink-0 px-2 py-0.5 rounded-md text-[12px] font-semibold border bg-[var(--tc-card)] hover:opacity-80"
+                style={{ borderColor: `var(--tc-${t.tono}-border)` }}
+              >
+                {t.accion.texto}
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 /**
  * Modal "Comprobar cobertura": informe que cruza las matrículas reales contra el

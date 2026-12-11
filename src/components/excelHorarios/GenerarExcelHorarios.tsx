@@ -17,6 +17,32 @@ import { useAsistenteTemporales } from "../../hooks/useAsistenteTemporales";
 import { CabeceraApartado, MensajeError, MensajeOk } from "./Comunes";
 
 /**
+ * Comprobación de huérfanas (solo lectura): reproduce las filas que generaría el
+ * Excel (incluida la sustitución fantasma → real, sobre una copia local sin
+ * guardar) y devuelve las clases con horario guardado que se quedarían fuera.
+ * La usan el apartado 2 y el menú «Comprobar» de Horarios.
+ */
+export async function calcularHuerfanas(curso: string, matriculas: MatriculaLocal[]): Promise<HuerfanaAlmacen[]> {
+  const storeData: HorariosCursoData = await window.adminAPI.horarios.data.obtener(curso);
+  const conExcel = storeData.entries.length > 0;
+  const cambios = new Map<string, Partial<MatriculaLocal>>();
+  for (const p of planSustituciones(matriculas)) {
+    cambios.set(p.temporal.localId, {
+      temporalEstado: "sustituido",
+      sustituidoPorLocalId: p.real.localId,
+    });
+  }
+  const matriculasGen = matriculas.map((m) =>
+    cambios.has(m.localId) ? { ...m, ...cambios.get(m.localId) } : m,
+  );
+  const filas = filasAsignaturaLocales(
+    matriculasGen,
+    conExcel ? fantasmaTieneHorario(storeData.entries) : undefined,
+  );
+  return detectarHuerfanasAlmacen(filas, storeData.entries, matriculasGen);
+}
+
+/**
  * Apartado «2 · Generar el Excel» de Horarios → Excel de Horarios.
  *
  * Generar por primera vez y actualizar son la MISMA operación: siempre se
@@ -51,30 +77,10 @@ export function GenerarExcelHorarios({
   const [huerfanas, setHuerfanas] = useState<HuerfanaAlmacen[] | null>(null);
   const [comprobando, setComprobando] = useState(false);
 
-  // Comprobación de huérfanas read-only: reproduce las filas que generaría el
-  // Excel (incluida la sustitución fantasma → real, sobre una copia local sin
-  // persistir) y detecta lo que se quedaría fuera.
   const handleComprobarHuerfanas = async () => {
     setComprobando(true);
     try {
-      const storeData: HorariosCursoData = await window.adminAPI.horarios.data.obtener(curso);
-      const conExcel = storeData.entries.length > 0;
-      const parejas = planSustituciones(matriculas);
-      const cambios = new Map<string, Partial<MatriculaLocal>>();
-      for (const p of parejas) {
-        cambios.set(p.temporal.localId, {
-          temporalEstado: "sustituido",
-          sustituidoPorLocalId: p.real.localId,
-        });
-      }
-      const matriculasGen = matriculas.map((m) =>
-        cambios.has(m.localId) ? { ...m, ...cambios.get(m.localId) } : m,
-      );
-      const filas = filasAsignaturaLocales(
-        matriculasGen,
-        conExcel ? fantasmaTieneHorario(storeData.entries) : undefined,
-      );
-      setHuerfanas(detectarHuerfanasAlmacen(filas, storeData.entries, matriculasGen));
+      setHuerfanas(await calcularHuerfanas(curso, matriculas));
     } finally {
       setComprobando(false);
     }
@@ -151,7 +157,7 @@ export function GenerarExcelHorarios({
 }
 
 /** Ventana de aviso: clases guardadas con horario que NO entrarían en el Excel. */
-function ModalHuerfanas({
+export function ModalHuerfanas({
   huerfanas,
   onClose,
 }: {

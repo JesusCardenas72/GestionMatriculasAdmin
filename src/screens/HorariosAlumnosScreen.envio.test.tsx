@@ -87,45 +87,71 @@ beforeEach(() => {
   };
 });
 
-/**
- * Sin horarios guardados la pantalla empieza en «Excel de Horarios»: se carga el
- * Excel desde su apartado 3 y luego se pasa a «Horarios Individuales».
- */
-async function cargar() {
+/** Pinta la pantalla y espera a que termine la carga inicial. */
+function pintar() {
   render(
     <EscenarioHorarioProvider>
       <HorariosAlumnosScreen config={{ urlEnviarEmail: "https://flow" } as never} />
     </EscenarioHorarioProvider>,
   );
+}
+
+/** Botón de una fase de la barra superior (su nombre empieza por el de la fase). */
+const fase = (nombre: string) => screen.findByRole("button", { name: new RegExp(`^${nombre}`) });
+
+/**
+ * Sin horarios guardados la pantalla empieza en «1 · Preparar»: se carga el
+ * Excel desde su apartado 3 y luego se pasa a la fase indicada.
+ */
+async function cargar(destino: "Revisar" | "Comunicar") {
+  pintar();
   const btn = await screen.findByRole("button", { name: /Cargar Excel de horarios/i });
   await userEvent.click(btn);
   await screen.findByText(/^Cargado «horarios\.xlsx»/);
-  await userEvent.click(screen.getByRole("button", { name: "Horarios Individuales" }));
+  await userEvent.click(await fase(destino));
 }
 
-describe("Horarios — pestañas", () => {
-  it("sin horarios guardados empieza en Excel de Horarios y los historiales están a la vista", async () => {
-    render(
-      <EscenarioHorarioProvider>
-        <HorariosAlumnosScreen config={{ urlEnviarEmail: "https://flow" } as never} />
-      </EscenarioHorarioProvider>,
-    );
+describe("Horarios — fases", () => {
+  it("sin horarios guardados empieza en Preparar, con las cuatro fases y el selector de carga", async () => {
+    pintar();
     expect(await screen.findByRole("heading", { name: "Alumnado fantasma" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Historial de horarios/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Historial de envíos/ })).toBeInTheDocument();
-    // «Cargar otro Excel» ya no existe en la lista de alumnos.
+    for (const f of ["Preparar", "Revisar", "Comunicar", "Seguimiento"]) expect(await fase(f)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Sin horarios cargados · Historial/ })).toBeInTheDocument();
     expect(screen.queryByText(/Cargar otro Excel/i)).not.toBeInTheDocument();
   });
 
-  it("Horarios Individuales sin horarios invita a ir a Excel de Horarios", async () => {
-    render(
-      <EscenarioHorarioProvider>
-        <HorariosAlumnosScreen config={{ urlEnviarEmail: "https://flow" } as never} />
-      </EscenarioHorarioProvider>,
-    );
-    await userEvent.click(await screen.findByRole("button", { name: "Horarios Individuales" }));
-    await userEvent.click(screen.getByRole("button", { name: /Ir a Excel de Horarios/ }));
+  it("«Comprobar» reúne las cuatro comprobaciones; sin horarios, cobertura e integridad no se pueden usar", async () => {
+    pintar();
+    await userEvent.click(await screen.findByRole("button", { name: "Comprobar" }));
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map(i => i.textContent)).toEqual([
+      expect.stringContaining("Coherencia Local ↔ Horario"),
+      expect.stringContaining("Clases que se quedarían fuera del Excel"),
+      expect.stringContaining("Cobertura de envíos"),
+      expect.stringContaining("Integridad del documento de grupos"),
+    ]);
+    expect(items[2]).toBeDisabled();
+    expect(items[3]).toBeDisabled();
+  });
+
+  it("«Comprobar › Cobertura de envíos» abre el informe cuando hay horarios", async () => {
+    await cargar("Revisar");
+    await userEvent.click(await screen.findByRole("button", { name: "Comprobar" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: /Cobertura de envíos/ }));
+    expect(await screen.findByText(/matrículas reales \(no anuladas\)/)).toBeInTheDocument();
+  });
+
+  it("Revisar sin horarios invita a ir a Preparar", async () => {
+    pintar();
+    await userEvent.click(await fase("Revisar"));
+    await userEvent.click(screen.getByRole("button", { name: /Ir a «1 · Preparar»/ }));
     expect(await screen.findByRole("heading", { name: "Alumnado fantasma" })).toBeInTheDocument();
+  });
+
+  it("Seguimiento muestra el historial de envíos", async () => {
+    pintar();
+    await userEvent.click(await fase("Seguimiento"));
+    expect((await screen.findAllByText("1ª ronda")).length).toBeGreaterThan(0);
   });
 });
 
@@ -142,51 +168,54 @@ function ultimoEnvio(): { destinatarios: unknown[] } {
   return JSON.parse(abrir.mock.calls[abrir.mock.calls.length - 1][0]);
 }
 
-describe("Horarios Individuales — envío y filtros", () => {
-  it("oculta las plazas fantasma y marca el estado de envío del alumnado real", async () => {
-    await cargar();
+describe("Revisar", () => {
+  it("solo lista alumnado real y marca el estado de envío", async () => {
+    await cargar("Revisar");
+    expect(await screen.findByText("García, Ana")).toBeInTheDocument();
     // Beto recibió correo el 1 jun → marca "Enviado" (prueba que el histórico se cruza)
     expect(await screen.findByTitle(/Horario enviado el/i)).toBeInTheDocument();
-    // La plaza fantasma pendiente (PDTE.) NO aparece en Horarios Individuales.
+    // La plaza fantasma pendiente (PDTE.) nunca aparece, sin necesidad de filtros.
     expect(screen.queryByText(/PDTE\. 1/i)).not.toBeInTheDocument();
     expect(screen.queryByTitle(/Plaza fantasma/i)).not.toBeInTheDocument();
   });
 
-  it("«Enviar a todos» excluye fantasmas y alumnos sin email (Ana + Beto + Diana)", async () => {
-    await cargar();
-    // alumnosConEmail = Ana + Beto + Diana = 3 (Carlos sin email, PDTE fantasma pendiente)
-    const enviarTodos = await screen.findByText(/Enviar a todos \(3 con email\)/i);
-    await userEvent.click(enviarTodos);
-    // El envío abre la ventana nativa con los 3 destinatarios ya filtrados
-    // (sin fantasma ni sin-email).
-    expect(ultimoEnvio().destinatarios).toHaveLength(3);
-  });
-
   it("la tarjeta de un fantasma _Temp ya sustituido recoge el email del alumno real", async () => {
-    await cargar();
+    await cargar("Revisar");
     // El horario sigue cargado como "Soto_Temp, Diana_Temp" pero debe mostrar el
     // email de la matrícula real (Diana Soto), nunca tratarse como fantasma.
     expect(await screen.findByText("diana@example.com")).toBeInTheDocument();
   });
 
-  it("«Sel. sin enviar con email» reenvía solo a quien falta y ya tiene email (Ana + Diana)", async () => {
-    await cargar();
+  it("los filtros están a la vista con su número", async () => {
+    await cargar("Revisar");
+    const sinEmail = await screen.findByRole("button", { name: /^Sin email 1$/ });
+    await userEvent.click(sinEmail);
+    expect(sinEmail).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Ruiz, Carlos")).toBeInTheDocument();
+    expect(screen.queryByText("García, Ana")).not.toBeInTheDocument();
+  });
+});
+
+describe("Comunicar › Correos", () => {
+  it("«Enviar a todos con email» excluye fantasmas y alumnos sin email (Ana + Beto + Diana)", async () => {
+    await cargar("Comunicar");
+    await userEvent.click(await screen.findByRole("button", { name: /Enviar a todos con email \(3\)/ }));
+    expect(ultimoEnvio().destinatarios).toHaveLength(3);
+  });
+
+  it("«Pendientes con email» marca solo a quien falta y ya tiene email (Ana + Diana)", async () => {
+    await cargar("Comunicar");
     // Esperamos a que el histórico esté cruzado (Beto marcado como enviado)
     await screen.findByTitle(/Horario enviado el/i);
-    // Botón dedicado: selecciona pendientes con email (Ana y Diana; no Beto ya
-    // enviado, no Carlos sin email, no PDTE fantasma pendiente)
-    const sel = await screen.findByTitle(/aún no han recibido el horario y ya tienen email/i);
-    await userEvent.click(sel);
-    // Lanzamos el envío de la selección: la ventana nativa recibe 2 destinatarios.
-    await userEvent.click(await screen.findByText(/^Enviar \(/));
+    await userEvent.click(await screen.findByTitle(/aún no han recibido el horario y ya tienen email/i));
+    await userEvent.click(await screen.findByRole("button", { name: /^Enviar a 2 alumnos/ }));
     expect(ultimoEnvio().destinatarios).toHaveLength(2);
   });
 
-  it("Horarios Individuales solo lista alumnado real (sin plazas fantasma)", async () => {
-    await cargar();
-    // El alumnado real sí aparece…
-    expect(await screen.findByText("García, Ana")).toBeInTheDocument();
-    // …pero la plaza fantasma pendiente nunca, sin necesidad de ningún filtro.
+  it("la plaza fantasma no aparece entre los destinatarios", async () => {
+    await cargar("Comunicar");
+    expect(await screen.findByRole("checkbox", { name: "García, Ana" })).toBeInTheDocument();
     expect(screen.queryByText(/PDTE\. 1/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Pendientes 2$/ })).toBeInTheDocument();
   });
 });

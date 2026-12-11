@@ -36,7 +36,7 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
           {/* Introducción */}
           <div className="rounded-lg bg-[var(--tc-info-bg)] border border-[var(--tc-info-border)] p-4">
             <p className="text-[13px] text-[var(--tc-info-ink)] leading-relaxed">
-              <strong>Para qué sirve esta guía:</strong> el proceso de alumnos fantasma se usa una vez al año, durante la matriculación. Aquí está todo el flujo de principio a fin. Todo se hace en <strong>Horarios → Excel de Horarios</strong>, cuyos apartados van numerados en el orden en que se trabaja.
+              <strong>Para qué sirve esta guía:</strong> el proceso de alumnos fantasma se usa una vez al año, durante la matriculación. Aquí está todo el flujo de principio a fin. Todo se hace en <strong>Horarios → 1 · Preparar</strong>, cuyos apartados van numerados en el orden en que se trabaja.
             </p>
           </div>
 
@@ -124,7 +124,7 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
             onClick={() => toggleSeccion(3)}
           >
             <ol className="list-decimal list-inside text-[13px] text-[var(--tc-ink-soft)] space-y-1 mb-3">
-              <li>En <strong>Horarios → Excel de Horarios</strong>, apartado <strong>2 · Generar el Excel</strong>, pulsa <strong>«Generar Excel»</strong> (o <strong>«Generar Excel actualizado»</strong> si ya hay horarios cargados: es lo mismo)</li>
+              <li>En <strong>Horarios → 1 · Preparar</strong>, apartado <strong>2 · Generar el Excel</strong>, pulsa <strong>«Generar Excel»</strong> (o <strong>«Generar Excel actualizado»</strong> si ya hay horarios cargados: es lo mismo)</li>
               <li>Elige un informe guardado <strong>«Por asignaturas»</strong> y comprueba que está cargada la lista de profesorado (pestaña <strong>Profesorado</strong>)</li>
             </ol>
             <div className="rounded bg-orange-50 border border-orange-200 p-2 text-[12px] text-orange-900 mb-2">
@@ -166,7 +166,7 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
             onClick={() => toggleSeccion(5)}
           >
             <p className="text-[13px] text-[var(--tc-ink-soft)] mb-2">
-              Cuando los profesores te devuelvan el Excel relleno, cárgalo en <strong>Horarios → Excel de Horarios</strong>, apartado <strong>3 · Cargar el Excel relleno</strong>, con <strong>«Cargar Excel de horarios»</strong>. Sus horarios pasan a ser los guardados; lo anterior queda en el historial.
+              Cuando los profesores te devuelvan el Excel relleno, cárgalo en <strong>Horarios → 1 · Preparar</strong>, apartado <strong>3 · Cargar el Excel relleno</strong>, con <strong>«Cargar Excel de horarios»</strong>. Sus horarios pasan a ser los guardados; lo anterior queda en el historial.
             </p>
             <ul className="list-disc list-inside text-[13px] text-[var(--tc-ink-soft)] space-y-1">
               <li>Todas las cargas quedan en el <strong>Historial de horarios</strong> (botón a la derecha de las pestañas de Horarios), con su nombre (editable), día, hora y resumen de cambios. Ponle nombre para saber qué asignaturas llevaba cada carga.</li>
@@ -174,7 +174,7 @@ export function GuiaAlumnosTemporalesModal({ onCerrar, onSaberMas }: { onCerrar:
               <li>Puedes repetir el ciclo: cada nuevo Excel relleno se añade al historial sin borrar lo anterior.</li>
             </ul>
             <div className="rounded bg-[var(--tc-info-bg)] border border-[var(--tc-info-border)] p-2 text-[12px] text-[var(--tc-info-ink)] mt-3">
-              El envío de horarios por email se hace desde <strong>Horarios → Horarios Individuales</strong> (etiquetas <strong>NUEVO</strong> y <strong>FANTASMA</strong>, filtros y selección por grupo).
+              El envío de horarios por email se hace desde <strong>Horarios → 3 · Comunicar → Correos</strong> (filtros <strong>Pendientes</strong> y <strong>Nuevos</strong>, y el atajo «Nuevos sin enviar»).
             </div>
           </Seccion>
 
