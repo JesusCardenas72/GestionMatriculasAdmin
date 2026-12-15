@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta Centro de Ayuda</title>
+<meta name="claude:search" content="Maqueta interactiva de la ventana Centro de Ayuda de una aplicación de gestión de matrículas. Tiene índice por zonas, buscador por intenciones, artículos con insignias de efecto, pasos con casillas, esquemas con puntos numerados, diagrama clicable, autoevaluación y un recorrido guiado simulado. Aspecto de aplicación de escritorio en tonos crema y terracota, con modo oscuro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+/* Colores copiados de src/styles/index.css (--tc-*) */
+:root{color-scheme:light;
+--bg:#f7f1e8;--panel:#f0e8da;--card:#fffaf2;--ink:#2d241d;--soft:#5e4f43;--mute:#75624f;--line:#e6dac6;--line2:#efe5d3;
+--pri:#b85c3a;--pri-d:#9d4a2c;--tint:#fbe7dc;--pri-b:#e8b8a3;
+--warn-bg:#fae0bf;--warn:#8a5320;--warn-b:#e8c18f;--vi-bg:#e8dde6;--vi:#6a3d65;--vi-b:#cdbfca;
+--info-bg:#e1eaee;--info:#3d5560;--info-b:#c0d0d6;--dan-bg:#fef2f2;--dan:#b91c1c;--dan-b:#fecaca;
+--ok-bg:#e8f5e9;--ok:#2e7d32;--ok-b:#a5d6a7;--surf:#fff;--shade:rgba(20,14,8,.55)}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#1a1610;--panel:#221e18;--card:#2a2520;--ink:#ede3d6;--soft:#c0ab95;--mute:#a39180;--line:#3a3028;--line2:#302820;
+--pri:#d4724c;--pri-d:#b85c3a;--tint:#3d2820;--pri-b:#5a3628;
+--warn-bg:#3d2e10;--warn:#f0b060;--warn-b:#5a4020;--vi-bg:#2a2030;--vi:#c090bc;--vi-b:#483850;
+--info-bg:#1e2a30;--info:#80b0c0;--info-b:#304050;--dan-bg:#3d1010;--dan:#f08080;--dan-b:#5a2020;
+--ok-bg:#0f2d14;--ok:#6abf70;--ok-b:#1a5c20;--surf:#2a2520;--shade:rgba(0,0,0,.72)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:15px/1.55 'DM Sans',system-ui,sans-serif;overflow:hidden}
+h1,h2,.serif{font-family:'DM Serif Display',Georgia,serif;font-weight:400}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* barra de la maqueta (no forma parte de la ventana) */
+.demo{height:40px;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:13px;color:var(--soft)}
+.demo b{color:var(--ink)}
+.demo .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:2px}
+.seg button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:13px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--pri);color:#fff}
+
+/* ventana */
+.win{height:calc(100% - 40px);margin:0 12px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.12)}
+.tbar{height:34px;display:flex;align-items:center;gap:8px;padding:0 0 0 14px;font-size:12.5px;color:var(--soft);background:var(--panel);border-bottom:1px solid var(--line)}
+.tbar .sp{flex:1}
+.tbar span.w{width:44px;height:34px;display:grid;place-items:center}
+.top{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:8px}
+.brand h1{margin:0;font-size:24px;line-height:1}
+.brand small{color:var(--mute);font-size:13px}
+.srch{position:relative;flex:1 1 300px;max-width:560px}
+.srch input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px 0 38px;font-size:15px}
+.srch>svg{position:absolute;left:12px;top:12px;color:var(--mute)}
+.res{position:absolute;z-index:20;left:0;right:0;top:44px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 30px rgba(0,0,0,.18);padding:6px;display:none;max-height:60vh;overflow:auto}
+.res.on{display:block}
+.res button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;border:0;background:none;border-radius:8px;padding:8px 10px}
+.res button:hover,.res button.sel{background:var(--tint)}
+.res .id{font-size:12px;color:var(--mute);width:52px;flex:none}
+.res .t{flex:1}
+.res .z{font-size:12px;color:var(--mute)}
+.res p{margin:8px 10px;color:var(--mute);font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--pri-b)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri-d)}
+.idx{display:none}
+
+.cols{flex:1;display:grid;grid-template-columns:270px minmax(0,1fr) 230px;overflow:hidden}
+nav.side{border-right:1px solid var(--line);overflow:auto;padding:12px 10px 24px;background:var(--panel)}
+nav.side .home{display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;font-weight:600}
+nav.side details{margin-top:4px}
+nav.side summary{list-style:none;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+nav.side summary::-webkit-details-marker{display:none}
+nav.side summary:hover,nav.side .home:hover{background:var(--line2)}
+nav.side summary .n{margin-left:auto;font-weight:500;font-size:12px;color:var(--mute)}
+nav.side summary .chev{transition:transform .15s}
+nav.side details[open] .chev{transform:rotate(90deg)}
+.dot{width:9px;height:9px;border-radius:3px;flex:none}
+nav.side ul{list-style:none;margin:2px 0 6px;padding:0 0 0 18px}
+nav.side li button{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;padding:5px 8px;border-radius:7px;font-size:13.5px;color:var(--soft);line-height:1.35}
+nav.side li button:hover{background:var(--line2);color:var(--ink)}
+nav.side li button.cur{background:var(--tint);color:var(--pri-d);font-weight:600}
+:root[data-theme=dark] nav.side li button.cur{color:var(--pri)}
+nav.side li button .k{font-size:11.5px;color:var(--mute);width:44px;flex:none;padding-top:1px}
+nav.side li button.full::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--pri);margin:6px 0 0 auto;flex:none}
+body.ro nav.side li.ro button{opacity:.5}
+nav.side li.seen .k{color:var(--ok)}
+
+main{overflow:auto;padding:26px clamp(16px,4vw,48px) 60px;scroll-behavior:smooth}
+aside.toc{border-left:1px solid var(--line);overflow:auto;padding:24px 16px;font-size:13.5px}
+aside.toc h4{margin:0 0 8px;font-size:12px;color:var(--mute);font-weight:600}
+aside.toc a{display:block;color:var(--soft);text-decoration:none;padding:4px 0 4px 10px;border-left:2px solid var(--line)}
+aside.toc a:hover{color:var(--pri);border-color:var(--pri)}
+aside.toc .rel{margin-top:22px}
+aside.toc .rel button{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 9px;margin-bottom:6px;font-size:13px}
+aside.toc .rel button:hover{border-color:var(--pri-b)}
+aside.toc .rel small{display:block;color:var(--mute);font-size:11.5px}
+
+/* portada */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.hero .intro h2{font-size:clamp(32px,4vw,44px);line-height:1.05;margin:0 0 10px}
+.hero .intro p{color:var(--soft);font-size:16px;max-width:52ch;margin:0 0 16px}
+.ruta{background:var(--pri);color:#fff;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.ruta h3{margin:0;font-size:17px}
+.ruta ol{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:r}
+.ruta li{counter-increment:r;display:flex;gap:10px;align-items:center;font-size:14.5px}
+.ruta li::before{content:counter(r);width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.ruta li.ok::before{content:"✓";background:#fff;color:var(--pri)}
+.ruta button{align-self:flex-start;margin-top:6px;border:0;background:#fff;color:var(--pri-d);font-weight:600;height:38px;padding:0 16px;border-radius:9px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.prog{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--soft);margin-top:12px}
+.prog .bar{flex:1;max-width:260px}
+.sec{margin-top:34px}
+.sec>h3{font-size:13px;color:var(--mute);font-weight:600;margin:0 0 10px}
+.zones{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.zone{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.zone:hover{border-color:var(--pri-b);transform:translateY(-1px)}
+.zone b{font-size:15.5px;display:flex;align-items:center;gap:8px}
+.zone span{font-size:13.5px;color:var(--soft)}
+.zone small{font-size:12px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:14px}
+.chip:hover{border-color:var(--pri-b);color:var(--pri-d)}
+.chip.faq{background:var(--info-bg);border-color:var(--info-b);color:var(--info)}
+
+/* artículo */
+.crumbs{font-size:13px;color:var(--mute);margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap}
+.crumbs button{border:0;background:none;padding:0;color:var(--mute);text-decoration:underline}
+article{max-width:760px}
+article h2.tt{font-size:clamp(30px,3.4vw,40px);line-height:1.08;margin:0 0 12px}
+article h3{font-size:19px;margin:30px 0 10px;scroll-margin-top:10px}
+article p,article li{font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.bd{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid}
+.bd.n{background:var(--info-bg);color:var(--info);border-color:var(--info-b)}
+.bd.e{background:var(--panel);color:var(--soft);border-color:var(--line)}
+.bd.c{background:var(--vi-bg);color:var(--vi);border-color:var(--vi-b)}
+.bd.u{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-b)}
+.bd.x{background:var(--dan-bg);color:var(--dan);border-color:var(--dan-b)}
+.bd.l{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-b)}
+.bd svg.i{width:13px;height:13px}
+.tipo{font-size:12.5px;color:var(--mute);margin-left:4px}
+.donde{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14.5px;flex-wrap:wrap}
+.donde b{color:var(--mute);font-weight:600;font-size:13px}
+.donde span.p{display:inline-flex;align-items:center;gap:6px}
+.donde span.p+span.p::before{content:"›";color:var(--mute)}
+.ro-note{display:none!important;margin-top:10px}
+body.ro .ro-note{display:flex!important}
+.av{display:flex;gap:12px;border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px;border:1px solid}
+.av b{display:block;margin-bottom:2px}
+.av.tip{background:var(--ok-bg);border-color:var(--ok-b)}
+.av.tip b{color:var(--ok)}
+.av.warn{background:var(--warn-bg);border-color:var(--warn-b)}
+.av.warn b{color:var(--warn)}
+.av.lock{background:var(--panel);border-color:var(--line)}
+.av.cloud{background:var(--info-bg);border-color:var(--info-b)}
+.av.cloud b{color:var(--info)}
+.av p{margin:0}
+ol.pasos{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ol.pasos li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+ol.pasos li.hecho{background:var(--ok-bg);border-color:var(--ok-b)}
+ol.pasos li.hecho .txt{opacity:.75}
+ol.pasos label{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--pri-b);font-weight:700;color:var(--pri-d);cursor:pointer;position:relative}
+:root[data-theme=dark] ol.pasos label{color:var(--pri)}
+ol.pasos input{position:absolute;opacity:0;inset:0;cursor:pointer}
+ol.pasos li.hecho label{background:var(--ok);border-color:var(--ok);color:#fff}
+ol.pasos .txt p{margin:0}
+ol.pasos .txt small{display:block;color:var(--mute);font-size:13.5px;margin-top:3px}
+.show{display:flex;align-items:center;gap:14px;margin:18px 0;background:var(--tint);border:1px solid var(--pri-b);border-radius:12px;padding:12px 14px;flex-wrap:wrap}
+.show p{margin:0;flex:1 1 260px;font-size:14.5px;color:var(--soft)}
+
+/* esquema */
+.esq{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.esq .lienzo{position:relative;padding:18px;background:var(--bg)}
+.esq .cap{padding:12px 16px;border-top:1px solid var(--line);font-size:14.5px;min-height:50px;color:var(--soft)}
+.esq .cap b{color:var(--ink)}
+.fake{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13px}
+.fake .r1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fake .nm{font-weight:700;font-size:15px}
+.fake .tag{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--panel);color:var(--soft)}
+.fake .sw{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border:1px solid var(--line);border-radius:999px}
+.fake .sw i{width:26px;height:15px;border-radius:99px;background:var(--line);position:relative}
+.fake .sw i::after{content:"";position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff}
+.fake .mb{padding:4px 10px;border:1px solid var(--line);border-radius:7px}
+.fake .sp{flex:1}
+.fake .r2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.fake .r2 div{height:34px;border-radius:7px;background:var(--panel)}
+.fake .r2 div::before{content:attr(data-t);display:block;font-size:10.5px;color:var(--mute);padding:3px 7px}
+.ht{position:relative;display:inline-flex}
+.hs{position:absolute;right:-14px;top:-15px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:var(--pri);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25);padding:0}
+.hs.on,.hs:hover{background:var(--pri-d);transform:scale(1.12)}
+
+/* diagrama */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:center;margin:8px 0}
+.nodo{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:86px}
+.nodo:hover{border-color:var(--pri);transform:translateY(-2px)}
+.nodo b{font-size:14.5px}
+.nodo small{font-size:12.5px;color:var(--soft)}
+.nodo.t{background:var(--warn-bg);border-color:var(--warn-b)}
+.nodo.v{background:var(--vi-bg);border-color:var(--vi-b)}
+.nodo.ok{background:var(--ok-bg);border-color:var(--ok-b)}
+.nodo.loc{background:var(--info-bg);border-color:var(--info-b)}
+.acc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;font-size:13px}
+.acc button{border:1px dashed var(--pri-b);background:none;border-radius:8px;padding:6px 8px;color:var(--pri-d);text-align:left}
+:root[data-theme=dark] .acc button{color:var(--pri)}
+.acc button:hover{background:var(--tint)}
+
+/* dos columnas nube / equipo */
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.col{border-radius:14px;padding:16px 18px;border:1px solid}
+.col.n{background:var(--info-bg);border-color:var(--info-b)}
+.col.e{background:var(--card);border-color:var(--line)}
+.col h4{margin:0 0 4px;display:flex;align-items:center;gap:8px;font-size:16px}
+.col p.s{margin:0 0 10px;font-size:13.5px;color:var(--soft)}
+.col ul{margin:0;padding-left:18px}
+.col li{font-size:14.5px;margin:3px 0}
+
+table.cmp{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.cmp th,table.cmp td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.cmp th{background:var(--panel);font-size:13px;color:var(--soft)}
+
+.quiz{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;margin-bottom:10px}
+.quiz p.q{margin:0 0 10px;font-weight:600}
+.quiz button{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 12px;margin-bottom:6px;font-size:14.5px}
+.quiz button:hover{border-color:var(--pri-b)}
+.quiz button.bien{background:var(--ok-bg);border-color:var(--ok)}
+.quiz button.mal{background:var(--dan-bg);border-color:var(--dan-b)}
+.quiz .ex{font-size:14px;color:var(--soft);margin:6px 2px 0;display:none}
+.quiz.done .ex{display:block}
+
+.stub{border:2px dashed var(--line);border-radius:14px;padding:18px 20px;color:var(--soft);background:var(--card)}
+.stub ul{margin:8px 0 0;padding-left:18px}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:34px;flex-wrap:wrap}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;z-index:90}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+/* recorrido guiado simulado */
+#tour{position:fixed;inset:0;z-index:50;display:none;background:var(--panel);padding:16px}
+#tour.on{display:block}
+.app{height:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.app .hd{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+.app .hd .cap{padding:4px 10px;border-radius:999px;background:var(--panel);font-weight:600}
+.app .tabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+.app .tabs span{padding:7px 12px;border-radius:8px 8px 0 0;color:var(--soft)}
+.app .tabs span.on{background:var(--card);color:var(--ink);font-weight:600;border:1px solid var(--line);border-bottom-color:var(--card);margin-bottom:-1px}
+.app .body{flex:1;display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);overflow:hidden}
+.app .list{border-right:1px solid var(--line);padding:10px;display:grid;gap:6px;align-content:start;overflow:hidden}
+.app .list div{padding:8px 10px;border-radius:9px;font-size:13px;background:var(--card);border:1px solid var(--line2)}
+.app .list div.sel{border-color:var(--pri-b);background:var(--tint)}
+.app .list small{display:block;color:var(--mute);font-size:11.5px}
+.app .ficha{padding:16px;overflow:hidden}
+.app .ficha .fake{max-width:720px}
+.app .blk{margin-top:12px;max-width:720px;display:grid;gap:8px}
+.app .blk div{height:44px;border-radius:9px;background:var(--card);border:1px solid var(--line2)}
+.spot{position:fixed;z-index:60;border-radius:10px;box-shadow:0 0 0 9999px var(--shade);transition:all .3s ease;pointer-events:none;outline:3px solid var(--pri);outline-offset:3px}
+.bub{position:fixed;z-index:61;width:min(360px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 18px 40px rgba(0,0,0,.3);transition:top .3s,left .3s}
+.bub .n{font-size:12px;color:var(--mute)}
+.bub h4{margin:3px 0 6px;font-size:17px}
+.bub p{margin:0 0 10px;font-size:14.5px;color:var(--soft)}
+.bub .solo{display:flex;gap:8px;align-items:flex-start;font-size:13px;background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:7px 9px;margin-bottom:10px}
+.bub .row{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.bub .row .sp{flex:1;font-size:12px;color:var(--mute)}
+.bub .meta{margin:0 0 10px}
+
+@media (max-width:1100px){.cols{grid-template-columns:250px minmax(0,1fr)}aside.toc{display:none}}
+@media (max-width:760px){
+ .cols{grid-template-columns:minmax(0,1fr)}
+ nav.side{display:none;position:absolute;z-index:30;left:12px;right:12px;top:150px;bottom:12px;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 30px rgba(0,0,0,.2)}
+ body.idxon nav.side{display:block}
+ .idx{display:inline-flex}
+ .hero,.dos{grid-template-columns:minmax(0,1fr)}
+ .flow,.acc{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app .body{grid-template-columns:minmax(0,1fr)}.app .list{display:none}
+ .demo .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="demo">
+  <b>Maqueta</b><span class="hint">Centro de Ayuda · nombres y datos inventados · no está conectada a la app</span>
+  <span class="sp"></span>
+  <div class="seg" role="group" aria-label="Tema de la maqueta">
+    <button id="thL" aria-pressed="true">Claro</button><button id="thD" aria-pressed="false">Oscuro</button>
+  </div>
+</div>
+
+<div class="win">
+  <div class="tbar">
+    <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+    Centro de Ayuda — Gestión de Matrículas v1.41.0
+    <span class="sp"></span><span class="w">–</span><span class="w">☐</span><span class="w">✕</span>
+  </div>
+  <div class="top">
+    <button class="btn idx" id="idxBtn">Índice</button>
+    <div class="brand"><h1>Ayuda</h1><small>126 artículos</small></div>
+    <div class="srch">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="search" placeholder="¿Qué quieres hacer? Por ejemplo: enviar el horario" autocomplete="off" aria-label="Buscar en la ayuda">
+      <div class="res" id="res" role="listbox"></div>
+    </div>
+    <div class="seg" role="group" aria-label="Perfil">
+      <button id="pA" aria-pressed="true">Administrador</button><button id="pR" aria-pressed="false">Solo Lectura</button>
+    </div>
+    <button class="btn" id="saveHtml"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>Guardar como HTML</button>
+  </div>
+  <div class="cols">
+    <nav class="side" id="side" aria-label="Índice"></nav>
+    <main id="main"></main>
+    <aside class="toc" id="toc"></aside>
+  </div>
+</div>
+
+<div id="tour" aria-hidden="true">
+  <div class="app">
+    <div class="hd"><b class="serif" style="font-size:18px">Gestión de Matrículas</b><span class="cap">Matrículas</span><span>Curso 26/27</span><span style="flex:1"></span><span>Administrador</span></div>
+    <div class="tabs"><span>Pnte. Tramitación</span><span>Pnte. Validación</span><span>Tramitado</span><span class="on" data-t="tab">Local</span><span>Informes</span><span>Horarios</span><span>Profesorado</span></div>
+    <div class="body">
+      <div class="list" data-t="list">
+        <div>Andrés Gil Navarro<small>3.º EP · Piano</small></div>
+        <div class="sel">Lucía Martín Ortega<small>2.º EE · Violín</small></div>
+        <div>Pablo Ruiz Serrano<small>1.º EP · Guitarra</small></div>
+        <div>Marta Soler Vidal<small>4.º EE · Flauta</small></div>
+        <div>Iván Castro Mena<small>5.º EP · Saxofón</small></div>
+      </div>
+      <div class="ficha">
+        <div class="fake">
+          <div class="r1"><span class="nm">Lucía Martín Ortega</span><span class="tag">2.º EE · Violín</span><span class="tag" data-t="espera">Tramitada</span><span class="sp"></span>
+            <span class="sw" data-t="switch"><i></i>Ampliación de matrícula</span><span class="mb" data-t="mail">e-Mail's ▾</span><span class="mb">⋮</span></div>
+          <div class="r2"><div data-t="Nombre"></div><div data-t="DNI/NIE"></div><div data-t="Email"></div></div>
+        </div>
+        <div class="blk"><div></div><div></div><div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="spot" id="spot"></div>
+  <div class="bub" id="bub" role="dialog" aria-live="polite"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const IC={
+ n:'<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/>',
+ e:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+ c:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+ u:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+ x:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+ l:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ play:'<path d="M6 4l14 8-14 8Z"/>',chev:'<path d="m9 18 6-6-6-6"/>',home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
+ bulb:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/>',warn:'<path d="m10.3 3.9-8.2 14A2 2 0 0 0 3.8 21h16.4a2 2 0 0 0 1.7-3.1l-8.2-14a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/>'
+};
+const ic=(k,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${IC[k]}</svg>`;
+const EF={n:'Cambia la nube',e:'Solo en este equipo',c:'Envía correo',u:'Se puede deshacer',x:'No se puede deshacer',l:'No en Solo Lectura'};
+const TIPO={C:'Concepto',P:'Procedimiento',R:'Referencia',S:'Solución de problemas'};
+const badges=f=>[...(f||'')].map(k=>`<span class="bd ${k}">${ic(k)}${EF[k]}</span>`).join('');
+
+const Z=[
+ {k:'INI',n:'Primeros pasos',c:'#b85c3a',f:1,d:'Entrar, moverse por la app y saber qué se guarda dónde.',a:[
+  ['01','Qué es la app y cómo encaja: formulario web → nube → app → correos','C','','para que sirve app dataverse formulario'],
+  ['02','Instalar la app en un equipo nuevo','P','e','instalar ordenador nuevo instalador portable'],
+  ['03','Primer arranque: conectar con Power Automate','P','el','api key conexion flows primera vez'],
+  ['04','Entrar como Administrador o en Solo Lectura','P','','entrar clave contraseña acceso'],
+  ['05','La pantalla principal: cabecera, cápsulas, pestañas y columnas','C','','pantalla principal pestañas columnas'],
+  ['06','El curso escolar en vigor y por qué importa','P','e','curso escolar cambiar curso 26/27'],
+  ['07','Buscar un alumno en todas las pestañas','P','','buscar alumno encontrar'],
+  ['08','Apariencia: tema claro u oscuro y zoom','P','e','oscuro tema zoom letra grande'],
+  ['09','Atajos de teclado','R','','atajos teclado teclas'],
+  ['10','Qué se puede hacer en Solo Lectura','R','','solo lectura gris permisos'],
+  ['11','Actualizaciones automáticas','C','','actualizar version nueva reiniciar'],
+  ['12','Nube o este equipo: qué ven todos y qué solo este ordenador','C','','nube equipo ordenador compartir otro ordenador dataverse local'],
+  ['13','Glosario','R','','glosario palabras significa tramitar fantasma delphos 046']]},
+ {k:'SOL',n:'Solicitudes',c:'#8a5320',f:2,d:'Pnte. Tramitación, Pnte. Validación y Tramitado.',a:[
+  ['01','El camino de una solicitud','C','','estados solicitud camino diagrama'],
+  ['02','Moverse por las listas: filtros, etiquetas y flechas','R','','filtros lista repetidor conv'],
+  ['03','Leer la ficha: bloques, PDF, contraer o expandir todo','R','','ficha bloques pdf'],
+  ['04','Corregir datos personales o de matrícula','P','nl','corregir datos cambiar nombre email'],
+  ['05','Corregir asignaturas','P','nl','asignaturas añadir quitar eliminar'],
+  ['06','La comprobación con las notas del curso anterior','P','n','notas comprobar avisos bloquea'],
+  ['07','Pedir documentación','P','ncl','pedir documentacion falta papel'],
+  ['08','Aprobar y tramitar','P','ncl','tramitar aprobar aceptar'],
+  ['09','Documentación recibida — Tramitar','P','ncl','documentacion recibida tramitar'],
+  ['10','El correo: asunto, «Enviar a» y reintentar','R','c','correo asunto reintentar varias direcciones'],
+  ['11','Una ampliación llega del formulario web: enlazarla','P','n','enlazar ampliacion n,1'],
+  ['12','El PDF de la solicitud: añadir, quitar hojas, deshacer, enviar','P','ncu','pdf añadir documento quitar hojas 30 mb'],
+  ['13','Imprimir rápido','P','','imprimir paginas'],
+  ['14','Borrar una solicitud','P','nxl','borrar eliminar solicitud'],
+  ['15','«Esta matrícula ha sido modificada en la nube»','P','n','conflicto modificada nube version']]},
+ {k:'LOC',n:'Local',c:'#3d5560',f:2,d:'Las matrículas tramitadas: editar, subir, ampliar, correos.',a:[
+  ['01','Qué es Local y por qué Local manda al subir','C','','local pendiente de subir copia'],
+  ['02','Lista, filtros y etiquetas','R','','filtros especialidad forma de pago'],
+  ['03','Editar la ficha: se guarda solo lo que cambia','P','e','editar ficha guardar'],
+  ['04','Asignaturas en Local','P','e','asignaturas local'],
+  ['05','Tutor/a y unidad: de dónde salen','C','','tutor unidad grupo'],
+  ['06','Anular una matrícula','P','en','anular baja matricula'],
+  ['07','Subir a la nube: una, todas o forzar','P','nl','subir nube sincronizar forzar'],
+  ['08','Descargar desde la nube','P','e','descargar bajar nube perder cambios'],
+  ['09','El PDF de la matrícula: versiones y deshacer','P','nu','pdf version deshacer'],
+  ['10','Ampliación de matrícula paso a paso','P','ncl','ampliar ampliacion matricula curso siguiente anexo iv informe enlace clave'],
+  ['11','Reenviar el correo de ampliación y quitar la espera','P','ce','reenviar clave perdida espera'],
+  ['12','Cuando la ampliación llega: «N,1» y el bloque morado','C','','ampliacion llega n,1 morado'],
+  ['13','Deshacer una ampliación','P','nxl','deshacer ampliacion quitar marca'],
+  ['14','e-Mail\'s › Genérico','P','c','correo generico adjuntos escribir familia'],
+  ['15','e-Mail\'s › Situación, Horario y Certificado horario','P','c','enviar horario situacion certificado'],
+  ['16','Recordatorio del 2.º plazo de la tasa','P','ce','recordatorio fraccionado segundo plazo tasa'],
+  ['17','Marcar el 2.º pago','P','e','segundo pago pagado fraccionado'],
+  ['18','Vincular una matrícula con su alumno fantasma','P','e','fantasma vincular sustituye'],
+  ['19','Borrar una matrícula de Local','P','exl','borrar matricula local']]},
+ {k:'INF',n:'Informes',c:'#6a3d65',f:3,d:'Listados a medida, Excel, PDF y certificados de becas.',a:[
+  ['01','Qué es un informe y sus tres modos','C','','informe listado modos'],
+  ['02','Montar un informe: campos y columnas','P','','columnas campos añadir'],
+  ['03','Ordenar y agrupar','P','','ordenar agrupar'],
+  ['04','Filtrar','P','','filtrar filtro embudo'],
+  ['05','Anulados: no anulados, anulados o ambos','R','','anulados'],
+  ['06','Informes guardados y predeterminados','P','e','guardar informe favorito'],
+  ['07','Sacar el informe: CSV, Excel, PDF e imprimir','P','','excel pdf csv exportar imprimir'],
+  ['08','Corregir una matrícula desde el informe','P','el','lapiz corregir informe'],
+  ['09','Columnas de horario y «Clases por profesor»','P','','clases por profesor horario columnas'],
+  ['10','Informes del profesorado y carga docente','P','','profesorado carga docente'],
+  ['11','Columnas de pago','R','','pagado segundo plazo fecha'],
+  ['12','Certificados de becas','P','e','becas certificados word combinar'],
+  ['13','«El informe no coincide con el formato de horarios»','S','','formato horarios no coincide']]},
+ {k:'HOR',n:'Horarios',c:'#2e7d32',f:3,d:'Preparar, revisar, comunicar y seguir los horarios.',a:[
+  ['01','El ciclo del horario: Preparar, Revisar, Comunicar, Seguimiento','C','','fases horario ciclo'],
+  ['02','La barra de fases, «Comprobar» y la carga actual','R','','barra fases comprobar'],
+  ['03','Alumnado fantasma: qué es','C','','fantasma temporal'],
+  ['04','Crear o importar fantasmas','P','e','crear fantasma importar'],
+  ['05','Generar el Excel para el profesorado','P','e','generar excel profesorado'],
+  ['06','Guía para el profesorado: rellenar el Excel','R','','guia profesorado rellenar excel'],
+  ['07','Cargar el Excel relleno','P','eu','cargar excel horarios'],
+  ['08','Del fantasma al alumno real','P','e','fantasma real limpiar sustituidos'],
+  ['09','Revisar el horario de un alumno','P','','revisar horario choque'],
+  ['10','Certificado de horario','P','','certificado horario firma'],
+  ['11','Exportar un horario','P','','exportar imprimir pdf html'],
+  ['12','Enviar los horarios por correo','P','c','enviar horarios correo todos'],
+  ['13','Enviar el horario a un solo alumno','P','c','enviar horario alumno'],
+  ['14','Listados por asignatura','P','','listado asignatura copiar correos'],
+  ['15','Listado para el profesor sustituto','P','','sustituto listado'],
+  ['16','Documento de grupos','P','','documento grupos integridad'],
+  ['17','Seguimiento: cobertura e historial de envíos','P','c','cobertura historial reenviar fallidos'],
+  ['18','Historial de horarios: ver y restaurar','P','eu','historial restaurar horario antiguo'],
+  ['19','Las cuatro comprobaciones','R','','coherencia huerfanas cobertura integridad'],
+  ['20','Borrar los horarios cargados','P','eu','borrar horarios']]},
+ {k:'PRO',n:'Profesorado',c:'#5e4f43',f:3,d:'Plantilla, sustituciones, Claustro, CCP y firmas.',a:[
+  ['01','La pestaña: tabla, filtros y ficha','R','','profesorado tabla ficha'],
+  ['02','Cargar la lista del centro y deshacer la carga','P','eu','cargar lista profesorado'],
+  ['03','Nuevo profesor, editar, dar de baja o borrar','P','e','nuevo profesor baja borrar'],
+  ['04','Tutor, unidad y «Asignar alumnos»','P','e','tutor asignar alumnos interino'],
+  ['05','Sustituir titular','P','e','sustituir titular inicio'],
+  ['06','Sustitución temporal por baja','P','e','sustitucion baja temporal'],
+  ['07','Horario complementario','P','e','horario complementario pdf'],
+  ['08','Claustro y CCP','P','e','claustro ccp'],
+  ['09','Enviar correo al Claustro, la CCP o los marcados','P','c','correo claustro ccp'],
+  ['10','Listado Horarios.Delphos','P','','delphos listado'],
+  ['11','Hojas de firmas','P','','firmas asistencia'],
+  ['12','Avisos de coherencia y cobertura','R','','avisos especialidad cobertura'],
+  ['13','Importar y exportar','P','eu','importar exportar json csv']]},
+ {k:'CFG',n:'Engranaje y mantenimiento',c:'#75624f',f:3,d:'Conexión, cursos, notas, copias de seguridad.',a:[
+  ['01','El menú del engranaje, opción por opción','R','','engranaje menu ajustes'],
+  ['02','Conexión a Power Automate y «Probar conexión»','P','el','probar conexion 401 flows'],
+  ['03','Cursos escolares: cerrar, exportar, importar','P','nl','cerrar curso nuevo curso'],
+  ['04','Cargar las notas del curso anterior','P','el','notas delphos csv'],
+  ['05','Guardar una copia de seguridad','P','e','copia seguridad backup guardar'],
+  ['06','Restaurar una copia: reemplazar o fusionar','P','eu','restaurar copia fusionar reemplazar'],
+  ['07','Borrar cursos de Dataverse','P','nxl','borrar curso dataverse']]},
+ {k:'RUT',n:'Procedimientos completos',c:'#9d4a2c',f:4,d:'De principio a fin, con recorrido guiado.',a:[
+  ['01','Mi primer día con la app','P','','primer dia empezar nuevo'],
+  ['02','Atender las solicitudes del día','P','nc','solicitudes del dia'],
+  ['03','La familia trae la documentación que faltaba','P','nc','documentacion familia trae'],
+  ['04','Anular una matrícula','P','n','anular'],
+  ['05','Una ampliación de matrícula, de principio a fin','P','nc','ampliacion completa'],
+  ['06','Preparar y enviar los horarios de septiembre','P','c','horarios septiembre'],
+  ['07','Llega alumnado nuevo cuando ya hay horarios','P','c','alumno nuevo tarde horario'],
+  ['08','Un profesor se da de baja','P','c','baja profesor'],
+  ['09','Cobrar el 2.º plazo de la tasa','P','c','cobrar segundo plazo'],
+  ['10','Certificados de becas','P','','becas'],
+  ['11','Cerrar un curso y empezar el siguiente','P','n','cerrar curso empezar'],
+  ['12','Preparar un equipo nuevo para otra persona','P','e','equipo nuevo otra persona']]},
+ {k:'CAL',n:'Calendario del curso',c:'#8a5320',f:4,d:'Qué toca hacer cada mes.',a:[['01','El curso mes a mes','R','','calendario mes fechas plazos']]},
+ {k:'FAQ',n:'Problemas frecuentes',c:'#b91c1c',f:2,d:'Algo no sale como esperabas.',a:[
+  ['01','«Probar conexión» marca clave rechazada o «sin URL»','S','','401 clave rechazada sin url'],
+  ['02','El PDF sale con «ERROR DESCARGA»','S','','error descarga pdf'],
+  ['03','Una matrícula sale como «Pendiente de subir»','S','','pendiente de subir'],
+  ['04','El correo falló para una de las direcciones','S','','correo fallo no llega la familia no recibe'],
+  ['05','La ampliación llegó como matrícula normal','S','','ampliacion normal modo'],
+  ['06','«Sin enlazar con su matrícula»','S','','sin enlazar'],
+  ['07','No me deja tramitar','S','','no deja tramitar bloqueado notas'],
+  ['08','La app no se actualiza','S','','no actualiza fortinet'],
+  ['09','Nombres de profesor que no están en la lista','S','','nombres profesor excel lista'],
+  ['10','Un alumno anulado sigue en un listado','S','','anulado listado'],
+  ['11','Hay botones en gris','S','','botones gris solo lectura'],
+  ['12','He restaurado una copia por error','S','','restaurado error deshacer copia'],
+  ['13','El PDF pasa de 30 MB','S','','30 mb grande pdf']]}
+];
+const ALL=[];
+Z.forEach(z=>z.a.forEach(([n,t,ty,ef,kw])=>ALL.push({id:z.k+'-'+n,t,ty,ef,kw,z})));
+const BY=Object.fromEntries(ALL.map(a=>[a.id,a]));
+const FULL=['INI-12','SOL-01','LOC-10'];
+const RO=new Set(ALL.filter(a=>a.ef.includes('l')).map(a=>a.id));
+
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('maqAyuda.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('maqAyuda.'+k,JSON.stringify(v))}catch{}}};
+let seen=new Set(store.get('seen',[]));
+let checks=store.get('checks',{});
+
+const $=s=>document.querySelector(s);
+const main=$('#main'),toc=$('#toc'),side=$('#side');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link=id=>`<button class="chip" data-go="${id}">${esc(BY[id].t)}</button>`;
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3200)}
+
+/* índice lateral */
+function drawSide(cur){
+ const curZ=cur&&BY[cur]?BY[cur].z.k:null;
+ side.innerHTML=`<button class="home" data-go="">${ic('home')}Inicio</button>`+Z.map(z=>`<details ${z.k===curZ?'open':''}><summary>${ic('chev')}<span class="dot" style="background:${z.c}"></span>${z.n}<span class="n">${z.a.length}</span></summary><ul>${
+  z.a.map(([n,t])=>{const id=z.k+'-'+n;return `<li class="${RO.has(id)?'ro':''} ${seen.has(id)?'seen':''}"><button data-go="${id}" class="${id===cur?'cur':''} ${FULL.includes(id)?'full':''}"><span class="k">${id}</span>${esc(t)}</button></li>`}).join('')}</ul></details>`).join('');
+}
+
+/* portada */
+function home(){
+ const ruta=['INI-04','INI-05','INI-06','INI-12','INI-07'];
+ const hechos=ruta.filter(id=>seen.has(id)).length;
+ const leidos=seen.size;
+ main.innerHTML=`<div class="hero">
+  <div class="intro"><h2>¿Qué quieres hacer hoy?</h2>
+   <p>Aquí está explicado todo lo que hace la aplicación: qué es cada pantalla, cómo se hace cada trámite paso a paso y, antes de pulsar, qué pasará: si cambia la nube, si envía un correo o si se puede deshacer.</p>
+   <div class="meta">${badges('ncuxle')}</div>
+   <div class="prog"><span>Has leído ${leidos} de ${ALL.length}</span><div class="bar"><i style="width:${Math.round(leidos/ALL.length*100)}%"></i></div></div>
+  </div>
+  <div class="ruta"><h3>Empieza aquí · 15 minutos</h3>
+   <ol>${ruta.map(id=>`<li class="${seen.has(id)?'ok':''}">${esc(BY[id].t)}</li>`).join('')}</ol>
+   <button data-go="${ruta.find(id=>!seen.has(id))||ruta[0]}">${hechos?'Seguir donde lo dejé':'Empezar'}</button>
+  </div></div>
+  <div class="sec"><h3>Por zonas de la aplicación</h3><div class="zones">${Z.filter(z=>!['RUT','FAQ','CAL'].includes(z.k)).map(z=>`<button class="zone" data-go="${z.k}-01"><b><span class="dot" style="background:${z.c}"></span>${z.n}</b><span>${z.d}</span><small>${z.a.length} artículos</small></button>`).join('')}</div></div>
+  <div class="sec"><h3>Procedimientos de principio a fin</h3><div class="chips">${Z.find(z=>z.k==='RUT').a.map(([n])=>link('RUT-'+n)).join('')}</div></div>
+  <div class="sec"><h3>Problemas frecuentes</h3><div class="chips">${Z.find(z=>z.k==='FAQ').a.map(([n])=>`<button class="chip faq" data-go="FAQ-${n}">${esc(BY['FAQ-'+n].t)}</button>`).join('')}</div></div>`;
+ toc.innerHTML=`<h4>En esta maqueta</h4><p style="margin:0;color:var(--soft)">Hay tres artículos escritos de ejemplo (punto naranja en el índice). El resto muestra qué tendrá y en qué fase se escribe.</p><div class="rel"><h4>Artículos de ejemplo</h4>${FULL.map(id=>`<button data-go="${id}">${esc(BY[id].t)}<small>${id}</small></button>`).join('')}</div>`;
+}
+
+/* contenido de los artículos completos */
+const ART={
+'INI-12':{donde:[],secs:[['Lo que tienes que saber',`<p>La aplicación trabaja con dos sitios a la vez. <b>La nube</b> (Dataverse) es compartida: lo que se guarda allí lo ven todos los equipos del centro. <b>Este equipo</b> es el ordenador en el que estás: hay cosas que solo se guardan en él y que otro ordenador no verá.</p>
+ <div class="dos">
+  <div class="col n"><h4>${ic('n',18)}En la nube</h4><p class="s">Lo ven todos los equipos</p><ul>
+   <li>Las solicitudes y su estado</li><li>Los datos de cada matrícula, <b>una vez subida</b></li><li>Las asignaturas matriculadas</li><li>El PDF de la matrícula (la última versión)</li><li>El enlace entre una ampliación y su matrícula</li></ul></div>
+  <div class="col e"><h4>${ic('e',18)}Solo en este equipo</h4><p class="s">Otro ordenador no lo ve</p><ul>
+   <li>Los cambios de Local <b>pendientes de subir</b></li><li>La espera de una ampliación y sus correos enviados</li><li>Las marcas del 2.º pago y los recordatorios enviados</li><li>Las versiones anteriores del PDF (para deshacer)</li><li>Horarios, alumnado fantasma y su historial</li><li>Profesorado, informes guardados y notas del curso anterior</li><li>Apariencia, zoom y la conexión con Power Automate</li></ul></div>
+ </div>`],
+ ['Cómo pasar lo de este equipo a otro',`<p>Con una <b>copia de seguridad</b>: se guarda en este equipo y se abre en el otro, eligiendo <i>Fusionar</i> para no perder lo que el otro ya tenga.</p><div class="chips">${link('CFG-05')}${link('CFG-06')}</div>`],
+ ['Por qué importa',`<div class="av warn">${ic('warn',20)}<div><b>Cuidado</b><p>Si cambias una matrícula en Local y no la subes, en los demás equipos sigue como estaba. Fíjate en la etiqueta «Pendiente de subir».</p></div></div>`]],
+ rel:['LOC-01','LOC-07','CFG-05','CFG-06','FAQ-03']},
+'SOL-01':{donde:['Pestañas Pnte. Tramitación, Pnte. Validación y Tramitado'],secs:[['El recorrido',`<p>Cada matrícula que la familia envía desde el formulario web llega como <b>solicitud</b> y avanza por tres pestañas. Pulsa una caja o una flecha para ver cómo se hace ese paso.</p>
+ <div class="flow">
+  <button class="nodo" data-go="INI-01"><b>Formulario web</b><small>La familia la rellena y la envía</small></button>
+  <button class="nodo t" data-go="SOL-02"><b>Pnte. Tramitación</b><small>Llega aquí. Se revisa y se corrige</small></button>
+  <button class="nodo v" data-go="SOL-09"><b>Pnte. Validación</b><small>Falta algún documento</small></button>
+  <button class="nodo ok" data-go="SOL-08"><b>Tramitado</b><small>Aceptada. Correo a la familia</small></button>
+ </div>
+ <div class="acc">
+  <span></span>
+  <button data-go="SOL-07">→ Pedir documentación</button>
+  <button data-go="SOL-09">→ Documentación recibida — Tramitar</button>
+  <button data-go="LOC-01">→ Pasa a Local para trabajar con ella</button>
+ </div>
+ <div class="acc" style="margin-top:8px"><span></span><button data-go="SOL-08" style="grid-column:span 2">→ Aprobar y tramitar (sin pasar por Validación)</button><span></span></div>`],
+ ['Qué cambia en cada paso',`<table class="cmp"><thead><tr><th>Botón</th><th>Mueve a</th><th>Efectos</th></tr></thead><tbody>
+  <tr><td>Pedir documentación</td><td>Pnte. Validación</td><td><div class="meta" style="margin:0">${badges('ncl')}</div></td></tr>
+  <tr><td>Aprobar y tramitar</td><td>Tramitado</td><td><div class="meta" style="margin:0">${badges('ncl')}</div></td></tr>
+  <tr><td>Documentación recibida — Tramitar</td><td>Tramitado</td><td><div class="meta" style="margin:0">${badges('ncl')}</div></td></tr>
+ </tbody></table>
+ <div class="av tip">${ic('bulb',20)}<div><b>Consejo</b><p>Antes de tramitar, revisa los avisos de la comprobación de notas: mientras haya alguno sin resolver, los botones de tramitar no se pueden pulsar.</p></div></div>`]],
+ rel:['SOL-06','SOL-07','SOL-08','SOL-09','RUT-02']},
+'LOC-10':{donde:['Local','Ficha del alumno','Interruptor «Ampliación de matrícula»'],tour:true,secs:[
+ ['Para qué sirve',`<p>Cuando el Equipo Docente propone que un alumno <b>amplíe matrícula</b> al curso siguiente, la app añade los documentos al expediente y manda a la familia un <b>enlace personal</b> al formulario web para que la complete. La matrícula queda <b>en espera</b> hasta que llega.</p>`],
+ ['Dónde está cada cosa',`<div class="esq"><div class="lienzo" style="padding-top:26px"><div class="fake">
+   <div class="r1"><span class="ht"><span class="nm">Lucía Martín Ortega</span><button class="hs" data-h="0">1</button></span><span class="tag">2.º EE · Violín</span><span class="tag">Tramitada</span><span class="sp"></span><span class="ht"><span class="sw"><i></i>Ampliación de matrícula</span><button class="hs" data-h="1">2</button></span><span class="ht"><span class="mb">e-Mail's ▾</span><button class="hs" data-h="2">3</button></span><span class="ht"><span class="mb">⋮</span><button class="hs" data-h="3">4</button></span></div>
+   <div class="r2"><div data-t="Nombre"></div><div data-t="DNI/NIE"></div><div data-t="Email"></div></div>
+  </div></div><div class="cap" id="cap">Pasa el ratón o el teclado por un número.</div></div>`],
+ ['Paso a paso',`<ol class="pasos" data-art="LOC-10">${[
+  ['En <b>Local</b>, abre la ficha de la matrícula original del alumno.','Debe ser del curso que sale en la cabecera.'],
+  ['Pulsa el interruptor <b>«Ampliación de matrícula»</b>.','También está en el menú ⋮ › «Ampliación de matrícula…». Se abre una ventana en dos pasos.'],
+  ['<b>Paso 1 · Documentos</b>: elige el escaneado del <i>Anexo IV</i> (lo presenta la familia) y del <i>Informe de ampliación</i> (del Equipo Docente).','Se añaden al final del PDF de la matrícula y se sube a la nube. Si aún no los tienes: «Seguir sin todos los documentos».'],
+  ['<b>Paso 2 · Correo</b>: marca a qué correo va y revisa la vista previa.','Lleva el enlace al formulario y una clave nueva tipo ABCD-EFGH. Sirve 60 días.'],
+  ['Pulsa <b>«Enviar correo y activar»</b>.','La matrícula queda «en espera» en este equipo.'],
+  ['Cuando la familia completa el formulario, la ampliación llega como solicitud nueva: <b>enlázala</b> con su matrícula.','La espera termina sola al enlazarla.']
+ ].map(([t,s],i)=>`<li><label>${i+1}<input type="checkbox" data-i="${i}" aria-label="Paso ${i+1} hecho"></label><div class="txt"><p>${t}</p><small>${s}</small></div></li>`).join('')}</ol>
+ <div class="show"><p>En la app, este botón lleva la ventana principal a Local e ilumina cada botón por orden. Nunca pulsa por ti.</p><button class="btn pri" id="tourBtn">${ic('play')}Muéstramelo</button></div>`],
+ ['Ten en cuenta',`<div class="av tip">${ic('bulb',20)}<div><b>Las tasas no se calculan aquí</b><p>Las calcula el formulario web. El correo solo indica si la matrícula original tenía beca, exención o el 50 %.</p></div></div>
+ <div class="av warn">${ic('warn',20)}<div><b>La espera solo se ve en este equipo</b><p>En otro ordenador la matrícula no aparece «en espera». El enlace sí funciona igual.</p></div></div>
+ <table class="cmp"><thead><tr><th>Si quieres…</th><th>Usa</th></tr></thead><tbody>
+  <tr><td>Mandar otra vez el correo (clave perdida)</td><td><button class="chip" data-go="LOC-11">Reenviar correo</button></td></tr>
+  <tr><td>Echar atrás una ampliación que ya llegó</td><td><button class="chip" data-go="LOC-13">Deshacer ampliación</button></td></tr>
+  <tr><td>Enlazar la que acaba de llegar</td><td><button class="chip" data-go="SOL-11">Enlazar con su matrícula</button></td></tr>
+ </tbody></table>`],
+ ['Comprueba lo aprendido',[
+  ['La familia dice que ha perdido la clave. ¿Qué haces?',['Le dicto la clave anterior por teléfono','«Reenviar correo»: manda una clave nueva','Deshago la ampliación y empiezo de nuevo'],1,'«Reenviar correo» crea una clave nueva. Las anteriores siguen sirviendo, y en el correo se avisa de que solo hay que matricularse una vez.'],
+  ['Abres la misma ficha en otro ordenador del centro. ¿Sale «en espera»?',['Sí, porque está en la nube','No: la espera solo se guarda en el equipo desde el que se envió'],1,'La marca de espera es de este equipo. Por eso conviene hacer todo el proceso desde el mismo ordenador.']
+ ].map(([q,ops,ok,ex],qi)=>`<div class="quiz" data-ok="${ok}"><p class="q">${q}</p>${ops.map((o,i)=>`<button data-o="${i}">${o}</button>`).join('')}<p class="ex">${ex}</p></div>`).join('')]],
+ hs:[['Nombre del alumno','Comprueba que es la matrícula original, no una ampliación «N,1».'],['Interruptor «Ampliación de matrícula»','Abre la ventana de dos pasos. No cambia nada hasta que envías el correo.'],['Menú e-Mail\'s','Los demás correos al alumno. El de ampliación no está aquí: sale del interruptor.'],['Menú ⋮','También tiene «Ampliación de matrícula…» y, en una ampliación, «Deshacer ampliación».']],
+ rel:['LOC-11','LOC-12','LOC-13','SOL-11','RUT-05']}
+};
+
+function article(id){
+ const a=BY[id];if(!a)return home();
+ seen.add(id);store.set('seen',[...seen]);
+ const z=a.z,i=z.a.findIndex(x=>z.k+'-'+x[0]===id);
+ const prev=i>0?z.k+'-'+z.a[i-1][0]:null,next=i<z.a.length-1?z.k+'-'+z.a[i+1][0]:null;
+ const C=ART[id];
+ let body;
+ if(C){
+  body=(C.donde.length?`<div class="donde"><b>Dónde está</b>${C.donde.map(d=>`<span class="p">${esc(d)}</span>`).join('')}</div>`:'')+
+   (RO.has(id)?`<div class="av lock ro-note">${ic('l',20)}<div><b>En Solo Lectura no podrás hacer esto</b><p>Los botones salen en gris. Puedes leerlo para saber cómo funciona.</p></div></div>`:'')+
+   C.secs.map(([h,html],k)=>`<h3 id="s${k}">${h}</h3>${html}`).join('');
+ }else{
+  const que={P:['Pasos numerados con casilla','Esquema de la pantalla con puntos','Avisos de lo que puede salir mal','Botón «Muéstramelo»'],C:['Explicación con un dibujo o diagrama','Ejemplos de la vida real del centro'],R:['Tabla de consulta rápida','Enlaces a cada procedimiento'],S:['Qué significa el mensaje','Cómo se arregla, paso a paso','Cómo evitar que vuelva a pasar']}[a.ty];
+  body=(RO.has(id)?`<div class="av lock ro-note">${ic('l',20)}<div><b>En Solo Lectura no podrás hacer esto</b><p>Los botones salen en gris.</p></div></div>`:'')+
+   `<div class="stub"><b>Se escribe en la Fase ${z.f}.</b> Este artículo tendrá:<ul>${que.map(q=>`<li>${q}</li>`).join('')}</ul></div>`;
+ }
+ main.innerHTML=`<article><div class="crumbs"><button data-go="">Inicio</button>›<span>${z.n}</span>›<span>${id}</span></div>
+  <h2 class="tt">${esc(a.t)}</h2>
+  <div class="meta">${badges(a.ef)}<span class="tipo">${TIPO[a.ty]}</span></div>${body}
+  <div class="nav2">${prev?`<button class="btn" data-go="${prev}">← ${esc(BY[prev].t)}</button>`:'<span></span>'}${next?`<button class="btn" data-go="${next}">${esc(BY[next].t)} →</button>`:''}</div></article>`;
+ const rel=(C&&C.rel)||[prev,next].filter(Boolean);
+ toc.innerHTML=(C?`<h4>En esta página</h4>${C.secs.map(([h],k)=>`<a href="#s${k}" data-s="s${k}">${h}</a>`).join('')}`:'')+
+  `<div class="rel"><h4>Relacionados</h4>${rel.map(r=>`<button data-go="${r}">${esc(BY[r].t)}<small>${r}</small></button>`).join('')}</div>`;
+ // casillas
+ main.querySelectorAll('ol.pasos').forEach(ol=>{const k=ol.dataset.art,st=checks[k]||[];
+  ol.querySelectorAll('input').forEach(inp=>{const n=+inp.dataset.i;inp.checked=!!st[n];inp.closest('li').classList.toggle('hecho',inp.checked);
+   inp.addEventListener('change',()=>{const s=checks[k]||[];s[n]=inp.checked;checks[k]=s;store.set('checks',checks);inp.closest('li').classList.toggle('hecho',inp.checked)})})});
+ // puntos del esquema
+ if(C&&C.hs){main.querySelectorAll('.hs').forEach(b=>{const f=()=>{main.querySelectorAll('.hs').forEach(x=>x.classList.remove('on'));b.classList.add('on');const [t,d]=C.hs[+b.dataset.h];$('#cap').innerHTML=`<b>${b.textContent} · ${esc(t)}.</b> ${esc(d)}`};b.addEventListener('mouseenter',f);b.addEventListener('focus',f);b.addEventListener('click',f)})}
+ // autoevaluación
+ main.querySelectorAll('.quiz').forEach(q=>q.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const ok=+q.dataset.ok;q.querySelectorAll('button').forEach(x=>x.classList.remove('bien','mal'));b.classList.add(+b.dataset.o===ok?'bien':'mal');q.querySelector(`[data-o="${ok}"]`).classList.add('bien');q.classList.add('done')})));
+ const tb=$('#tourBtn');if(tb)tb.addEventListener('click',startTour);
+ main.scrollTop=0;
+}
+
+function go(id){
+ document.body.classList.remove('idxon');
+ try{history.replaceState(null,'',id?'#'+id:location.pathname)}catch{}
+ if(id)article(id);else home();
+ drawSide(id);
+}
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-s]');
+ if(s){e.preventDefault();const t=document.getElementById(s.dataset.s);if(t)t.scrollIntoView();return}
+ const g=e.target.closest('[data-go]');
+ if(g&&!g.closest('#res')){e.preventDefault();go(g.dataset.go)}
+});
+
+/* buscador */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñ,. ]/g,' ');
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const STOP=new Set(['el','la','los','las','de','del','un','una','a','en','y','o','que','como','quiero','para','por','al','mi','se','me','no','con','lo']);
+const IDXS=ALL.map(a=>({a,t:norm(a.t),w:norm(a.t+' '+a.kw).split(/\s+/).filter(Boolean)}));
+function search(q){
+ const qs=norm(q).split(/\s+/).filter(w=>w&&!STOP.has(w));if(!qs.length)return[];
+ return IDXS.map(x=>{let sc=0;for(const w of qs){let best=0;for(const v of x.w){if(v===w)best=Math.max(best,3);else if(v.startsWith(w)||(w.length>3&&v.includes(w)))best=Math.max(best,2);else if(w.length>=5&&lev(w,v)<=1)best=Math.max(best,1.5)}sc+=best}
+  if(x.t.includes(norm(q).trim()))sc+=3;if(x.a.id.toLowerCase()===q.trim().toLowerCase())sc+=10;return{a:x.a,sc}}).filter(r=>r.sc>0).sort((p,r)=>r.sc-p.sc).slice(0,8);
+}
+const q=$('#q'),res=$('#res');let sel=0,cur=[];
+function drawRes(){
+ cur=search(q.value);sel=0;
+ if(!q.value.trim()){res.classList.remove('on');return}
+ res.innerHTML=cur.length?cur.map((r,i)=>`<button role="option" data-id="${r.a.id}" class="${i===0?'sel':''}"><span class="id">${r.a.id}</span><span class="t">${esc(r.a.t)}<br><span class="z">${r.a.z.n} · ${TIPO[r.a.ty]}</span></span><span class="meta" style="margin:0">${[...r.a.ef].map(k=>`<span class="bd ${k}" title="${EF[k]}">${ic(k)}</span>`).join('')}</span></button>`).join(''):'<p>No encuentro nada. Prueba con otras palabras, por ejemplo «subir» o «correo».</p>';
+ res.classList.add('on');
+}
+q.addEventListener('input',drawRes);
+q.addEventListener('focus',()=>{if(q.value.trim())drawRes()});
+q.addEventListener('keydown',e=>{
+ const bs=[...res.querySelectorAll('button')];
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!bs.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('sel',i===sel))}
+ else if(e.key==='Enter'&&bs[sel]){go(bs[sel].dataset.id);res.classList.remove('on');q.blur()}
+ else if(e.key==='Escape'){res.classList.remove('on')}
+});
+res.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){go(b.dataset.id);res.classList.remove('on')}});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))res.classList.remove('on')});
+
+/* perfil, tema, índice, guardar */
+function seg(a,b,on){a.setAttribute('aria-pressed',on);b.setAttribute('aria-pressed',!on)}
+$('#pA').addEventListener('click',()=>{seg($('#pA'),$('#pR'),true);document.body.classList.remove('ro')});
+$('#pR').addEventListener('click',()=>{seg($('#pA'),$('#pR'),false);document.body.classList.add('ro');toast('Solo Lectura: lo que no podrás hacer sale atenuado y con aviso.')});
+function theme(d){document.documentElement.dataset.theme=d?'dark':'light';seg($('#thL'),$('#thD'),!d);store.set('theme',d)}
+$('#thL').addEventListener('click',()=>theme(false));$('#thD').addEventListener('click',()=>theme(true));
+theme(store.get('theme',matchMedia('(prefers-color-scheme: dark)').matches));
+$('#idxBtn').addEventListener('click',()=>document.body.classList.toggle('idxon'));
+$('#saveHtml').addEventListener('click',()=>toast('En la app abrirá «Guardar como» de Windows para crear ayuda-gestion-matriculas.html, que se abre en cualquier navegador.'));
+
+/* recorrido guiado simulado */
+const PASOS=[
+ {t:'tab',h:'Pestaña Local',p:'Aquí están las matrículas ya tramitadas. La ampliación siempre se empieza desde Local.'},
+ {t:'list',h:'Elige al alumno',p:'Pulsa su tarjeta en la lista. Se abre su ficha a la derecha.'},
+ {t:'switch',h:'Interruptor «Ampliación de matrícula»',p:'Abre la ventana de dos pasos: documentos y correo.',ef:'ncl',solo:true},
+ {t:'mail',h:'Menú e-Mail\'s',p:'Aquí están los otros correos al alumno. El de ampliación no está aquí: sale del interruptor.'},
+ {t:'espera',h:'La etiqueta de estado',p:'Después de enviar el correo, aquí verás «En espera». Desaparece sola cuando enlazas la ampliación que llega.',ef:'e'}
+];
+let tp=0;const tour=$('#tour'),spot=$('#spot'),bub=$('#bub');
+function place(){
+ const P=PASOS[tp],el=tour.querySelector(`[data-t="${P.t}"]`),r=el.getBoundingClientRect(),m=6;
+ Object.assign(spot.style,{left:r.left-m+'px',top:r.top-m+'px',width:r.width+2*m+'px',height:r.height+2*m+'px'});
+ bub.innerHTML=`<div class="n">Paso ${tp+1} de ${PASOS.length}</div><h4>${P.h}</h4><p>${P.p}</p>${P.ef?`<div class="meta">${badges(P.ef)}</div>`:''}${P.solo?`<div class="solo">${ic('warn')}<span>Este paso solo se explica: el recorrido no te pide pulsarlo.</span></div>`:''}
+  <div class="row"><span class="sp">← → para moverte · Esc para salir</span>${tp?'<button class="btn" id="tPrev">Anterior</button>':''}<button class="btn pri" id="tNext">${tp<PASOS.length-1?'Siguiente':'Terminar'}</button></div>`;
+ const bw=bub.offsetWidth,bh=bub.offsetHeight,W=innerWidth,H=innerHeight;
+ let top=r.bottom+16,left=Math.min(Math.max(16,r.left),W-bw-16);
+ if(top+bh>H-16)top=Math.max(16,r.top-bh-16);
+ if(r.height>H*.5){top=Math.min(H-bh-16,r.top+20);left=Math.min(r.right+16,W-bw-16)}
+ bub.style.top=top+'px';bub.style.left=left+'px';
+ $('#tNext').addEventListener('click',()=>step(1));const pv=$('#tPrev');if(pv)pv.addEventListener('click',()=>step(-1));
+ $('#tNext').focus();
+}
+function step(d){tp+=d;if(tp>=PASOS.length){endTour();toast('Recorrido terminado. En la app quedaría marcado como hecho.');return}tp=Math.max(0,tp);place()}
+function startTour(){tp=0;tour.classList.add('on');tour.setAttribute('aria-hidden','false');requestAnimationFrame(place)}
+function endTour(){tour.classList.remove('on');tour.setAttribute('aria-hidden','true')}
+document.addEventListener('keydown',e=>{if(!tour.classList.contains('on'))return;if(e.key==='Escape')endTour();else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft'&&tp)step(-1)});
+const ro=new ResizeObserver(()=>{if(tour.classList.contains('on'))place()});ro.observe(document.body);
+
+const h=decodeURIComponent(location.hash.slice(1));
+go(BY[h]?h:'');
+}
+</script>
+</body>
+</html>
