@@ -35,7 +35,7 @@ describe("filtros de Horarios", () => {
 
   it("«Pendientes» son solo los que tienen email y no han recibido nada", () => {
     const cuenta = contarPorFiltro(todos, FILTROS_CORREOS, (a, f) => cumpleFiltroCorreos(a, f, criterios));
-    expect(cuenta).toEqual({ todos: 4, pendientes: 2, enviados: 1, sinEmail: 1, nuevos: 1 });
+    expect(cuenta).toEqual({ todos: 4, pendientes: 2, enviados: 1, sinEmail: 1, nuevos: 1, sinHorario: 0 });
   });
 
   it("cuenta los filtros de Revisar", () => {

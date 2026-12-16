@@ -11,10 +11,11 @@ import type { HorarioAlumno } from "../horarios/types";
 import { normNombre } from "./horarioEnvio";
 
 export type FiltroRevision = "todos" | "nuevos" | "dosEspecialidades" | "sinEmail";
-export type FiltroCorreos = "todos" | "pendientes" | "enviados" | "sinEmail" | "nuevos";
+/** «sinHorario»: matrículas de Local que no tienen horario en la carga (solo en Correos). */
+export type FiltroCorreos = "todos" | "pendientes" | "enviados" | "sinEmail" | "nuevos" | "sinHorario";
 
 export const FILTROS_REVISION: FiltroRevision[] = ["todos", "nuevos", "dosEspecialidades", "sinEmail"];
-export const FILTROS_CORREOS: FiltroCorreos[] = ["todos", "pendientes", "enviados", "sinEmail", "nuevos"];
+export const FILTROS_CORREOS: FiltroCorreos[] = ["todos", "pendientes", "enviados", "sinEmail", "nuevos", "sinHorario"];
 
 /** Lo que cada filtro necesita saber de un alumno además de sus propios datos. */
 export interface CriteriosFiltro {
@@ -61,6 +62,8 @@ export function cumpleFiltroCorreos(a: HorarioAlumno, filtro: FiltroCorreos, c: 
     case "enviados": return c.enviado(a);
     case "sinEmail": return !tieneEmail(a);
     case "nuevos": return c.esNuevo(a);
+    // Un horario cargado siempre tiene horario.
+    case "sinHorario": return false;
     default: return true;
   }
 }
@@ -76,11 +79,11 @@ export function coincideBusqueda(a: HorarioAlumno, busqueda: string): boolean {
   );
 }
 
-/** Cuántos alumnos entran en cada filtro (para el número de cada botón). */
-export function contarPorFiltro<F extends string>(
-  alumnos: HorarioAlumno[],
+/** Cuántos alumnos (o filas) entran en cada filtro (para el número de cada botón). */
+export function contarPorFiltro<F extends string, T = HorarioAlumno>(
+  alumnos: T[],
   filtros: F[],
-  cumple: (a: HorarioAlumno, f: F) => boolean,
+  cumple: (a: T, f: F) => boolean,
 ): Record<F, number> {
   const cuenta = {} as Record<F, number>;
   for (const f of filtros) cuenta[f] = alumnos.filter((a) => cumple(a, f)).length;

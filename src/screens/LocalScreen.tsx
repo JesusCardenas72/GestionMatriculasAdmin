@@ -11,9 +11,7 @@ import {
 } from "../api/types";
 import { cursosStore } from "../api/cursosStore";
 import { describirFlowError } from "../api/client";
-import { actualizarSolicitud, borrarSolicitud, crearAmpliacion, listarAsignaturasSolicitud, obtenerPDF, subirMatriculaEditada } from "../api/solicitudes";
-import { enviarEmail, type CorreoPreparado } from "../api/email";
-import { useEstadoYCorreo } from "../hooks/useEstadoYCorreo";
+import { borrarSolicitud, crearAmpliacion, listarAsignaturasSolicitud, obtenerPDF, subirMatriculaEditada } from "../api/solicitudes";
 import { useSolicitudes } from "../hooks/useSolicitudes";
 import { useLocalMatriculas } from "../hooks/useLocalMatriculas";
 import { usePagosFraccionados } from "../hooks/usePagosFraccionados";
@@ -23,8 +21,7 @@ import { useAppMode } from "../contexts/AppModeProvider";
 import LocalList from "../components/LocalList";
 import LocalDetail from "../components/LocalDetail";
 import ResizableColumns from "../components/ResizableColumns";
-import TramitarEmailModal from "../components/TramitarEmailModal";
-import type { AsignaturaEmail } from "../utils/emailTemplate";
+import SituacionMatriculaModal from "../components/modals/SituacionMatriculaModal";
 import type { AmpliacionPdfProps } from "../pdf/buildAmpliacionPdf";
 import { calcularCuantiaAmpliacion, cursoActualDesdeAmpliacion } from "../utils/ampliacionUtils";
 import { calcularCursoEscolar } from "../utils/cursoEscolar";
@@ -44,90 +41,6 @@ import { candidatasOriginal, enlacesLocalesReconstruidos, enlazarLocal, tieneAmp
 import { estaEnEspera } from "../utils/ampliacionEnEspera";
 import { avisar, confirmar } from "../utils/dialogos";
 
-
-function LocalEmailModal({
-  matricula,
-  estado,
-  config,
-  open,
-  onClose,
-}: {
-  matricula: MatriculaLocal;
-  estado: EstadoTramite;
-  config: AppConfig;
-  open: boolean;
-  onClose: () => void;
-}) {
-  const envioCorreo = useEstadoYCorreo();
-  const esDocumentacion = estado === ESTADO.PENDIENTE_VALIDACION;
-  const solicitudLike = {
-    rowId: matricula.rowId ?? "",
-    nOrden: matricula.nOrden ?? null,
-    nombre: matricula.nombre,
-    apellidos: matricula.apellidos,
-    dni: matricula.dni,
-    email: matricula.email,
-    ensenanzaCurso: matricula.ensenanzaCurso,
-    especialidad: matricula.especialidad,
-    estado,
-    docFaltante: matricula.docFaltante ?? "",
-    repetidor: matricula.repetidor ?? false,
-    cursoEscolar: null,
-    telefono: matricula.telefono ?? null,
-    fechaNacimiento: matricula.fechaNacimiento ?? null,
-    domicilio: matricula.domicilio ?? null,
-    localidad: matricula.localidad ?? null,
-    provincia: matricula.provincia ?? null,
-    cp: matricula.cp ?? null,
-    formaPago: matricula.formaPago ?? null,
-    reduccionTasas: matricula.reduccionTasas ?? null,
-    autorizacionImagen: matricula.autorizacionImagen ?? false,
-    disponibilidadManana: matricula.disponibilidadManana ?? false,
-    horaSalida: matricula.horaSalida ?? null,
-  };
-  const asignaturas: AsignaturaEmail[] = matricula.asignaturas.map((a) => ({
-    nombre: a.nombre,
-    estado: a.estado,
-  }));
-
-  /** Primero guarda el estado (sin correo) y después envía el correo por el Flow único. */
-  async function handleConfirm(observaciones: string, correo: CorreoPreparado) {
-    const rowId = matricula.rowId;
-    if (!rowId) return;
-    try {
-      const ok = await envioCorreo.ejecutar(
-        () => actualizarSolicitud(config, {
-          rowId,
-          nuevoEstado: estado,
-          docFaltante: observaciones,
-          email: matricula.email,
-          enviarEmail: false,
-        }),
-        () => enviarEmail(config, {
-          nombre: `${matricula.nombre} ${matricula.apellidos}`,
-          ...correo,
-        }),
-      );
-      if (ok) onClose();
-    } catch (e) {
-      await avisar(`No se ha podido cambiar el estado, así que no se ha enviado el correo.\n\n${describirFlowError(e)}`);
-    }
-  }
-
-  return (
-    <TramitarEmailModal
-      mode={esDocumentacion ? "documentacion" : "tramitar"}
-      open={open}
-      solicitud={solicitudLike as never}
-      asignaturas={asignaturas}
-      observacionesIniciales={esDocumentacion ? (matricula.docFaltante ?? "") : ""}
-      loading={envioCorreo.enviando}
-      errorCorreo={envioCorreo.errorCorreo}
-      onConfirm={(observaciones, correo) => void handleConfirm(observaciones, correo)}
-      onCancel={onClose}
-    />
-  );
-}
 
 interface Props {
   config: AppConfig;
@@ -1586,7 +1499,7 @@ export default function LocalScreen({ config }: Props) {
         />
       )}
       {showEmailModal && selected && estadoSeleccionado && (
-        <LocalEmailModal
+        <SituacionMatriculaModal
           matricula={selected}
           estado={estadoSeleccionado}
           config={config}

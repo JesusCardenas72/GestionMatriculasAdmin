@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronDown, ChevronRight, Clock, History, RotateCcw } from "lucide-react";
+import { Activity, ChevronDown, ChevronRight, Clock, History, RotateCcw } from "lucide-react";
 import type { HorariosCursoData, HorariosSnapshotRef } from "../../../electron/horarios-data-store";
 import type { CargaHorarios } from "../../horarios/types";
 
@@ -8,7 +8,8 @@ import type { CargaHorarios } from "../../horarios/types";
  *   1 · Preparar     alumnado fantasma, generar el Excel y cargarlo relleno
  *   2 · Revisar      horario de cada alumno, certificado y descargas
  *   3 · Comunicar    correos, listados por asignatura y documento de grupos
- *   4 · Seguimiento  campañas enviadas y cobertura
+ * «Seguimiento» (campañas enviadas y cobertura) no es un paso de la serie: es
+ * el botón `BotonSeguimiento`, a la derecha de la barra junto a «Comprobar».
  */
 export type Fase = "preparar" | "revisar" | "comunicar" | "seguimiento";
 export type SubComunicar = "correos" | "listados" | "grupos";
@@ -86,6 +87,44 @@ export function BarraFases({
       </nav>
       <div className="ml-auto flex items-center gap-2 pl-3 shrink-0">{derecha}</div>
     </div>
+  );
+}
+
+/**
+ * «Seguimiento» (campañas enviadas y cobertura): no es un paso de la serie,
+ * sino un botón a la derecha de la barra, junto a «Comprobar».
+ */
+export function BotonSeguimiento({
+  activo,
+  envios,
+  onClick,
+}: {
+  activo: boolean;
+  /** Número de campañas de correo guardadas. */
+  envios: number;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={activo}
+      title="Campañas de correo enviadas y quién ha recibido su horario"
+      className={
+        "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition border whitespace-nowrap " +
+        (activo
+          ? "border-[var(--tc-primary-border)] bg-[var(--tc-primary-tint)] text-[var(--tc-primary)]"
+          : "border-[var(--tc-border)] bg-[var(--tc-bg)] text-[var(--tc-ink)] hover:bg-[var(--tc-bg-panel)]")
+      }
+    >
+      <Activity className="w-4 h-4" />
+      Seguimiento
+      {envios > 0 && (
+        <span className="inline-flex items-center px-1.5 h-[18px] rounded-md text-[11px] font-semibold border bg-[var(--tc-bg-panel)] text-[var(--tc-ink-soft)] border-[var(--tc-border)]">
+          {envios} envío{envios === 1 ? "" : "s"}
+        </span>
+      )}
+    </button>
   );
 }
 

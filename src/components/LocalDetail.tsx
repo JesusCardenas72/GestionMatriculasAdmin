@@ -244,6 +244,20 @@ export default function LocalDetail({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // Igual con la fila de arriba (Borrar + Ampliación + Forma de Pago + 2.º pago):
+  // la fila de etiquetas y el nombre dejan ese hueco a la derecha.
+  const filaSuperiorRef = useRef<HTMLDivElement>(null);
+  const [anchoSuperior, setAnchoSuperior] = useState(0);
+  useEffect(() => {
+    const el = filaSuperiorRef.current;
+    if (!el) return;
+    const medir = () => setAnchoSuperior(Math.ceil(el.getBoundingClientRect().width));
+    medir();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [allOpen, setAllOpen] = useState(true);
   const [form, setForm] = useState<FormData>(() => initForm(m));
   const [items, setItems] = useState<AsignaturaEdit[]>(() => m.asignaturas.map((a) => ({ ...a })));
@@ -605,8 +619,11 @@ export default function LocalDetail({
           </div>
 
           <div className="flex-1 min-w-0 pt-1">
-            {/* Eyebrow */}
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
+            {/* Eyebrow (deja libre la fila de Borrar + Ampliación + pagos, en posición absoluta) */}
+            <div
+              className="flex items-center gap-2 mb-2 flex-wrap"
+              style={{ paddingRight: anchoSuperior ? anchoSuperior + 12 : 0, minHeight: 36 }}
+            >
               <span
                 className="text-[11px] font-bold uppercase tracking-widest"
                 style={{ color: "var(--tc-ink-mute)" }}
@@ -665,16 +682,6 @@ export default function LocalDetail({
                 >
                   Sin ampliación · Quitar marca…
                 </button>
-              )}
-              {(enEsperaAmpliacion || (puedeActivarAmpliacion && !readOnly)) && (
-                <InterruptorAmpliacion
-                  matricula={m}
-                  activo={enEsperaAmpliacion}
-                  disabled={readOnly || isSaving}
-                  onClick={() =>
-                    enEsperaAmpliacion ? setConfirmDesactivarAmpliacion(true) : setShowActivarAmpliacion(true)
-                  }
-                />
               )}
               {enEsperaAmpliacion && !readOnly && config && (
                 <button
@@ -840,13 +847,13 @@ export default function LocalDetail({
             )}
           </div>
 
-          {/* Acciones rápidas: borrar (arriba) y menú tres puntos (abajo) */}
+          {/* Acciones rápidas: arriba Borrar + Ampliación + Forma de Pago + 2.º pago; abajo e-Mail's y ⋮ */}
           <div
             className="absolute flex flex-col items-end"
             style={{ top: 22, right: 28, bottom: 18 }}
           >
-            {/* Borrar — superior derecha del encabezado */}
-            <div className="flex items-center">
+            {/* Superior derecha: Borrar y, a su derecha, Ampliación de matrícula y los pagos */}
+            <div ref={filaSuperiorRef} className="flex items-center justify-end gap-2">
             {confirmDelete && !readOnly ? (
               <div className="flex items-center gap-2">
                 <span className="text-xs text-[var(--tc-danger-ink)] font-medium">¿Borrar?</span>
@@ -875,36 +882,30 @@ export default function LocalDetail({
                 onClick={() => !readOnly && setConfirmDelete(true)}
                 disabled={isSaving || readOnly}
                 title={readOnly ? "No disponible en modo Solo Lectura" : "Borrar matrícula del almacén local"}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm border transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{
-                  borderColor: "var(--tc-border)",
-                  color: "var(--tc-ink-soft)",
-                  background: "var(--tc-card)",
-                }}
-                onMouseEnter={(e) => {
-                  if (!readOnly) {
-                    (e.currentTarget as HTMLButtonElement).style.color = "var(--tc-danger-ink)";
-                    (e.currentTarget as HTMLButtonElement).style.background = "var(--tc-danger-bg)";
-                    (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--tc-danger-border)";
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLButtonElement).style.color = "var(--tc-ink-soft)";
-                  (e.currentTarget as HTMLButtonElement).style.background = "var(--tc-card)";
-                  (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--tc-border)";
-                }}
+                // Fondo terracota (el color de la mascota de Claude); más oscuro al pasar el ratón.
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border text-white transition-colors bg-[#D97757] border-[#C15F3C] enabled:hover:bg-[#C15F3C] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Borrar
               </button>
             )}
-          </div>
-
-            {/* Forma de Pago, menús e-Mail's y tres puntos (sin PDF/Nube para temporales) */}
-            <div ref={filaAccionesRef} className="mt-auto flex items-center justify-end gap-2">
-              <span className="flex items-baseline gap-2.5 whitespace-nowrap mr-1" style={{ fontSize: 19 }}>
-                <span className="font-bold uppercase tracking-wide" style={{ fontSize: 13, color: "var(--tc-ink-mute)" }}>Forma de Pago</span>
-                <span className="font-semibold" style={{ color: "var(--tc-ink)" }}>{form.formaPago || "—"}</span>
+              {(enEsperaAmpliacion || (puedeActivarAmpliacion && !readOnly)) && (
+                <InterruptorAmpliacion
+                  matricula={m}
+                  activo={enEsperaAmpliacion}
+                  disabled={readOnly || isSaving}
+                  onClick={() =>
+                    enEsperaAmpliacion ? setConfirmDesactivarAmpliacion(true) : setShowActivarAmpliacion(true)
+                  }
+                />
+              )}
+              <span
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border whitespace-nowrap"
+                style={{ minHeight: 36, borderColor: "var(--tc-border)", background: "var(--tc-card)" }}
+                title="Forma de pago de la matrícula"
+              >
+                <span className="font-bold uppercase tracking-wide" style={{ fontSize: 11, color: "var(--tc-ink-mute)" }}>Forma de Pago</span>
+                <span className="font-semibold" style={{ fontSize: 14, color: "var(--tc-ink)" }}>{form.formaPago || "—"}</span>
               </span>
               {segundoPago && onMarcarSegundoPago && (
                 <SegundoPagoChip
@@ -915,6 +916,10 @@ export default function LocalDetail({
                   onCambiar={onMarcarSegundoPago}
                 />
               )}
+          </div>
+
+            {/* Menús e-Mail's y tres puntos (sin PDF/Nube para temporales) */}
+            <div ref={filaAccionesRef} className="mt-auto flex items-center justify-end gap-2">
             {!m.esTemporal && (
               <MenuEmails
                 readOnly={readOnly}
@@ -2074,8 +2079,9 @@ function InterruptorAmpliacion({
       onClick={onClick}
       disabled={disabled}
       title={detalle}
-      className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-bold border transition-colors disabled:cursor-default"
+      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] font-semibold border whitespace-nowrap transition-colors disabled:cursor-default"
       style={{
+        minHeight: 36,
         background: activo ? "var(--tc-violet-bg)" : "var(--tc-card)",
         color: activo ? "var(--tc-violet-ink)" : "var(--tc-ink-soft)",
         borderColor: activo ? "var(--tc-violet-border)" : "var(--tc-border)",

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 // --- Datos de prueba (ficticios) accesibles desde los factories de vi.mock ---
@@ -30,6 +30,9 @@ const H = vi.hoisted(() => {
 vi.mock("../contexts/CursoContextProvider", () => ({ useCursoContext: () => ({ curso: "2025/2026" }) }));
 vi.mock("../hooks/useLocalMatriculas", () => ({ useLocalMatriculas: () => ({ matriculas: H.matriculas }) }));
 vi.mock("../contexts/AppModeProvider", () => ({ useAppMode: () => ({ isSoloLectura: false }) }));
+// Comunicar › Correos lee el estado en la nube (correo de situación) y las marcas del 2.º pago.
+vi.mock("../hooks/useSolicitudes", () => ({ useSolicitudes: () => ({ data: { solicitudes: [] } }) }));
+vi.mock("../hooks/usePagosFraccionados", () => ({ usePagosFraccionados: () => ({ pagos: {} }) }));
 // Mocks parciales: la pestaña Excel de Horarios importa otras funciones de estos
 // módulos (generar el Excel, clases huérfanas…), que deben seguir existiendo.
 vi.mock("../utils/horarioExcel", async (importOriginal) => ({
@@ -112,10 +115,19 @@ async function cargar(destino: "Revisar" | "Comunicar") {
 }
 
 describe("Horarios — fases", () => {
-  it("sin horarios guardados empieza en Preparar, con las cuatro fases y el selector de carga", async () => {
+  it("sin horarios guardados empieza en Preparar, con las tres fases, Seguimiento aparte y el selector de carga", async () => {
     pintar();
     expect(await screen.findByRole("heading", { name: "Alumnado fantasma" })).toBeInTheDocument();
-    for (const f of ["Preparar", "Revisar", "Comunicar", "Seguimiento"]) expect(await fase(f)).toBeInTheDocument();
+    const nav = await screen.findByRole("navigation", { name: "Fases de Horarios" });
+    expect(within(nav).getAllByRole("button").map(b => b.textContent)).toEqual([
+      expect.stringMatching(/^1Preparar/),
+      expect.stringMatching(/^2Revisar/),
+      expect.stringMatching(/^3Comunicar/),
+    ]);
+    // «Seguimiento» ya no es la fase 4: es un botón a la derecha, justo después de «Comprobar».
+    const seguimiento = await fase("Seguimiento");
+    expect(nav).not.toContainElement(seguimiento);
+    expect(seguimiento.previousElementSibling?.textContent).toMatch(/Comprobar/);
     expect(screen.getByRole("button", { name: /Sin horarios cargados · Historial/ })).toBeInTheDocument();
     expect(screen.queryByText(/Cargar otro Excel/i)).not.toBeInTheDocument();
   });
@@ -217,5 +229,56 @@ describe("Comunicar › Correos", () => {
     expect(await screen.findByRole("checkbox", { name: "García, Ana" })).toBeInTheDocument();
     expect(screen.queryByText(/PDTE\. 1/i)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Pendientes 2$/ })).toBeInTheDocument();
+  });
+
+  it("tiene los mismos órdenes y filtros que la pestaña Local", async () => {
+    await cargar("Comunicar");
+    for (const nombre of ["Nombre", "NºOrden", "Especialidad", "Curso", "Rep.", "No", "2Espec", "Amplia.", "Anul.", "F. pago", "2.º pago"])
+      expect(await screen.findByRole("button", { name: nombre })).toBeInTheDocument();
+    // Ordenar por nombre: García, López, Ruiz, Soto (el horario _Temp de Diana sale con su nombre real).
+    await userEvent.click(screen.getByRole("button", { name: "Nombre" }));
+    const nombres = screen.getAllByRole("checkbox").map(c => c.getAttribute("aria-label"));
+    expect(nombres).toEqual(["García, Ana", "López, Beto", "Ruiz, Carlos", "Soto, Diana"]);
+    // Fantasma: No › Sí: solo quedan las plazas fantasma de Local, que no reciben correos.
+    await userEvent.click(screen.getByRole("button", { name: "No" }));
+    expect(await screen.findByText("PDTE. 1 — Piano EP1")).toBeInTheDocument();
+    expect(screen.queryByText("García, Ana")).not.toBeInTheDocument();
+    // Ninguna fila tiene su botón «e-Mail's» (solo queda el de las marcadas, desactivado).
+    expect(screen.queryAllByTitle(/^Correos para/)).toHaveLength(0);
+    // Y no se pueden marcar.
+    expect(screen.getByRole("checkbox", { name: "PDTE. 1 — Piano EP1" })).toBeDisabled();
+  });
+
+  it("cada matrícula tiene el menú «e-Mail's» de Local y su Horario abre el envío de ese alumno", async () => {
+    await cargar("Comunicar");
+    await userEvent.click(await screen.findByTitle("Correos para García, Ana"));
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map(i => i.textContent)).toEqual([
+      expect.stringMatching(/^Genérico/),
+      expect.stringMatching(/^Situación de la matrícula/),
+      expect.stringMatching(/^Horario/),
+      expect.stringMatching(/^Certificado horario/),
+      expect.stringMatching(/^Recordatorio 2\.º plazo/),
+    ]);
+    await userEvent.click(screen.getByRole("menuitem", { name: /^Horario/ }));
+    expect(ultimoEnvio().destinatarios).toHaveLength(1);
+  });
+
+  it("el botón «e-Mail's» de las marcadas manda el mismo correo a todas las matrículas marcadas", async () => {
+    await cargar("Comunicar");
+    expect(await screen.findByRole("button", { name: /e-Mail's de las marcadas/ })).toBeDisabled();
+    await userEvent.click(screen.getByRole("checkbox", { name: "García, Ana" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "López, Beto" }));
+    const global = screen.getByRole("button", { name: /e-Mail's · 2 marcadas/ });
+    await userEvent.click(global);
+    await userEvent.click(await screen.findByRole("menuitem", { name: /^Horario/ }));
+    expect(ultimoEnvio().destinatarios).toHaveLength(2);
+
+    await userEvent.click(global);
+    await userEvent.click(await screen.findByRole("menuitem", { name: /^Genérico/ }));
+    const dialogo = await screen.findByRole("dialog", { name: "Correo genérico a varios alumnos" });
+    expect(within(dialogo).getByRole("checkbox", { name: "García, Ana" })).toBeChecked();
+    expect(within(dialogo).getByRole("checkbox", { name: "López, Beto" })).toBeChecked();
+    expect(within(dialogo).getByRole("button", { name: /Enviar a 2 alumnos/ })).toBeDisabled(); // falta el mensaje
   });
 });

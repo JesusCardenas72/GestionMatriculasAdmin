@@ -19,7 +19,8 @@ interface Props {
  */
 export default function SegundoPagoChip({ situacion, fecha, readOnly, disabled, onCambiar }: Props) {
   const [quitando, setQuitando] = useState(false);
-  const base = "inline-flex items-center gap-1 rounded-full font-semibold whitespace-nowrap";
+  // RectÃ¡ngulo de esquinas redondeadas, a la altura de Borrar y AmpliaciÃ³n de matrÃ­cula.
+  const base = "inline-flex items-center gap-1 rounded-lg font-semibold whitespace-nowrap";
 
   if (situacion === "pendiente") {
     return (
@@ -28,8 +29,8 @@ export default function SegundoPagoChip({ situacion, fecha, readOnly, disabled, 
         onClick={() => onCambiar(true, hoyIso())}
         disabled={readOnly || disabled}
         title={readOnly ? "No disponible en modo Solo Lectura" : "Marcar el 2.º pago como hecho (con fecha de hoy)"}
-        className={`${base} px-2.5 py-1 border transition-colors disabled:cursor-not-allowed hover:brightness-95`}
-        style={{ fontSize: 12, background: "var(--tc-warn-bg)", color: "var(--tc-warn-ink)", borderColor: "var(--tc-warn-border)" }}
+        className={`${base} px-3 py-1.5 border transition-colors disabled:cursor-not-allowed hover:brightness-95`}
+        style={{ minHeight: 36, fontSize: 13, background: "var(--tc-warn-bg)", color: "var(--tc-warn-ink)", borderColor: "var(--tc-warn-border)" }}
       >
         <Clock className="w-3.5 h-3.5" />
         2.º pago pendiente
@@ -39,7 +40,7 @@ export default function SegundoPagoChip({ situacion, fecha, readOnly, disabled, 
 
   if (quitando) {
     return (
-      <span className={`${base} gap-1.5`} style={{ fontSize: 12, color: "var(--tc-ink-soft)" }}>
+      <span className={`${base} gap-1.5`} style={{ minHeight: 36, fontSize: 13, color: "var(--tc-ink-soft)" }}>
         ¿Quitar el 2.º pago?
         <button
           type="button"
@@ -58,8 +59,8 @@ export default function SegundoPagoChip({ situacion, fecha, readOnly, disabled, 
 
   return (
     <span
-      className={`${base} pl-2.5 pr-1 py-0.5 border`}
-      style={{ fontSize: 12, background: "var(--tc-success-bg)", color: "var(--tc-success-ink)", borderColor: "var(--tc-success-border)" }}
+      className={`${base} pl-3 pr-1.5 py-1.5 border`}
+      style={{ minHeight: 36, fontSize: 13, background: "var(--tc-success-bg)", color: "var(--tc-success-ink)", borderColor: "var(--tc-success-border)" }}
       title={fecha ? `2.º pago hecho el ${fechaCorta(fecha)}` : "2.º pago hecho"}
     >
       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -84,7 +85,7 @@ export default function SegundoPagoChip({ situacion, fecha, readOnly, disabled, 
             disabled={disabled}
             aria-label="Quitar la marca del 2.º pago"
             title="Quitar la marca: el 2.º pago vuelve a quedar pendiente"
-            className="p-0.5 rounded-full hover:bg-[var(--tc-card)]"
+            className="p-0.5 rounded hover:bg-[var(--tc-card)]"
           >
             <X className="w-3 h-3" />
           </button>

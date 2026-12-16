@@ -9,6 +9,21 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.42.0] - 2026-12-16
+
+### Añadido
+- **Horarios › 3 · Comunicar › Correos con todas las matrículas de Local**: cada una con su horario si lo tiene (los horarios que no casan con ninguna matrícula siguen en la lista con la etiqueta «SIN LOCAL»). Nuevo filtro **«Sin horario»**.
+- **Los mismos filtros y órdenes que la pestaña Local** en Correos: buscador, Curso, Especialidad, Nombre, NºOrden, Especialidad, Curso, Rep., Fantasma, Sustitución, 2Espec, Amplia., Anul., F. pago y 2.º pago.
+- **Botón «e-Mail's» en cada matrícula** de Correos, con los mismos correos que la ficha Local: Genérico, Situación de la matrícula, Horario, Certificado horario y Recordatorio 2.º plazo de la tasa. Si la matrícula tiene cambios sin subir, el correo de situación pide subirlos antes desde Local.
+- **Botón «e-Mail's · N marcadas»** en Correos para las matrículas marcadas (ahora se puede marcar cualquier matrícula, no solo las que tienen horario): **Genérico** a varios (un mismo texto y adjuntos; cada alumno recibe su correo con su nombre, uno a uno, con progreso), **Situación de la matrícula** y **Certificado horario** una ventana detrás de otra («2 de 5», «Parar aquí»), **Horario** a las marcadas que lo tienen y **Recordatorio 2.º plazo** solo a ellas.
+
+### Cambiado
+- **Seguimiento deja de ser la fase 4** de Horarios: ahora es un botón a la derecha de la barra, junto a «Comprobar». Las fases quedan en 1 · Preparar, 2 · Revisar y 3 · Comunicar.
+- **Cabecera de la ficha Local**: «Ampliación de matrícula», «Forma de Pago» y «2.º pago» pasan arriba a la derecha, junto al botón Borrar, como rectángulos con esquinas redondeadas (antes cápsulas). Abajo quedan «e-Mail's» y ⋮.
+- **Botón Borrar** con fondo terracota.
+
+---
+
 ## [1.41.0] - 2026-12-16
 
 ### Añadido

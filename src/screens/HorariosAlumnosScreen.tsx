@@ -36,9 +36,9 @@ import {
   FILTROS_REVISION, coincideBusqueda, contarPorFiltro, cumpleFiltroCorreos, cumpleFiltroRevision,
   nombresConDosEspecialidades, type CriteriosFiltro, type FiltroCorreos, type FiltroRevision,
 } from "../utils/filtrosHorarios";
-import { BarraFases, SelectorCarga, SubpestanasComunicar, type DefFase, type Fase, type SubComunicar } from "../components/horarios/BarraFases";
+import { BarraFases, BotonSeguimiento, SelectorCarga, SubpestanasComunicar, type DefFase, type Fase, type SubComunicar } from "../components/horarios/BarraFases";
 import { FiltroSegmentado, MenuExportar, SelectorFormato } from "../components/horarios/ControlesHorarios";
-import { CorreosPanel } from "../components/horarios/CorreosPanel";
+import { CorreosComunicar } from "../components/horarios/CorreosComunicar";
 import { MenuComprobar } from "../components/horarios/MenuComprobar";
 
 interface Props {
@@ -773,11 +773,6 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
       titulo: "Correos con el horario, listados por asignatura y documento de grupos",
       aviso: carga ? { n: pendientesConEmail.length, texto: `${pendientesConEmail.length} sin enviar`, tono: "aviso" } : undefined,
     },
-    {
-      id: "seguimiento", n: 4, texto: "Seguimiento",
-      titulo: "Campañas de correo enviadas y quién ha recibido su horario",
-      aviso: { n: campanyas.length, texto: `${campanyas.length} envío${campanyas.length === 1 ? "" : "s"}`, tono: "neutro" },
-    },
   ];
 
   const enviarUno = seleccionado && !esFantasma(seleccionado) ? seleccionado : null;
@@ -801,6 +796,11 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
               irAPestana("comunicar");
               setChequeoPendiente(true);
             }}
+          />
+          <BotonSeguimiento
+            activo={vistaPrincipal === "seguimiento"}
+            envios={campanyas.length}
+            onClick={() => irAPestana("seguimiento")}
           />
           <SelectorCarga
             curso={curso}
@@ -1029,7 +1029,11 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
             )}
       </div>} />
       ) : subComunicar === "correos" ? (
-        <CorreosPanel
+        <CorreosComunicar
+          config={config}
+          curso={curso}
+          matriculas={localMatriculas}
+          onEnviarHorario={clave => abrirModalEnvio([clave])}
           alumnos={alumnosReales}
           criterios={criteriosFiltro}
           fechaEnvio={a => enviosPorClave.get(a.clave)}
@@ -1953,7 +1957,7 @@ const ESTADO_COBERTURA_META: Record<EstadoCobertura, { label: string; color: str
 };
 
 /**
- * Franja de «4 · Seguimiento»: cuántas matrículas han recibido su horario y qué
+ * Franja de «Seguimiento»: cuántas matrículas han recibido su horario y qué
  * falta, con atajos a «Comunicar › Correos» ya filtrado y al informe completo.
  */
 function ResumenCobertura({

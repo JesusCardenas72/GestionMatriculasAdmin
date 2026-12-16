@@ -1,4 +1,5 @@
-import { useState, type ComponentType, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Award, BellRing, CalendarClock, ChevronDown, ClipboardCheck, Mail, PenLine } from "lucide-react";
 
 export interface OpcionEmail {
@@ -24,7 +25,29 @@ interface Props {
   onCertificadoHorario: () => void;
   /** Envío masivo del recordatorio del 2.º plazo (pago fraccionado). */
   onRecordatorioFraccionado: () => void;
+  /**
+   * Botón pequeño para una fila de lista (Horarios › Comunicar › Correos): se
+   * abre con un clic y el menú flota sobre la pantalla para que no lo corte el
+   * final de la lista.
+   */
+  compacto?: boolean;
+  /** Motivo por el que no hay matrícula de Local (Genérico y Situación no se pueden usar). */
+  sinMatricula?: string | null;
+  /** Nombre del alumno, para el texto de ayuda del botón compacto. */
+  alumno?: string;
+  /** Texto del botón compacto (por defecto «e-Mail's»). */
+  etiqueta?: string;
+  /** Texto de ayuda del botón compacto. */
+  titulo?: string;
+  /** Botón compacto del tamaño de los de una barra (el global de varias matrículas). */
+  enBarra?: boolean;
+  /** Descripciones propias de cada opción (p. ej. para varias matrículas). */
+  descripciones?: Partial<Record<IdOpcionEmail, string>>;
+  /** Motivos propios por los que una opción no se puede usar. */
+  motivos?: Partial<Record<IdOpcionEmail, string | null>>;
 }
+
+export type IdOpcionEmail = "generico" | "situacion" | "horario" | "certificado" | "fraccionado";
 
 const SOLO_LECTURA = "No disponible en modo Solo Lectura";
 
@@ -40,10 +63,18 @@ export default function MenuEmails({
   onHorario,
   onCertificadoHorario,
   onRecordatorioFraccionado,
+  compacto = false,
+  sinMatricula = null,
+  alumno,
+  etiqueta,
+  titulo,
+  enBarra = false,
+  descripciones = {},
+  motivos = {},
 }: Props) {
   const [abierto, setAbierto] = useState(false);
 
-  const opciones: OpcionEmail[] = [
+  const base: OpcionEmail[] = [
     {
       id: "generico",
       etiqueta: "Genérico",
@@ -52,7 +83,7 @@ export default function MenuEmails({
       tinta: "var(--tc-primary)",
       fondo: "var(--tc-primary-tint)",
       onClick: onGenerico,
-      noDisponible: readOnly ? SOLO_LECTURA : null,
+      noDisponible: readOnly ? SOLO_LECTURA : sinMatricula,
     },
     {
       id: "situacion",
@@ -64,7 +95,9 @@ export default function MenuEmails({
       onClick: () => onSituacion?.(),
       noDisponible: readOnly
         ? SOLO_LECTURA
-        : !onSituacion
+        : sinMatricula
+          ? sinMatricula
+          : !onSituacion
           ? "Esta matrícula aún no tiene estado en la nube"
           : null,
     },
@@ -88,12 +121,73 @@ export default function MenuEmails({
       onClick: onCertificadoHorario,
     },
   ];
+  const opciones = base.map((o) => {
+    const id = o.id as IdOpcionEmail;
+    return {
+      ...o,
+      descripcion: descripciones[id] ?? o.descripcion,
+      noDisponible: readOnly && id !== "certificado" ? SOLO_LECTURA : (motivos[id] ?? o.noDisponible),
+    };
+  });
+  const motivoFraccionado = readOnly ? SOLO_LECTURA : (motivos.fraccionado ?? null);
 
   const elegir = (o: OpcionEmail) => {
     if (o.noDisponible) return;
     setAbierto(false);
     o.onClick();
   };
+
+  const panel = (
+    <div
+      className="rounded-xl border overflow-hidden py-1"
+      style={{
+        background: "var(--tc-card)",
+        borderColor: "var(--tc-border)",
+        boxShadow: "0 10px 30px -8px rgba(45,36,29,0.18)",
+      }}
+    >
+      {opciones.map((o) => (
+        <FilaOpcion key={o.id} opcion={o} onElegir={() => elegir(o)} />
+      ))}
+      <div className="mx-3 my-1" style={{ borderTop: "1px solid var(--tc-border-soft)" }} />
+      <p className="px-3 pt-1 pb-0.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--tc-ink-mute)" }}>
+        Envío a varios alumnos
+      </p>
+      <FilaOpcion
+        opcion={{
+          id: "fraccionado",
+          etiqueta: "Recordatorio 2.º plazo de la tasa",
+          descripcion: descripciones.fraccionado ?? "A todos los de pago fraccionado",
+          icono: BellRing,
+          tinta: "var(--tc-warn-ink)",
+          fondo: "var(--tc-warn-bg)",
+          onClick: onRecordatorioFraccionado,
+          noDisponible: motivoFraccionado,
+        }}
+        onElegir={() => {
+          if (motivoFraccionado) return;
+          setAbierto(false);
+          onRecordatorioFraccionado();
+        }}
+      />
+    </div>
+  );
+
+  if (compacto) {
+    return (
+      <MenuCompacto
+        abierto={abierto && !disabled}
+        onAlternar={() => setAbierto((v) => !v)}
+        onCerrar={() => setAbierto(false)}
+        disabled={disabled}
+        titulo={titulo ?? (alumno ? `Correos para ${alumno}` : "Correos para este alumno")}
+        etiqueta={etiqueta ?? "e-Mail's"}
+        enBarra={enBarra}
+      >
+        {panel}
+      </MenuCompacto>
+    );
+  }
 
   return (
     <div className="relative" onMouseEnter={() => setAbierto(true)} onMouseLeave={() => setAbierto(false)}>
@@ -116,42 +210,107 @@ export default function MenuEmails({
       {abierto && !disabled && (
         <div className="absolute right-0 top-full w-72" style={{ zIndex: 50 }} role="menu">
           <div className="h-1" />
-          <div
-            className="rounded-xl border overflow-hidden py-1"
-            style={{
-              background: "var(--tc-card)",
-              borderColor: "var(--tc-border)",
-              boxShadow: "0 10px 30px -8px rgba(45,36,29,0.18)",
-            }}
-          >
-            {opciones.map((o) => (
-              <FilaOpcion key={o.id} opcion={o} onElegir={() => elegir(o)} />
-            ))}
-            <div className="mx-3 my-1" style={{ borderTop: "1px solid var(--tc-border-soft)" }} />
-            <p className="px-3 pt-1 pb-0.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--tc-ink-mute)" }}>
-              Envío a varios alumnos
-            </p>
-            <FilaOpcion
-              opcion={{
-                id: "fraccionado",
-                etiqueta: "Recordatorio 2.º plazo de la tasa",
-                descripcion: "A todos los de pago fraccionado",
-                icono: BellRing,
-                tinta: "var(--tc-warn-ink)",
-                fondo: "var(--tc-warn-bg)",
-                onClick: onRecordatorioFraccionado,
-                noDisponible: readOnly ? SOLO_LECTURA : null,
-              }}
-              onElegir={() => {
-                if (readOnly) return;
-                setAbierto(false);
-                onRecordatorioFraccionado();
-              }}
-            />
-          </div>
+          {panel}
         </div>
       )}
     </div>
+  );
+}
+
+const ANCHO_MENU = 288;
+
+/**
+ * Versión de fila: botón pequeño «e-Mail's» y el menú en una capa fija sobre la
+ * pantalla, debajo del botón o encima si no cabe. Se cierra al pulsar fuera, con
+ * Escape o al desplazar la lista.
+ */
+function MenuCompacto({
+  abierto,
+  onAlternar,
+  onCerrar,
+  disabled,
+  titulo,
+  etiqueta,
+  enBarra,
+  children,
+}: {
+  abierto: boolean;
+  onAlternar: () => void;
+  onCerrar: () => void;
+  disabled?: boolean;
+  titulo: string;
+  etiqueta: string;
+  enBarra: boolean;
+  children: ReactNode;
+}) {
+  const botonRef = useRef<HTMLButtonElement>(null);
+  const capaRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!abierto || !botonRef.current) return;
+    const r = botonRef.current.getBoundingClientRect();
+    const left = Math.max(8, Math.min(r.right - ANCHO_MENU, window.innerWidth - ANCHO_MENU - 8));
+    const cabeDebajo = window.innerHeight - r.bottom > 340;
+    setPos(cabeDebajo ? { left, top: r.bottom + 4 } : { left, bottom: window.innerHeight - r.top + 4 });
+  }, [abierto]);
+
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (botonRef.current?.contains(t) || capaRef.current?.contains(t)) return;
+      onCerrar();
+    };
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCerrar();
+    };
+    const desplazar = (e: Event) => {
+      if (capaRef.current?.contains(e.target as Node)) return;
+      onCerrar();
+    };
+    document.addEventListener("mousedown", fuera);
+    document.addEventListener("keydown", tecla);
+    window.addEventListener("scroll", desplazar, true);
+    return () => {
+      document.removeEventListener("mousedown", fuera);
+      document.removeEventListener("keydown", tecla);
+      window.removeEventListener("scroll", desplazar, true);
+    };
+  }, [abierto, onCerrar]);
+
+  return (
+    <>
+      <button
+        ref={botonRef}
+        type="button"
+        onClick={onAlternar}
+        disabled={disabled}
+        aria-haspopup="menu"
+        aria-expanded={abierto}
+        title={titulo}
+        className={
+          "inline-flex items-center rounded-md border border-[var(--tc-border)] bg-[var(--tc-card)] font-medium text-[var(--tc-ink-soft)] hover:bg-[var(--tc-bg-panel)] hover:text-[var(--tc-ink)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap " +
+          (enBarra ? "gap-1.5 px-2.5 py-1 text-xs" : "gap-1 px-2 py-1 text-[12px]")
+        }
+      >
+        <Mail className="w-3.5 h-3.5" style={{ color: "var(--tc-primary)" }} />
+        {etiqueta}
+        <ChevronDown className="w-3 h-3" />
+      </button>
+      {abierto &&
+        createPortal(
+          <div
+            ref={capaRef}
+            role="menu"
+            className="fixed"
+            style={{ zIndex: 60, width: ANCHO_MENU, left: pos?.left ?? -9999, top: pos?.top, bottom: pos?.bottom }}
+          >
+            {children}
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
 
