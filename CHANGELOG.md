@@ -9,6 +9,17 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.43.0] - 2026-12-16
+
+### Añadido
+- **Centro de Ayuda, Fase 2**: 42 artículos nuevos. **Solicitudes** (15): el camino de una solicitud, listas y ficha, corregir asignaturas, la comprobación con las notas del curso anterior, pedir documentación, tramitar, la ventana del correo, enlazar ampliaciones, el PDF (añadir, quitar hojas, deshacer, enviar), imprimir, borrar y el conflicto con la nube. **Local** (19): qué es Local y por qué «Local manda», filtros y etiquetas, editar la ficha, asignaturas, tutor/a y unidad, anular, subir y descargar, el PDF, la ampliación de matrícula de principio a fin, deshacer ampliación, los correos del menú «e-Mail's», el recordatorio y la marca del 2.º pago, el vínculo con el alumno fantasma y borrar. **Problemas frecuentes** (8): «ERROR DESCARGA», «Pendiente de subir», un correo que falló, una ampliación que llegó como matrícula normal, «Sin enlazar», no me deja tramitar, botones en gris y un PDF de más de 30 MB.
+- **Esquemas de pantalla** en los artículos: un dibujo sencillo de la pantalla con puntos numerados; al pasar el ratón por un punto se resalta su explicación. También en la ayuda guardada como HTML.
+
+### Corregido
+- **Ayuda «Del fantasma al alumno real»**: el selector «Sustituye al alumno fantasma» ofrece los fantasmas del mismo instrumento de cualquier curso (primero los del mismo curso), no solo los del mismo curso.
+
+---
+
 ## [1.42.0] - 2026-12-16
 
 ### Añadido
