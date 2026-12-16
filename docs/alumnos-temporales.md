@@ -1,5 +1,7 @@
 # Alumnos temporales: guía completa del proceso
 
+> **Documento de referencia técnica.** La guía para quien usa la aplicación está en el **Centro de Ayuda** (engranaje › Centro de Ayuda, o «¿Cómo funciona?» en Horarios › 1 · Preparar), artículos HOR-03, HOR-04, HOR-05, HOR-07, HOR-08 y HOR-18 (`src/ayuda/contenido/hor/`). Si cambia el proceso, actualiza primero esos artículos.
+
 > **Para qué sirve este documento**: el proceso de alumnos temporales se usa una vez al año, durante la matriculación, y es fácil olvidar los pasos. Aquí está todo el flujo de principio a fin: crear los temporales, generar el Excel de horarios, vincular las matrículas reales, ejecutar las sustituciones, generar el Excel fusionado y limpiar. Sigue los pasos en orden.
 
 ---

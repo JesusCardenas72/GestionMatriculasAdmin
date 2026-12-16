@@ -5,7 +5,7 @@ import type { CargaHorarios } from "../../horarios/types";
 import { useLocalMatriculas } from "../../hooks/useLocalMatriculas";
 import { useAppMode } from "../../contexts/AppModeProvider";
 import { contarTemporales } from "../../utils/asistenteTemporales";
-import { GuiaAlumnosTemporalesModal } from "../../screens/GuiaAlumnosTemporalesModal";
+import { abrirAyuda } from "../../ayuda/abrirAyuda";
 import { CabeceraApartado } from "./Comunes";
 import { CrearAlumnadoFantasma } from "./CrearAlumnadoFantasma";
 import { ListaAlumnadoFantasma } from "./ListaAlumnadoFantasma";
@@ -44,7 +44,6 @@ export function ExcelHorariosPanel({
 }) {
   const { isSoloLectura } = useAppMode();
   const { matriculas, isLoading, guardarLote, actualizar, eliminar } = useLocalMatriculas(curso);
-  const [showGuia, setShowGuia] = useState(false);
   const { nTemporales, nPendientes } = useMemo(() => contarTemporales(matriculas), [matriculas]);
   // `null` = automático (abierto si hay fantasmas pendientes); si no, lo que eligió el usuario.
   const [fantasmaManual, setFantasmaManual] = useState<boolean | null>(null);
@@ -86,7 +85,7 @@ export function ExcelHorariosPanel({
             acciones={
               <>
                 <button
-                  onClick={() => setShowGuia(true)}
+                  onClick={() => abrirAyuda("HOR-03")}
                   className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-[var(--tc-border)] text-xs font-medium text-[var(--tc-primary)] hover:bg-[var(--tc-primary-tint)] transition-colors"
                 >
                   <HelpCircle className="w-4 h-4" />
@@ -161,7 +160,6 @@ export function ExcelHorariosPanel({
         </p>
       </div>
 
-      {showGuia && <GuiaAlumnosTemporalesModal onCerrar={() => setShowGuia(false)} />}
     </div>
   );
 }

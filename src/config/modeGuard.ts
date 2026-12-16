@@ -8,6 +8,11 @@ export function setSoloLectura(v: boolean): void {
   _soloLectura = v;
 }
 
+/** Modo activo leído fuera de React (p. ej. al abrir la ayuda con su perfil). */
+export function esSoloLectura(): boolean {
+  return _soloLectura;
+}
+
 export function assertEscribible(operacion?: string): void {
   if (_soloLectura) {
     throw new Error(

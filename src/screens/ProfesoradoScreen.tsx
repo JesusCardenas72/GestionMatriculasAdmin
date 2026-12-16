@@ -92,7 +92,7 @@ import SustitucionTemporalModal, {
   type DatosSustitucionTemporal,
 } from "../components/modals/SustitucionTemporalModal";
 import InformesScreen from "./InformesScreen";
-import { GuiaProfesoradoModal } from "./GuiaProfesoradoModal";
+import { abrirAyuda } from "../ayuda/abrirAyuda";
 import HojasFirmasModal, { type TipoHojaFirmas } from "../components/modals/HojasFirmasModal";
 import { NOMBRE_LISTADO_DELPHOS } from "../utils/listadoDelphos";
 import SeccionComplementario from "../components/SeccionComplementario";
@@ -219,7 +219,6 @@ export default function ProfesoradoScreen({ config }: Props) {
   /** Profesores marcados con la casilla de la tabla, para escribirles un correo. */
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
   const [showListadoDelphos, setShowListadoDelphos] = useState(false);
-  const [showAyuda, setShowAyuda] = useState(false);
   const [menuFirmas, setMenuFirmas] = useState(false);
   const [hojaFirmas, setHojaFirmas] = useState<TipoHojaFirmas | null>(null);
 
@@ -1193,7 +1192,7 @@ export default function ProfesoradoScreen({ config }: Props) {
                 )}
               </div>
               <button
-                onClick={() => setShowAyuda(true)}
+                onClick={() => abrirAyuda("PRO-01")}
                 title="Cómo se usa la pestaña Profesorado, paso a paso"
                 className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border border-[var(--tc-border)] text-sm font-medium text-[var(--tc-primary)] hover:bg-[var(--tc-primary-tint)] transition-colors"
               >
@@ -1691,7 +1690,6 @@ export default function ProfesoradoScreen({ config }: Props) {
         />
       )}
 
-      {showAyuda && <GuiaProfesoradoModal onCerrar={() => setShowAyuda(false)} />}
 
       {hojaFirmas && (
         <HojasFirmasModal

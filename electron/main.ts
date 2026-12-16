@@ -157,6 +157,8 @@ const VITE_DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL;
 const RENDERER_DIST = path.join(process.env.APP_ROOT, "dist");
 
 let win: BrowserWindow | null = null;
+/** Ventana del Centro de Ayuda (una sola a la vez). */
+let ayudaWin: BrowserWindow | null = null;
 
 // ── Diálogos de corrección de horarios ────────────────────────────────────────
 // Almacena los datos de cada sesión de diálogo pendiente, indexados por un UUID.
@@ -246,6 +248,11 @@ function createWindow() {
   win.on("unmaximize", persistStateDiferido);
   // La ventana oculta que fabrica los PDF no debe impedir que la app se cierre.
   win.on("closed", cerrarVentanaPdf);
+  // La ayuda no es hija de la ventana principal (se puede poner al lado), así
+  // que se cierra a mano con ella.
+  win.on("closed", () => {
+    if (ayudaWin && !ayudaWin.isDestroyed()) ayudaWin.close();
+  });
   win.on("close", () => {
     if (persistTimer) {
       clearTimeout(persistTimer);
@@ -1748,6 +1755,75 @@ function registerIpcHandlers() {
       });
     },
   );
+
+  // ── Centro de Ayuda ─────────────────────────────────────────────────────────
+  // Una sola ventana, autónoma y no modal: se puede tener al lado de la app.
+  // Si ya está abierta, se trae delante y salta al artículo pedido.
+  ipcMain.handle(
+    "ayuda:abrir",
+    (_e, opciones?: { articulo?: string; perfil?: string }): void => {
+      const articulo =
+        typeof opciones?.articulo === "string" && /^[A-Z]{3}-\d{2}$/.test(opciones.articulo)
+          ? opciones.articulo
+          : "";
+      const perfil = opciones?.perfil === "sololectura" ? "sololectura" : "admin";
+
+      if (ayudaWin && !ayudaWin.isDestroyed()) {
+        if (ayudaWin.isMinimized()) ayudaWin.restore();
+        ayudaWin.show();
+        ayudaWin.focus();
+        ayudaWin.webContents.send("ayuda:ir", { articulo, perfil });
+        return;
+      }
+
+      ayudaWin = new BrowserWindow({
+        width: 1180,
+        height: 820,
+        minWidth: 520,
+        minHeight: 420,
+        title: "Centro de Ayuda",
+        icon: path.join(process.env.APP_ROOT || __dirname, "PergaminoIcon.ico"),
+        autoHideMenuBar: true,
+        webPreferences: {
+          preload: path.join(__dirname, "preload.js"),
+          contextIsolation: true,
+          nodeIntegration: false,
+        },
+      });
+      // Los enlaces a páginas de fuera se abren en el navegador, nunca en la app.
+      ayudaWin.webContents.setWindowOpenHandler(({ url }) => {
+        if (url.startsWith("https://")) void shell.openExternal(url);
+        return { action: "deny" };
+      });
+      ayudaWin.on("closed", () => {
+        ayudaWin = null;
+      });
+
+      const hash = `dialog-ayuda?articulo=${articulo}&perfil=${perfil}`;
+      if (VITE_DEV_SERVER_URL) {
+        void ayudaWin.loadURL(`${VITE_DEV_SERVER_URL}#${hash}`);
+      } else {
+        void ayudaWin.loadFile(path.join(RENDERER_DIST, "index.html"), { hash });
+      }
+    },
+  );
+
+  // Guarda la ayuda como un único archivo .html (lo arma la ventana de ayuda).
+  ipcMain.handle("ayuda:guardarHtml", async (e, html: string): Promise<string | null> => {
+    if (typeof html !== "string" || !html.startsWith("<!DOCTYPE html>")) return null;
+    const padre = BrowserWindow.fromWebContents(e.sender);
+    const opciones = {
+      title: "Guardar la ayuda como HTML",
+      defaultPath: "ayuda-gestion-matriculas.html",
+      filters: [{ name: "Página web", extensions: ["html"] }],
+    };
+    const res = padre
+      ? await dialog.showSaveDialog(padre, opciones)
+      : await dialog.showSaveDialog(opciones);
+    if (res.canceled || !res.filePath) return null;
+    fs.writeFileSync(res.filePath, html, { encoding: "utf-8" });
+    return res.filePath;
+  });
 
   // La ventana de campaña avisa de que guardó una campaña → refrescar historial.
   ipcMain.handle("horarios:campanyaGuardadaNotificar", (): void => {

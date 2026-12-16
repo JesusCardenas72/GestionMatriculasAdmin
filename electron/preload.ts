@@ -476,6 +476,20 @@ const adminAPI = {
       return () => ipcRenderer.removeListener("horarios:campanyaGuardada", listener);
     },
   },
+  ayuda: {
+    /** Abre el Centro de Ayuda (o lo trae delante) en un artículo, p. ej. "INI-09". */
+    abrir: (opciones?: { articulo?: string; perfil?: "admin" | "sololectura" }): Promise<void> =>
+      ipcRenderer.invoke("ayuda:abrir", opciones ?? {}),
+    /** Solo para la ventana de ayuda: otra parte de la app pide ir a un artículo. */
+    onIr: (cb: (destino: { articulo: string; perfil: "admin" | "sololectura" }) => void): (() => void) => {
+      const listener = (_e: unknown, destino: { articulo: string; perfil: "admin" | "sololectura" }) =>
+        cb(destino);
+      ipcRenderer.on("ayuda:ir", listener);
+      return () => ipcRenderer.removeListener("ayuda:ir", listener);
+    },
+    /** Guarda la ayuda como un .html con el diálogo de Windows. Devuelve la ruta o null. */
+    guardarHtml: (html: string): Promise<string | null> => ipcRenderer.invoke("ayuda:guardarHtml", html),
+  },
   assets: {
     /** Devuelve el PDF de solicitud de cambio de grupo como base64, o null si no está disponible. */
     solicitudCambioGrupoBase64: (): Promise<string | null> =>

@@ -9,6 +9,20 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.41.0] - 2026-12-16
+
+### Añadido
+- **Centro de Ayuda** (engranaje › «Centro de Ayuda»): ventana propia que se puede tener al lado de la aplicación, con portada, recorrido «Empieza aquí», índice por zonas y buscador «¿Qué quieres hacer?» (sin tildes ni mayúsculas, tolera una errata).
+- Cada artículo indica con **insignias** qué pasa al usarlo: cambia la nube, solo en este equipo, envía correo, se puede o no se puede deshacer, no disponible en Solo Lectura. Interruptor **Administrador / Solo Lectura** para ver lo que no se puede hacer sin clave.
+- **Pasos con casilla** para ir marcando lo hecho y progreso de lectura (se recuerdan en este equipo).
+- **«Guardar como HTML»**: toda la ayuda en un único archivo que se abre en cualquier navegador, con tema claro y oscuro.
+- 32 artículos: **Primeros pasos** (INI-01…13: entrar, pantalla principal, curso escolar, buscar, apariencia, atajos, Solo Lectura, actualizaciones, nube o este equipo, glosario…), **Profesorado** (PRO-01…13) y **Horarios** (alumnado fantasma, generar y cargar el Excel, vincular, historial).
+
+### Cambiado
+- La guía de Profesorado, la guía del Alumnado Fantasma y «Ayuda y atajos de teclado» pasan al Centro de Ayuda: los botones «Ayuda» de Profesorado y «¿Cómo funciona?» de Horarios › Preparar abren su artículo.
+
+---
+
 ## [1.40.0] - 2026-12-11
 
 ### Cambiado

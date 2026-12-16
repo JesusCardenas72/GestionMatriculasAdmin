@@ -50,6 +50,7 @@ try {
 // en la dirección) trae su formulario, y la ventana principal trae la app. Así
 // abrir un diálogo no arranca la aplicación entera dentro de él.
 const DIALOGOS: Record<string, () => Promise<React.ComponentType>> = {
+  "dialog-ayuda": () => import("./screens/DialogoAyuda").then((m) => m.DialogoAyuda),
   "dialog-horario-complementario": () =>
     import("./screens/DialogoHorarioComplementario").then((m) => m.DialogoHorarioComplementario),
   "dialog-grupos-profesorado": () =>

@@ -30,7 +30,7 @@ import { useNotasAnteriores } from "../hooks/useNotasAnteriores";
 import { cursoAnterior } from "../utils/comprobarNotas";
 import { numerosAmpliacion, paresAmpliacion } from "../utils/enlaceAmpliacion";
 import BorrarModal from "../components/modals/BorrarModal";
-import AyudaModal from "../components/modals/AyudaModal";
+import { abrirAyuda } from "../ayuda/abrirAyuda";
 import CopiaSeguridadModal from "../components/modals/CopiaSeguridadModal";
 import RestaurarCopiaModal from "../components/modals/RestaurarCopiaModal";
 import { EscenarioHorarioProvider, useEscenarioHorario } from "../contexts/EscenarioHorarioContext";
@@ -73,7 +73,6 @@ export default function MainScreen({ config, onConfigSave }: Props) {
   const [cursosModalOpen, setCursosModalOpen] = useState(false);
   const [notasModalOpen, setNotasModalOpen] = useState(false);
   const [borrarModalOpen, setBorrarModalOpen] = useState(false);
-  const [ayudaModalOpen, setAyudaModalOpen] = useState(false);
   const [copiaModalOpen, setCopiaModalOpen] = useState(false);
   const [restaurarData, setRestaurarData] = useState<{ zipPath: string; manifest: BackupManifest } | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">(
@@ -412,13 +411,13 @@ export default function MainScreen({ config, onConfigSave }: Props) {
 
                 {/* Ayuda y atajos */}
                 <button
-                  onClick={() => { setSettingsMenuOpen(false); setAyudaModalOpen(true); }}
+                  onClick={() => { setSettingsMenuOpen(false); abrirAyuda(); }}
                   className="w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[var(--tc-primary-tint)] hover:text-[var(--tc-primary)]"
                 >
                   <HelpCircle className="w-4 h-4 shrink-0 text-[var(--tc-ink-mute)]" />
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[var(--tc-ink)] leading-tight">Ayuda y atajos de teclado</p>
-                    <p className="text-xs text-[var(--tc-ink-mute)] leading-tight">Navegación, PDF y accesos rápidos</p>
+                    <p className="text-sm font-medium text-[var(--tc-ink)] leading-tight">Centro de Ayuda</p>
+                    <p className="text-xs text-[var(--tc-ink-mute)] leading-tight">Guías paso a paso y atajos de teclado</p>
                   </div>
                 </button>
               </div>
@@ -535,11 +534,6 @@ export default function MainScreen({ config, onConfigSave }: Props) {
           onClose={() => setBorrarModalOpen(false)}
         />
       )}
-
-      <AyudaModal
-        open={ayudaModalOpen}
-        onClose={() => setAyudaModalOpen(false)}
-      />
 
       {copiaModalOpen && (
         <CopiaSeguridadModal onClose={() => setCopiaModalOpen(false)} />
