@@ -103,6 +103,53 @@ function renderTabla(filas: string[]): string {
   );
 }
 
+/** Una caja del esquema: `!Tramitar (3) x2` → botón ancho con el punto 3. */
+function cajaEsquema(celda: string, leyenda: Map<string, string>): string {
+  let t = celda.trim();
+  let ancho = 1;
+  const a = t.match(/\s+x([2-6])$/);
+  if (a) { ancho = Number(a[1]); t = t.slice(0, a.index).trim(); }
+  let clase = "ay-esq-caja";
+  if (t.startsWith("!")) { clase += " ay-esq-boton"; t = t.slice(1).trim(); }
+  else if (t.startsWith("~")) { clase += " ay-esq-apagada"; t = t.slice(1).trim(); }
+  else if (t.startsWith("#")) { clase += " ay-esq-barra"; t = t.slice(1).trim(); }
+  const puntos: string[] = [];
+  t = t.replace(/\s*\((\d{1,2})\)/g, (_, n: string) => {
+    const ayuda = leyenda.get(n) ?? "";
+    puntos.push(`<span class="ay-esq-n" data-n="${n}" title="${escapar(ayuda)}">${n}</span>`);
+    return "";
+  });
+  const estilo = ancho > 1 ? ` style="flex-grow:${ancho}"` : "";
+  return `<div class="${clase}"${estilo}>${puntos.join("")}<span>${enLinea(t.trim())}</span></div>`;
+}
+
+/** `:::esquema`: filas de cajas con puntos numerados y su explicación debajo. */
+function renderEsquema(lineas: string[], titulo: string): string {
+  const leyenda = new Map<string, string>();
+  const textoLeyenda: [string, string][] = [];
+  for (const l of lineas) {
+    const m = l.match(/^\s*(\d{1,2})\.\s+(.*)$/);
+    if (m) {
+      leyenda.set(m[1], m[2].replace(/[*`]/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1"));
+      textoLeyenda.push([m[1], m[2]]);
+    }
+  }
+  const filas = lineas
+    .filter((l) => /^\s*\|/.test(l))
+    .map((l) => {
+      const celdas = l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|");
+      return `<div class="ay-esq-fila">${celdas.map((c) => cajaEsquema(c, leyenda)).join("")}</div>`;
+    })
+    .join("");
+  const cab = titulo ? `<figcaption>${enLinea(titulo)}</figcaption>` : "";
+  const lista = textoLeyenda.length
+    ? `<ol class="ay-esq-leyenda">${textoLeyenda
+        .map(([n, t]) => `<li data-n="${n}"><span class="ay-esq-n">${n}</span><span>${enLinea(t)}</span></li>`)
+        .join("")}</ol>`
+    : "";
+  return `<figure class="ay-esquema">${cab}<div class="ay-esq-pantalla" aria-hidden="true">${filas}</div>${lista}</figure>`;
+}
+
 function renderBloques(md: string, est: Estado, enPasos = false): string {
   const lineas = md.replace(/\r\n/g, "\n").split("\n");
   const salida: string[] = [];
@@ -145,6 +192,8 @@ function renderBloques(md: string, est: Estado, enPasos = false): string {
         salida.push(
           `<div class="ay-comparativa">${cols.map((c) => `<div class="ay-columna">${renderBloques(c, est)}</div>`).join("")}</div>`,
         );
+      } else if (tipo === "esquema") {
+        salida.push(renderEsquema(dentro, resto.trim()));
       } else if (tipo === "problema" || tipo === "resumen") {
         salida.push(`<div class="ay-${tipo}">${renderBloques(interior, est)}</div>`);
       } else {

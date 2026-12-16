@@ -95,3 +95,33 @@ Cuerpo`;
     expect(() => leerArticulo("sin cabecera", "a.md")).toThrow(/cabecera/);
   });
 });
+
+describe("esquemas de pantalla", () => {
+  const md = [
+    ":::esquema Ficha de prueba",
+    "| #Cabecera (1) | !Tramitar (2) |",
+    "| Lista x2 | ~Apagada |",
+    "1. La **cabecera** del alumno",
+    "2. Botón <peligroso>",
+    ":::",
+  ].join("\n");
+  const { html } = renderMarkdown(md);
+
+  it("dibuja filas de cajas con su tipo y anchura", () => {
+    expect(html).toContain('<figure class="ay-esquema">');
+    expect(html).toContain("<figcaption>Ficha de prueba</figcaption>");
+    expect(html.match(/class="ay-esq-fila"/g)).toHaveLength(2);
+    expect(html).toContain('class="ay-esq-caja ay-esq-barra"');
+    expect(html).toContain('class="ay-esq-caja ay-esq-boton"');
+    expect(html).toContain('class="ay-esq-caja ay-esq-apagada"');
+    expect(html).toContain('style="flex-grow:2"');
+  });
+
+  it("pone los puntos numerados con su explicación y la leyenda", () => {
+    expect(html).toContain('data-n="1" title="La cabecera del alumno"');
+    expect(html).toContain('<li data-n="2">');
+    expect(html).toContain("<strong>cabecera</strong>");
+    expect(html).not.toContain("<peligroso>");
+    expect(html).not.toContain("(1)");
+  });
+});

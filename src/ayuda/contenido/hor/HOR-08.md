@@ -7,14 +7,14 @@ efectos: [equipo]
 donde: "Local › ficha › Datos Personales › Sustituye al alumno fantasma"
 quiero: [vincular fantasma, "sustituye al alumno fantasma", "alumno real", "el desplegable no aparece", "heredar horario"]
 relacionados: [HOR-03, HOR-04, HOR-05]
-revisado: 1.41.0
+revisado: 1.43.0
 ---
 :::pasos
 1. Abre la ficha de la matrícula en **Local**.
 2. Despliega **Datos Personales**.
 3. Al final, **debajo de Provincia**, está el desplegable **«Sustituye al alumno fantasma»**.
 4. Elige el alumno fantasma.
-   Solo muestra los pendientes del mismo curso y especialidad.
+   Muestra los fantasmas pendientes del mismo instrumento, de cualquier curso; primero los del mismo curso.
 :::
 
 El alumno fantasma pasa a **Vinculado**. Se convierte en **Sustituido** la próxima vez que generes el Excel ([HOR-05](#HOR-05)): entonces la matrícula real hereda su horario.
@@ -26,7 +26,7 @@ El selector solo aparece dentro del **rango de fechas** fijado en 1 · Preparar 
 :::problema
 **Síntoma:** el desplegable no aparece en Local.
 
-**Por qué:** la fecha de hoy está fuera del rango, o no hay alumnos fantasma pendientes del mismo curso y especialidad.
+**Por qué:** la fecha de hoy está fuera del rango, o no hay alumnos fantasma pendientes de ese instrumento.
 
-**Qué hacer:** revisa el rango «Mostrar selector desde … hasta» y que coincidan curso y especialidad; crea el alumno fantasma si falta ([HOR-04](#HOR-04)).
+**Qué hacer:** revisa el rango «Mostrar selector desde … hasta» y la especialidad del fantasma; créalo si falta ([HOR-04](#HOR-04)).
 :::

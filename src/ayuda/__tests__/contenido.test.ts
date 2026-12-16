@@ -10,10 +10,27 @@ import { construirHtmlAyuda } from "../exportarHtml";
  */
 
 describe("contenido del Centro de Ayuda", () => {
-  it("hay artículos de Fase 1 (INI, PRO y HOR)", () => {
+  it("hay artículos de Fase 1 (INI, PRO y HOR) y Fase 2 (SOL, LOC y FAQ)", () => {
     expect(ARTICULOS.filter((a) => a.zona === "INI")).toHaveLength(13);
     expect(ARTICULOS.filter((a) => a.zona === "PRO")).toHaveLength(13);
     expect(ARTICULOS.filter((a) => a.zona === "HOR").length).toBeGreaterThanOrEqual(6);
+    expect(ARTICULOS.filter((a) => a.zona === "SOL")).toHaveLength(15);
+    expect(ARTICULOS.filter((a) => a.zona === "LOC")).toHaveLength(19);
+    expect(ARTICULOS.filter((a) => a.zona === "FAQ").length).toBeGreaterThanOrEqual(8);
+  });
+
+  it("los esquemas tienen explicación para cada punto", () => {
+    const sueltos: string[] = [];
+    for (const a of ARTICULOS) {
+      for (const m of a.cuerpo.matchAll(/^:::esquema[^\n]*\n([\s\S]*?)^:::\s*$/gm)) {
+        const bloque = m[1];
+        const puntos = new Set([...bloque.matchAll(/\((\d{1,2})\)/g)].map((p) => p[1]));
+        const leyenda = new Set([...bloque.matchAll(/^\s*(\d{1,2})\.\s/gm)].map((p) => p[1]));
+        for (const n of puntos) if (!leyenda.has(n)) sueltos.push(`${a.id}: punto ${n} sin explicar`);
+        for (const n of leyenda) if (!puntos.has(n)) sueltos.push(`${a.id}: explicación ${n} sin punto`);
+      }
+    }
+    expect(sueltos).toEqual([]);
   });
 
   it("los ids no se repiten", () => {
@@ -70,6 +87,16 @@ describe("buscador de la ayuda", () => {
     expect(primero("ATAJOS DE TECLADO")).toBe("INI-09");
     expect(primero("baja laboral")).toBe("PRO-06");
     expect(primero("alumno fantasma")).toBe("HOR-03");
+    expect(primero("pedir documentacion")).toBe("SOL-07");
+    expect(primero("ampliacion de matricula")).toBe("LOC-10");
+    expect(primero("error descarga")).toBe("FAQ-02");
+    expect(primero("subir a la nube")).toBe("LOC-07");
+    expect(primero("no me deja tramitar")).toBe("FAQ-07");
+    expect(primero("pedir documentacion")).toBe("SOL-07");
+    expect(primero("ampliacion de matricula")).toBe("LOC-10");
+    expect(primero("error descarga")).toBe("FAQ-02");
+    expect(primero("subir a la nube")).toBe("LOC-07");
+    expect(primero("no me deja tramitar")).toBe("FAQ-07");
   });
 
   it("tolera una errata en palabras largas", () => {
