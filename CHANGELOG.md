@@ -9,6 +9,14 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.45.0] - 2026-12-17
+
+### Cambiado
+- **Horarios › 3 · Comunicar › Listados por asignatura**: el interruptor «Para el alumnado / Para el profesorado» aparece deslizándose junto a la pestaña, con aspecto de bajorrelieve; ya no está en la barra de abajo.
+- **Horarios › 3 · Comunicar › Correos**: la búsqueda y los filtros se ordenan en dos columnas. A la izquierda, el buscador con Curso y Especialidad; a la derecha, la cápsula de órdenes y filtros, el filtro de envío del horario y los botones «Marcar estos» y «e-Mail's de las marcadas». El separador del medio se arrastra para dar más ancho a un lado, y este equipo recuerda el ancho elegido.
+
+---
+
 ## [1.44.0] - 2026-12-17
 
 ### Añadido
