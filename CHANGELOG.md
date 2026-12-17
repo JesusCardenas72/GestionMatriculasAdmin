@@ -9,6 +9,14 @@ El número de versión tiene tres partes: **MAYOR.MENOR.PARCHE**
 
 ---
 
+## [1.44.0] - 2026-12-17
+
+### Añadido
+- **Correo Genérico personalizable** (e-Mail's › Genérico, y el Genérico a varios alumnos de Horarios › Comunicar › Correos): **10 colores** a elegir, y el resto de tonos del correo (fondo, ficha del alumno, pie, enlaces) se ajustan solos; **icono de la cabecera** a elegir de un catálogo por temas (Secretaría, matrícula, clases y horarios, envío y requerimiento de documentación, pago de tasas, información docente, 2.ª especialidad, ampliación, avisos y actividades). Los iconos son emojis para que se vean en cualquier programa de correo.
+- **Plantillas de correo**: guardan asunto, título, mensaje, ficha, color e icono con el nombre del «Título del correo», para reutilizarlas. Se guardan solo en este equipo.
+
+---
+
 ## [1.43.0] - 2026-12-16
 
 ### Añadido
