@@ -63,3 +63,53 @@ describe("CorreoGenericoModal · PDF de la matrícula", () => {
     expect(obtenerPDF).toHaveBeenCalledWith(config, "row-1");
   });
 });
+
+describe("CorreoGenericoModal · color, icono y plantillas", () => {
+  const guardadas: unknown[] = [];
+  beforeEach(() => {
+    vi.clearAllMocks();
+    guardadas.length = 0;
+    vi.mocked(cursosStore.leerPdf).mockResolvedValue(null as unknown as string);
+    (window as unknown as { adminAPI: unknown }).adminAPI = {
+      plantillasCorreo: {
+        listar: vi.fn(async () => [...guardadas]),
+        guardar: vi.fn(async (p: unknown) => {
+          guardadas.push(p);
+        }),
+        eliminar: vi.fn(),
+      },
+    };
+  });
+
+  it("envía con el color y el icono elegidos", async () => {
+    abrir();
+    fireEvent.click(screen.getByRole("radio", { name: "Verde" }));
+    fireEvent.click(screen.getByRole("button", { name: /Cambiar icono/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Icono Piano" }));
+    fireEvent.click(screen.getByRole("button", { name: /Enviar correo/ }));
+    await waitFor(() => expect(enviarEmail).toHaveBeenCalled());
+    const html = vi.mocked(enviarEmail).mock.calls[0][1].emailHtml;
+    expect(html).toContain("#14532d");
+    expect(html).toContain("🎹");
+  });
+
+  it("guarda la plantilla con el título y la vuelve a aplicar", async () => {
+    abrir();
+    fireEvent.change(screen.getByLabelText("Título del correo"), { target: { value: "Falta documentación" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Granate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Guardar como plantilla" }));
+    await waitFor(() => expect(guardadas).toHaveLength(1));
+    expect(guardadas[0]).toMatchObject({ titulo: "Falta documentación", tema: "granate", mensaje: "Hola", icono: "✉️" });
+
+    // Otra ventana: la plantilla aparece en el desplegable y lo rellena todo.
+    render(<CorreoGenericoModal config={config} curso="26/27" matricula={matricula} onEnviado={vi.fn()} onCancel={vi.fn()} />);
+    const selects = await screen.findAllByLabelText("Plantilla");
+    const select = selects[selects.length - 1] as HTMLSelectElement;
+    await waitFor(() => expect(select.options.length).toBe(2));
+    fireEvent.change(select, { target: { value: select.options[1].value } });
+    const titulos = screen.getAllByLabelText("Título del correo") as HTMLInputElement[];
+    expect(titulos[titulos.length - 1].value).toBe("Falta documentación");
+    const mensajes = screen.getAllByLabelText("Mensaje") as HTMLTextAreaElement[];
+    expect(mensajes[mensajes.length - 1].value).toBe("Hola");
+  });
+});

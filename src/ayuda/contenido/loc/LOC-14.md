@@ -1,13 +1,13 @@
 ---
 id: LOC-14
-titulo: Correo genérico al alumno, con adjuntos y el PDF de la matrícula
+titulo: Correo genérico al alumno, con adjuntos, colores, iconos y plantillas
 zona: LOC
 tipo: procedimiento
 efectos: [correo, soloAdmin]
 donde: "Local › ficha › e-Mail's › Genérico"
-quiero: [correo generico, "escribir al alumno", "mandar un correo", "enviar un aviso", "adjuntar archivo", "enviar el pdf de la matricula", "mensaje libre", "e-mail's"]
+quiero: [correo generico, "escribir al alumno", "mandar un correo", "enviar un aviso", "adjuntar archivo", "enviar el pdf de la matricula", "mensaje libre", "e-mail's", "plantilla de correo", "color del correo", "icono del correo"]
 relacionados: [LOC-15, SOL-10, LOC-16]
-revisado: 1.43.0
+revisado: 1.44.0
 ---
 Para cualquier aviso que no encaja en los otros correos. Junto al botón ⋮ de la ficha está **e-Mail's**, con todos los correos al alumno.
 
@@ -29,14 +29,34 @@ Para cualquier aviso que no encaja en los otros correos. Junto al botón ⋮ de 
 
 :::pasos
 1. Abre la ficha y pulsa **e-Mail's › Genérico**.
+   Si ya tienes una plantilla para este aviso, elígela en **Plantilla**: rellena el asunto, el título, el mensaje, el color y el icono.
 2. Revisa **Enviar a** y escribe el **Asunto**.
 3. Cambia el **Título del correo** si quieres. Por defecto es «Comunicación de Secretaría».
 4. Escribe el **Mensaje**. Deja una línea en blanco para separar párrafos.
    El saludo («Estimado/a …») y la firma de Secretaría se ponen solos.
 5. Marca **«Incluir la ficha con la enseñanza y especialidad»** si quieres que el correo lleve esos datos.
-6. En **Adjuntos (opcional)**, marca **«PDF de la matrícula»** o pulsa **«Añadir archivo…»**.
+6. Elige el **Color** (10 a elegir) y, con **«Cambiar icono…»**, el **Icono de la cabecera**.
+   Los iconos van agrupados por tema: matrícula, clases y horarios, documentación, requerimientos, tasas, información docente, 2.ª especialidad, ampliación y avisos. Los demás tonos del correo (fondo, ficha, pie) se ajustan solos al color.
+7. En **Adjuntos (opcional)**, marca **«PDF de la matrícula»** o pulsa **«Añadir archivo…»**.
    El PDF de la matrícula lleva ya los documentos añadidos. Si no está en este equipo, pulsa «Traerlo de la nube».
-7. Revisa la vista previa y pulsa **«Enviar correo»**.
+8. Revisa la vista previa y pulsa **«Enviar correo»**.
+:::
+
+## Guardar una plantilla
+
+:::pasos
+1. Deja el asunto, el título, el mensaje, el color y el icono como quieras reutilizarlos.
+2. Pulsa el botón de guardar junto a **Plantilla** (el marcador con el +).
+   La plantilla se llama como el **Título del correo**. Si ya hay una con ese título, la app pregunta antes de sustituirla.
+3. Para borrar una, elígela en **Plantilla** y pulsa la papelera.
+:::
+
+:::aviso nota Dónde se guardan
+Las plantillas se guardan **solo en este equipo**, no en la nube. No llevan destinatarios ni adjuntos. Las mismas plantillas salen en el correo Genérico a varios alumnos (Horarios › Comunicar › Correos).
+:::
+
+:::aviso nota Por qué los iconos son emojis
+Gmail y Outlook no muestran dibujos ni imágenes metidas dentro del correo. Un emoji se ve igual en cualquier programa de correo y en el móvil.
 :::
 
 :::aviso nota Límite de los adjuntos

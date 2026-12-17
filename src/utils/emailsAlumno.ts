@@ -1,4 +1,5 @@
 import { formatoEuros, type ConceptoSegundoPlazo } from "./recordatorioFraccionado";
+import { ICONO_CORREO_POR_DEFECTO, temaCorreo } from "./temasCorreo";
 
 /**
  * Plantillas de los correos al alumno del menú «e-Mail's» de la pestaña Local:
@@ -37,11 +38,6 @@ interface Tema {
   borde: string;
   textoCabecera: string;
 }
-
-const TEMA_GENERICO: Tema = {
-  oscuro: "#1e3a8a", medio: "#2563eb", claro: "#60a5fa",
-  fondo: "#eff6ff", borde: "#bfdbfe", textoCabecera: "#dbeafe",
-};
 
 const TEMA_PAGO: Tema = {
   oscuro: "#78350f", medio: "#b45309", claro: "#f59e0b",
@@ -144,7 +140,12 @@ export function buildCorreoGenericoHtml(p: {
   mensaje: string;
   /** Mostrar la ficha con el alumno y su enseñanza. */
   conFicha: boolean;
+  /** Id de uno de los 10 colores de `TEMAS_CORREO` (por defecto, azul). */
+  tema?: string;
+  /** Emoji de la cabecera (por defecto ✉️). */
+  icono?: string;
 }): string {
+  const tema = temaCorreo(p.tema);
   const nombre = `${p.nombre} ${p.apellidos}`.trim();
   const mensaje = p.mensaje.trim()
     ? textoAParrafos(p.mensaje)
@@ -154,14 +155,14 @@ export function buildCorreoGenericoHtml(p: {
       <td style="padding:34px 40px 0;">
         <p style="margin:0 0 16px;font-size:18px;color:#0f172a;font-weight:700;">Estimado/a ${esc(nombre)}:</p>
         ${mensaje}
-        <p style="margin:6px 0 0;font-size:15px;color:#334155;line-height:1.75;">Un cordial saludo,<br><strong>Secretaría del CPM Marcos Redondo</strong></p>
+        <p style="margin:6px 0 0;font-size:15px;color:#334155;line-height:1.75;">Un cordial saludo,<br><strong style="color:${tema.oscuro};">Secretaría del CPM Marcos Redondo</strong></p>
       </td>
     </tr>
-${p.conFicha ? fichaAlumno(TEMA_GENERICO, nombre, textoEnsenanza(p.ensenanzaCurso, p.especialidad)) : ""}`;
+${p.conFicha ? fichaAlumno(tema, nombre, textoEnsenanza(p.ensenanzaCurso, p.especialidad)) : ""}`;
   return marco({
-    tema: TEMA_GENERICO,
+    tema,
     titulo: p.titulo || "Comunicación de Secretaría",
-    icono: "✉️",
+    icono: esc(p.icono?.trim() || ICONO_CORREO_POR_DEFECTO),
     encabezado: p.titulo.trim() || "Comunicación de Secretaría",
     subtitulo: "Conservatorio Profesional de Música Marcos Redondo",
     cuerpo,

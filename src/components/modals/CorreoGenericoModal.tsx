@@ -9,6 +9,8 @@ import { nombreAdjuntoSolicitud } from "../EnviarSolicitudEmailModal";
 import { asuntoGenerico } from "../../utils/emailAsuntos";
 import { buildCorreoGenericoHtml } from "../../utils/emailsAlumno";
 import { CampoAsunto } from "../CampoAsunto";
+import { SelectorAspecto, SelectorPlantilla } from "../PersonalizarCorreo";
+import { ICONO_CORREO_POR_DEFECTO, TEMA_CORREO_POR_DEFECTO, type PlantillaCorreo } from "../../utils/temasCorreo";
 import { CampoDestinatarios, useDestinatarios } from "../CampoDestinatarios";
 
 /** Tipos de archivo que se pueden adjuntar al correo genérico. */
@@ -47,6 +49,16 @@ export default function CorreoGenericoModal({ config, curso, matricula, onEnviad
   const [titulo, setTitulo] = useState("Comunicación de Secretaría");
   const [mensaje, setMensaje] = useState("");
   const [conFicha, setConFicha] = useState(true);
+  const [tema, setTema] = useState(TEMA_CORREO_POR_DEFECTO.id);
+  const [icono, setIcono] = useState(ICONO_CORREO_POR_DEFECTO);
+  const aplicarPlantilla = (p: PlantillaCorreo) => {
+    setAsunto(p.asunto || asuntoGenerico());
+    setTitulo(p.titulo);
+    setMensaje(p.mensaje);
+    setConFicha(p.conFicha);
+    setTema(p.tema);
+    setIcono(p.icono);
+  };
   const [adjuntos, setAdjuntos] = useState<AdjuntoEmail[]>([]);
   const [pdf, setPdf] = useState<PdfMatricula>({ tipo: "cargando" });
   const [adjuntarPdf, setAdjuntarPdf] = useState(false);
@@ -97,6 +109,8 @@ export default function CorreoGenericoModal({ config, curso, matricula, onEnviad
     titulo,
     mensaje,
     conFicha,
+    tema,
+    icono,
   });
   const adjuntosEnvio: AdjuntoEmail[] = [
     ...(adjuntarPdf && pdf.tipo === "listo" ? [{ Name: nombrePdf, ContentBytes: pdf.base64 }] : []),
@@ -173,6 +187,11 @@ export default function CorreoGenericoModal({ config, curso, matricula, onEnviad
 
         <div className="flex flex-1 overflow-hidden min-h-0">
           <div className="w-80 shrink-0 flex flex-col p-5 gap-4 overflow-y-auto" style={{ borderRight: "1px solid var(--tc-border)" }}>
+            <SelectorPlantilla
+              valores={{ titulo, asunto, mensaje, conFicha, tema, icono }}
+              onAplicar={aplicarPlantilla}
+              disabled={enviando}
+            />
             <CampoDestinatarios emailMatricula={matricula.email ?? ""} destinatarios={destinatarios} disabled={enviando} />
             <CampoAsunto value={asunto} onChange={setAsunto} disabled={enviando} />
 
@@ -210,6 +229,8 @@ export default function CorreoGenericoModal({ config, curso, matricula, onEnviad
               <input type="checkbox" checked={conFicha} onChange={(e) => setConFicha(e.target.checked)} disabled={enviando} />
               Incluir la ficha con la enseñanza y especialidad
             </label>
+
+            <SelectorAspecto tema={tema} icono={icono} onTema={setTema} onIcono={setIcono} disabled={enviando} />
 
             <div>
               <span className={etiqueta} style={{ color: "var(--tc-ink-soft)" }}>Adjuntos (opcional)</span>

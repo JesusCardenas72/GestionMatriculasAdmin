@@ -7,6 +7,8 @@ import { asuntoGenerico } from "../../utils/emailAsuntos";
 import { buildCorreoGenericoHtml } from "../../utils/emailsAlumno";
 import { confirmar } from "../../utils/dialogos";
 import { CampoAsunto } from "../CampoAsunto";
+import { SelectorAspecto, SelectorPlantilla } from "../PersonalizarCorreo";
+import { ICONO_CORREO_POR_DEFECTO, TEMA_CORREO_POR_DEFECTO, type PlantillaCorreo } from "../../utils/temasCorreo";
 
 /** Tipos de archivo que se pueden adjuntar (los mismos que en el correo genérico de un alumno). */
 const EXTENSIONES_ADJUNTO = ["pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx", "odt", "txt"];
@@ -68,6 +70,16 @@ export default function CorreoGenericoVariosModal({
   const [titulo, setTitulo] = useState("Comunicación de Secretaría");
   const [mensaje, setMensaje] = useState("");
   const [conFicha, setConFicha] = useState(true);
+  const [tema, setTema] = useState(TEMA_CORREO_POR_DEFECTO.id);
+  const [icono, setIcono] = useState(ICONO_CORREO_POR_DEFECTO);
+  const aplicarPlantilla = (p: PlantillaCorreo) => {
+    setAsunto(p.asunto || asuntoGenerico());
+    setTitulo(p.titulo);
+    setMensaje(p.mensaje);
+    setConFicha(p.conFicha);
+    setTema(p.tema);
+    setIcono(p.icono);
+  };
   const [adjuntos, setAdjuntos] = useState<AdjuntoEmail[]>([]);
   const [estados, setEstados] = useState<Record<string, EstadoEnvio>>({});
   const [enviando, setEnviando] = useState(false);
@@ -83,6 +95,8 @@ export default function CorreoGenericoVariosModal({
       titulo,
       mensaje,
       conFicha,
+      tema,
+      icono,
     });
 
   const vista = conEmail.find((d) => d.clave === vistaClave) ?? null;
@@ -184,6 +198,11 @@ export default function CorreoGenericoVariosModal({
         <div className="flex flex-1 overflow-hidden min-h-0">
           {/* Texto y adjuntos */}
           <div className="w-80 shrink-0 flex flex-col p-5 gap-4 overflow-y-auto" style={{ borderRight: "1px solid var(--tc-border)" }}>
+            <SelectorPlantilla
+              valores={{ titulo, asunto, mensaje, conFicha, tema, icono }}
+              onAplicar={aplicarPlantilla}
+              disabled={enviando}
+            />
             <CampoAsunto value={asunto} onChange={setAsunto} disabled={enviando} />
             <div>
               <label htmlFor="varios-titulo" className={etiqueta} style={{ color: "var(--tc-ink-soft)" }}>Título del correo</label>
@@ -217,6 +236,7 @@ export default function CorreoGenericoVariosModal({
               <input type="checkbox" checked={conFicha} onChange={(e) => setConFicha(e.target.checked)} disabled={enviando} />
               Incluir la ficha con la enseñanza y especialidad de cada uno
             </label>
+            <SelectorAspecto tema={tema} icono={icono} onTema={setTema} onIcono={setIcono} disabled={enviando} />
             <div>
               <span className={etiqueta} style={{ color: "var(--tc-ink-soft)" }}>Adjuntos para todos (opcional)</span>
               {adjuntos.map((a) => (

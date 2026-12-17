@@ -32,6 +32,12 @@ import {
   vinculosListar,
 } from "./presets-store";
 import {
+  plantillasCorreoEliminar,
+  plantillasCorreoGuardar,
+  plantillasCorreoListar,
+} from "./plantillas-correo-store";
+import type { PlantillaCorreo } from "../src/utils/temasCorreo";
+import {
   getHorariosExcelPath,
   setHorariosExcelPath,
   clearHorariosExcelPath,
@@ -552,6 +558,10 @@ function registerIpcHandlers() {
   ipcMain.handle("certificado:firmaSave", (_e, data: FirmaCertificado) =>
     saveFirmaCertificado(data),
   );
+
+  ipcMain.handle("plantillasCorreo:listar", () => plantillasCorreoListar());
+  ipcMain.handle("plantillasCorreo:guardar", (_e, p: PlantillaCorreo) => plantillasCorreoGuardar(p));
+  ipcMain.handle("plantillasCorreo:eliminar", (_e, id: string) => plantillasCorreoEliminar(id));
 
   ipcMain.handle("presets:listar", () => presetsListar());
   ipcMain.handle("presets:guardar", (_e, preset: ConfigInforme) => presetsGuardar(preset));

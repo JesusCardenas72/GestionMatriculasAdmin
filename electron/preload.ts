@@ -27,6 +27,7 @@ import type { PagoFraccionado, PagosFraccionados } from "./pagos-fraccionados-st
 
 import type { EstadoActualizacion } from "./actualizador";
 import type { FirmaCertificado } from "./certificado-store";
+import type { PlantillaCorreo } from "../src/utils/temasCorreo";
 
 const adminAPI = {
   getVersion: (): Promise<string> => ipcRenderer.invoke("app:getVersion"),
@@ -192,6 +193,15 @@ const adminAPI = {
       ipcRenderer.invoke("certificado:firmaLoad"),
     firmaSave: (data: FirmaCertificado): Promise<void> =>
       ipcRenderer.invoke("certificado:firmaSave", data),
+  },
+  /** Plantillas del correo genérico (e-Mail's → Genérico), solo en este equipo. */
+  plantillasCorreo: {
+    listar: (): Promise<PlantillaCorreo[]> =>
+      ipcRenderer.invoke("plantillasCorreo:listar"),
+    guardar: (plantilla: PlantillaCorreo): Promise<void> =>
+      ipcRenderer.invoke("plantillasCorreo:guardar", plantilla),
+    eliminar: (id: string): Promise<void> =>
+      ipcRenderer.invoke("plantillasCorreo:eliminar", id),
   },
   presets: {
     listar: (): Promise<ConfigInforme[]> =>
