@@ -128,13 +128,79 @@ export function BotonSeguimiento({
   );
 }
 
+export type VersionListadoComunicar = "alumnos" | "profesores";
+
+/**
+ * Interruptor «Para el alumnado / Para el profesorado» de los listados por
+ * asignatura: un carril hundido (bajorrelieve) con una pastilla en relieve que
+ * se desliza a la opción elegida. Entra deslizándose al abrir la subpestaña.
+ */
+export function InterruptorVersionListado({
+  valor,
+  onCambiar,
+}: {
+  valor: VersionListadoComunicar;
+  onCambiar: (v: VersionListadoComunicar) => void;
+}) {
+  const opciones: { id: VersionListadoComunicar; texto: string; titulo: string }[] = [
+    { id: "alumnos", texto: "Para el alumnado", titulo: "Nombre completo + Especialidad, para publicar." },
+    { id: "profesores", texto: "Para el profesorado", titulo: "Añade email y teléfono del alumno. Uso interno." },
+  ];
+  const derecha = valor === "profesores";
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Para quién es el listado"
+      className="tc-entra-deslizando relative grid grid-cols-2 p-[3px] rounded-full border border-[var(--tc-border)] bg-[var(--tc-bg-panel)]"
+      style={{
+        // Bajorrelieve: sombra interior arriba-izquierda y brillo abajo-derecha.
+        boxShadow:
+          "inset 2px 2px 4px rgba(0,0,0,0.16), inset -2px -2px 4px rgba(255,255,255,0.55), 0 1px 0 rgba(255,255,255,0.6)",
+      }}
+    >
+      <span
+        aria-hidden
+        className="absolute top-[3px] bottom-[3px] left-[3px] w-[calc(50%-3px)] rounded-full bg-[var(--tc-card)] border border-[var(--tc-primary-border)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{
+          transform: derecha ? "translateX(100%)" : "translateX(0)",
+          boxShadow: "0 1px 2px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.7)",
+        }}
+      />
+      {opciones.map((o) => {
+        const activa = o.id === valor;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={activa}
+            title={o.titulo}
+            onClick={() => onCambiar(o.id)}
+            className={
+              "relative z-10 px-3 py-0.5 text-[12px] font-semibold rounded-full whitespace-nowrap transition-colors duration-200 " +
+              (activa ? "text-[var(--tc-primary)]" : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink-soft)]")
+            }
+          >
+            {o.texto}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Subpestañas de «3 · Comunicar». */
 export function SubpestanasComunicar({
   activa,
   onIr,
+  versionListado,
+  onCambiarVersionListado,
 }: {
   activa: SubComunicar;
   onIr: (s: SubComunicar) => void;
+  /** Si se pasa, el interruptor Alumnado/Profesorado aparece junto a «Listados por asignatura». */
+  versionListado?: VersionListadoComunicar;
+  onCambiarVersionListado?: (v: VersionListadoComunicar) => void;
 }) {
   const opciones: { id: SubComunicar; texto: string; titulo: string }[] = [
     { id: "correos", texto: "Correos", titulo: "Enviar a cada alumno su horario por email" },
@@ -148,22 +214,26 @@ export function SubpestanasComunicar({
       className="shrink-0 flex items-center gap-1 px-4 py-1.5 border-b border-[var(--tc-border)] bg-[var(--tc-bg)]"
     >
       {opciones.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          role="tab"
-          aria-selected={o.id === activa}
-          title={o.titulo}
-          onClick={() => onIr(o.id)}
-          className={
-            "px-3 py-1 rounded-lg text-[13px] font-medium transition " +
-            (o.id === activa
-              ? "bg-[var(--tc-card)] text-[var(--tc-primary)] shadow-sm border border-[var(--tc-border)]"
-              : "text-[var(--tc-ink-soft)] hover:text-[var(--tc-ink)] border border-transparent")
-          }
-        >
-          {o.texto}
-        </button>
+        <div key={o.id} className="flex items-center gap-2">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={o.id === activa}
+            title={o.titulo}
+            onClick={() => onIr(o.id)}
+            className={
+              "px-3 py-1 rounded-lg text-[13px] font-medium transition " +
+              (o.id === activa
+                ? "bg-[var(--tc-card)] text-[var(--tc-primary)] shadow-sm border border-[var(--tc-border)]"
+                : "text-[var(--tc-ink-soft)] hover:text-[var(--tc-ink)] border border-transparent")
+            }
+          >
+            {o.texto}
+          </button>
+          {o.id === "listados" && activa === "listados" && versionListado && onCambiarVersionListado && (
+            <InterruptorVersionListado valor={versionListado} onCambiar={onCambiarVersionListado} />
+          )}
+        </div>
       ))}
     </div>
   );

@@ -56,6 +56,13 @@ vi.mock("../api/email", async (importOriginal) => ({
   enviarEmail: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("../components/modals/HistorialHorariosModal", () => ({ HistorialHorariosModal: () => null }));
+// La cabecera de filtros de Correos usa paneles redimensionables (necesitan ResizeObserver).
+vi.mock("react-resizable-panels", () => ({
+  Group: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  Panel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  Separator: () => <div />,
+  useDefaultLayout: () => ({ defaultLayout: undefined, onLayoutChanged: () => {} }),
+}));
 vi.mock("../components/ResizableColumns", () => ({ default: ({ left, right }: { left: React.ReactNode; right: React.ReactNode }) => <div>{left}{right}</div> }));
 
 import HorariosAlumnosScreen from "./HorariosAlumnosScreen";

@@ -180,3 +180,18 @@ body {
 .local-row[data-selected="true"] .loc-expanded {
   max-height: 80px;
 }
+
+/* Interruptor «Para el alumnado / Para el profesorado» (Horarios › Comunicar):
+   entra deslizándose junto a la pestaña «Listados por asignatura». */
+@keyframes tc-entra-deslizando {
+  from { opacity: 0; transform: translateX(-18px) scaleX(0.92); }
+  60%  { opacity: 1; transform: translateX(2px) scaleX(1.01); }
+  to   { opacity: 1; transform: translateX(0) scaleX(1); }
+}
+.tc-entra-deslizando {
+  transform-origin: left center;
+  animation: tc-entra-deslizando 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-entra-deslizando { animation: none; }
+}

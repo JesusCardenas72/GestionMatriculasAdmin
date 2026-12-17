@@ -7,7 +7,7 @@ efectos: [equipo, deshacer]
 donde: "Horarios › 1 · Preparar › 3 · Cargar el Excel relleno"
 quiero: [cargar excel, "cargar excel de horarios", "excel relleno", "importar horarios", "faltan horarios"]
 relacionados: [HOR-05, HOR-18, HOR-03]
-revisado: 1.42.0
+revisado: 1.45.0
 ---
 Cuando el profesorado te devuelva el Excel relleno:
 
@@ -26,7 +26,7 @@ Puedes repetir el ciclo: cada nuevo Excel relleno se añade al historial sin bor
 
 ## Y después
 
-El envío de horarios por correo se hace en **Horarios › 3 · Comunicar › Correos** (filtros «Pendientes» y «Nuevos», y el atajo «Nuevos sin enviar»). Allí están todas las matrículas de Local, con los mismos filtros y órdenes que la pestaña Local, y cada una tiene su botón **«e-Mail's»** con los mismos correos que la ficha (Genérico, Situación de la matrícula, Horario y Certificado horario). Para mandar lo mismo a varias, márcalas y usa **«e-Mail's · N marcadas»**, junto a «Marcar estos»: el Genérico se escribe una vez y cada alumno recibe su propio correo; la Situación y el Certificado se abren uno detrás de otro. Lo ya enviado se consulta con el botón **«Seguimiento»**, a la derecha de la barra, junto a «Comprobar».
+El envío de horarios por correo se hace en **Horarios › 3 · Comunicar › Correos** (filtros «Pendientes» y «Nuevos», y el atajo «Nuevos sin enviar»). Allí están todas las matrículas de Local, con los mismos filtros y órdenes que la pestaña Local (arriba, en dos columnas: a la izquierda el buscador con Curso y Especialidad; a la derecha la cápsula de órdenes y filtros, el filtro de envío del horario y las acciones; el separador del medio se arrastra para dar más ancho a un lado), y cada una tiene su botón **«e-Mail's»** con los mismos correos que la ficha (Genérico, Situación de la matrícula, Horario y Certificado horario). Para mandar lo mismo a varias, márcalas y usa **«e-Mail's · N marcadas»**, junto a «Marcar estos»: el Genérico se escribe una vez y cada alumno recibe su propio correo; la Situación y el Certificado se abren uno detrás de otro. Lo ya enviado se consulta con el botón **«Seguimiento»**, a la derecha de la barra, junto a «Comprobar».
 
 :::problema
 **Síntoma:** creo que faltan horarios que ya tenía.

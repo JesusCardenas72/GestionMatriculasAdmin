@@ -1,5 +1,19 @@
 import { useMemo, type ReactNode } from "react";
-import { AlertCircle, CheckSquare, History, ListChecks, Mail, RotateCcw, Send, Square, X } from "lucide-react";
+import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
+import {
+  AlertCircle,
+  CheckSquare,
+  History,
+  ListChecks,
+  Mail,
+  MailCheck,
+  RotateCcw,
+  Search,
+  Send,
+  SlidersHorizontal,
+  Square,
+  X,
+} from "lucide-react";
 import type { EstadoTramite, MatriculaLocal } from "../../api/types";
 import type { FormatoHorario, HorarioAlumno } from "../../horarios/types";
 import { buildCursoLabel } from "../../horarios/types";
@@ -13,7 +27,7 @@ import {
 import { compararOrden, cumpleFiltrosLocal, cumpleFiltrosSinMatricula } from "../../utils/filtrosLocal";
 import { construirFilasComunicar, datosOrdenFila, type FilaComunicar } from "../../utils/filasComunicar";
 import type { PagosFraccionados } from "../../utils/pagosFraccionados";
-import { BarraFiltrosLocal, useFiltrosLocal } from "../FiltrosLocal";
+import { BuscadorLocal, CapsulaFiltrosLocal, useFiltrosLocal } from "../FiltrosLocal";
 import MenuEmails from "../MenuEmails";
 import { FiltroSegmentado, SelectorFormato } from "./ControlesHorarios";
 
@@ -48,6 +62,20 @@ const textoBusqueda = (f: FilaComunicar) =>
     .join(" ");
 
 const SIN_LOCAL = "Este horario no casa con ninguna matrícula de Local";
+
+/** Paneles de la cabecera de filtros (el ancho elegido se recuerda en este equipo). */
+const PANEL_BUSCAR = "buscar";
+const PANEL_FILTRAR = "filtrar";
+
+/** Rótulo pequeño de cada bloque de la cabecera de filtros. */
+function Rotulo({ icono, children }: { icono: ReactNode; children: ReactNode }) {
+  return (
+    <p className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--tc-ink-mute)]">
+      {icono}
+      {children}
+    </p>
+  );
+}
 
 /**
  * «3 · Comunicar › Correos»: a la izquierda, las matrículas de Local (con los
@@ -116,6 +144,11 @@ export function CorreosPanel({
 }) {
   const filas = useMemo(() => construirFilasComunicar(alumnos, matriculas), [alumnos, matriculas]);
   const filtrosLocal = useFiltrosLocal({ matriculas, curso, pagos, cursosEspecialidades: filas });
+  const { defaultLayout, onLayoutChanged } = useDefaultLayout({
+    id: "panel-correos-filtros",
+    storage: localStorage,
+    panelIds: [PANEL_BUSCAR, PANEL_FILTRAR],
+  });
   const { filtros, ctx } = filtrosLocal;
 
   // Filas que pasan los filtros de Local (los números del filtro de envío salen de aquí).
@@ -179,72 +212,116 @@ export function CorreosPanel({
     <div className="flex-1 flex overflow-hidden min-h-0">
       {/* ── Lista de matrículas ─────────────────────────────────────────── */}
       <div className="flex-1 min-w-0 flex flex-col bg-[var(--tc-card)] border-r border-[var(--tc-border)]">
-        <div className="p-3 border-b border-[var(--tc-border)] space-y-2.5">
-          <div className="max-w-3xl">
-            <BarraFiltrosLocal estado={filtrosLocal} placeholder="Buscar alumno, DNI, email, curso o especialidad…" />
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <FiltroSegmentado
-              etiqueta="Filtrar por envío del horario"
-              valor={filtro}
-              onCambiar={onCambiarFiltro}
-              opciones={[
-                { id: "todos", texto: "Todos", n: cuenta.todos },
-                { id: "pendientes", texto: "Pendientes", n: cuenta.pendientes, titulo: "Con horario y email, y sin ningún envío todavía" },
-                { id: "enviados", texto: "Enviados", n: cuenta.enviados },
-                { id: "sinEmail", texto: "Sin email", n: cuenta.sinEmail, titulo: "No se les puede enviar: falta el email en Local" },
-                { id: "nuevos", texto: "Nuevos", n: cuenta.nuevos, titulo: "Matriculados que sustituyeron a un alumno fantasma" },
-                { id: "sinHorario", texto: "Sin horario", n: cuenta.sinHorario, titulo: "Matrículas de Local que no tienen horario en la carga" },
-              ]}
-            />
-            <span className="text-[12px] text-[var(--tc-ink-mute)] tabular-nums">
-              {visibles.length === filas.length ? `${filas.length} matrículas` : `${visibles.length} de ${filas.length}`}
-            </span>
-            <button
-              type="button"
-              onClick={alternarVisibles}
-              disabled={visiblesMarcables.length === 0}
-              title="Marca (o quita) todas las matrículas que se ven con estos filtros"
-              className="ml-auto inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs text-[var(--tc-ink-soft)] hover:bg-[var(--tc-bg-panel)] transition disabled:opacity-40"
+        {/* Cabecera de filtros en dos columnas; el separador se arrastra para repartir el ancho. */}
+        <div className="border-b border-[var(--tc-border)] bg-[var(--tc-card)]">
+          <Group
+            orientation="horizontal"
+            id="panel-correos-filtros"
+            defaultLayout={defaultLayout}
+            onLayoutChanged={onLayoutChanged}
+          >
+            {/* Izquierda: buscar y acotar por Curso / Especialidad */}
+            <Panel id={PANEL_BUSCAR} defaultSize="34%" minSize="220px">
+              <div className="p-3 space-y-2">
+                <Rotulo icono={<Search className="w-3 h-3" />}>Buscar</Rotulo>
+                <BuscadorLocal estado={filtrosLocal} placeholder="Buscar alumno, DNI, email, curso o especialidad…" />
+              </div>
+            </Panel>
+            <Separator
+              title="Arrastra para dar más ancho a un lado o al otro"
+              className="group relative w-3 flex items-stretch justify-center cursor-col-resize"
             >
-              {todosVisiblesElegidos ? (
-                <CheckSquare className="w-3.5 h-3.5 text-[var(--tc-primary)]" />
-              ) : (
-                <Square className="w-3.5 h-3.5" />
-              )}
-              {todosVisiblesElegidos
-                ? `Quitar estos (${visiblesMarcables.length})`
-                : `Marcar estos (${visiblesMarcables.length})`}
-            </button>
-            <MenuEmails
-              compacto
-              enBarra
-              readOnly={readOnly}
-              disabled={marcadas.length === 0}
-              etiqueta={marcadas.length > 0 ? `e-Mail's · ${marcadas.length} marcada${marcadas.length === 1 ? "" : "s"}` : "e-Mail's de las marcadas"}
-              titulo={marcadas.length > 0 ? "Enviar el mismo correo a todas las matrículas marcadas" : "Marca varias matrículas para enviarles el mismo correo"}
-              descripciones={{
-                generico: "El mismo mensaje, un correo a cada uno",
-                situacion: "Una detrás de otra, cada una con su ventana",
-                horario: "Su horario a las marcadas que lo tienen",
-                certificado: "Uno detrás de otro, para imprimir o guardar",
-                fraccionado: "Solo a las marcadas de pago fraccionado",
-              }}
-              motivos={{
-                generico: marcadas.some((f) => f.matricula) ? null : "Ninguna de las marcadas está en Local",
-                situacion: marcadas.some((f) => f.matricula && estadoEnNube(f.matricula) != null)
-                  ? null
-                  : "Ninguna de las marcadas tiene estado en la nube",
-                horario: marcadas.some((f) => f.horario) ? null : "Ninguna de las marcadas tiene horario cargado",
-                fraccionado: marcadas.some((f) => f.matricula) ? null : "Ninguna de las marcadas está en Local",
-              }}
-              onGenerico={() => onCorreoVarios("generico", marcadas)}
-              onSituacion={() => onCorreoVarios("situacion", marcadas)}
-              onHorario={() => onCorreoVarios("horario", marcadas)}
-              onCertificadoHorario={() => onCorreoVarios("certificado", marcadas)}
-              onRecordatorioFraccionado={() => onCorreoVarios("fraccionado", marcadas)}
-            />
-          </div>
+              <div className="w-px my-3 bg-[var(--tc-border)] group-hover:bg-[var(--tc-primary-border)] transition-colors" />
+              <div className="absolute top-1/2 -translate-y-1/2 flex gap-0.5 px-0.5 py-1 rounded-full bg-[var(--tc-card)] border border-[var(--tc-border)] group-hover:border-[var(--tc-primary-border)] transition-colors">
+                <div className="w-0.5 h-3.5 rounded-full bg-[var(--tc-ink-mute)] opacity-50 group-hover:opacity-100" />
+                <div className="w-0.5 h-3.5 rounded-full bg-[var(--tc-ink-mute)] opacity-50 group-hover:opacity-100" />
+              </div>
+            </Separator>
+            {/* Derecha: ordenar y filtrar, envío del horario y acciones sobre la lista */}
+            <Panel id={PANEL_FILTRAR} minSize="280px">
+              <div className="p-3 space-y-2.5">
+                <div className="space-y-2">
+                  <Rotulo icono={<SlidersHorizontal className="w-3 h-3" />}>Ordenar y filtrar</Rotulo>
+                  <CapsulaFiltrosLocal estado={filtrosLocal} redondeo="rounded-2xl" />
+                </div>
+                <div className="space-y-2">
+                  <Rotulo icono={<MailCheck className="w-3 h-3" />}>Envío del horario</Rotulo>
+                  <FiltroSegmentado
+                    etiqueta="Filtrar por envío del horario"
+                    valor={filtro}
+                    onCambiar={onCambiarFiltro}
+                    opciones={[
+                      { id: "todos", texto: "Todos", n: cuenta.todos },
+                      { id: "pendientes", texto: "Pendientes", n: cuenta.pendientes, titulo: "Con horario y email, y sin ningún envío todavía" },
+                      { id: "enviados", texto: "Enviados", n: cuenta.enviados },
+                      { id: "sinEmail", texto: "Sin email", n: cuenta.sinEmail, titulo: "No se les puede enviar: falta el email en Local" },
+                      { id: "nuevos", texto: "Nuevos", n: cuenta.nuevos, titulo: "Matriculados que sustituyeron a un alumno fantasma" },
+                      { id: "sinHorario", texto: "Sin horario", n: cuenta.sinHorario, titulo: "Matrículas de Local que no tienen horario en la carga" },
+                    ]}
+                  />
+                </div>
+                <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[var(--tc-border-soft)]">
+                  <span className="inline-flex items-baseline gap-1 text-[12px] text-[var(--tc-ink-soft)] tabular-nums">
+                    {visibles.length === filas.length ? (
+                      <>
+                        <strong className="text-[14px] text-[var(--tc-ink)]">{filas.length}</strong> matrículas
+                      </>
+                    ) : (
+                      <>
+                        <strong className="text-[14px] text-[var(--tc-ink)]">{visibles.length}</strong> de {filas.length}
+                      </>
+                    )}
+                  </span>
+                  <span className="ml-auto flex items-center gap-2 flex-wrap justify-end">
+                    <button
+                      type="button"
+                      onClick={alternarVisibles}
+                      disabled={visiblesMarcables.length === 0}
+                      title="Marca (o quita) todas las matrículas que se ven con estos filtros"
+                      className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs border border-[var(--tc-border)] bg-[var(--tc-bg)] text-[var(--tc-ink-soft)] hover:bg-[var(--tc-bg-panel)] transition disabled:opacity-40"
+                    >
+                      {todosVisiblesElegidos ? (
+                        <CheckSquare className="w-3.5 h-3.5 text-[var(--tc-primary)]" />
+                      ) : (
+                        <Square className="w-3.5 h-3.5" />
+                      )}
+                      {todosVisiblesElegidos
+                        ? `Quitar estos (${visiblesMarcables.length})`
+                        : `Marcar estos (${visiblesMarcables.length})`}
+                    </button>
+                    <MenuEmails
+                      compacto
+                      enBarra
+                      readOnly={readOnly}
+                      disabled={marcadas.length === 0}
+                      etiqueta={marcadas.length > 0 ? `e-Mail's · ${marcadas.length} marcada${marcadas.length === 1 ? "" : "s"}` : "e-Mail's de las marcadas"}
+                      titulo={marcadas.length > 0 ? "Enviar el mismo correo a todas las matrículas marcadas" : "Marca varias matrículas para enviarles el mismo correo"}
+                      descripciones={{
+                        generico: "El mismo mensaje, un correo a cada uno",
+                        situacion: "Una detrás de otra, cada una con su ventana",
+                        horario: "Su horario a las marcadas que lo tienen",
+                        certificado: "Uno detrás de otro, para imprimir o guardar",
+                        fraccionado: "Solo a las marcadas de pago fraccionado",
+                      }}
+                      motivos={{
+                        generico: marcadas.some((f) => f.matricula) ? null : "Ninguna de las marcadas está en Local",
+                        situacion: marcadas.some((f) => f.matricula && estadoEnNube(f.matricula) != null)
+                          ? null
+                          : "Ninguna de las marcadas tiene estado en la nube",
+                        horario: marcadas.some((f) => f.horario) ? null : "Ninguna de las marcadas tiene horario cargado",
+                        fraccionado: marcadas.some((f) => f.matricula) ? null : "Ninguna de las marcadas está en Local",
+                      }}
+                      onGenerico={() => onCorreoVarios("generico", marcadas)}
+                      onSituacion={() => onCorreoVarios("situacion", marcadas)}
+                      onHorario={() => onCorreoVarios("horario", marcadas)}
+                      onCertificadoHorario={() => onCorreoVarios("certificado", marcadas)}
+                      onRecordatorioFraccionado={() => onCorreoVarios("fraccionado", marcadas)}
+                    />
+                  </span>
+                </div>
+              </div>
+            </Panel>
+          </Group>
         </div>
 
         <ul className="flex-1 overflow-y-auto">

@@ -125,6 +125,8 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
   // Fase visible; `null` hasta saber si hay horarios guardados (decide la inicial).
   const [vistaPrincipal, setVistaPrincipal] = useState<Fase | null>(null);
   const [subComunicar, setSubComunicar] = useState<SubComunicar>("correos");
+  // «Para el alumnado / Para el profesorado» de los listados (interruptor junto a la subpestaña).
+  const [versionListado, setVersionListado] = useState<VersionListado>("alumnos");
   // Chequeo de Documento de grupos pedido desde el menú «Comprobar» y aún sin lanzar.
   const [chequeoPendiente, setChequeoPendiente] = useState(false);
   const irAPestana = useCallback((f: Fase) => setVistaPrincipal(f), []);
@@ -813,7 +815,12 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
         }
       />
       {vistaPrincipal === "comunicar" && carga && (
-        <SubpestanasComunicar activa={subComunicar} onIr={setSubComunicar} />
+        <SubpestanasComunicar
+          activa={subComunicar}
+          onIr={setSubComunicar}
+          versionListado={versionListado}
+          onCambiarVersionListado={setVersionListado}
+        />
       )}
 
       <div className="flex-1 flex overflow-hidden min-h-0">
@@ -1055,6 +1062,7 @@ export default function HorariosAlumnosScreen({ config, onIrAProfesorado }: Prop
         <ListadosPanel
           key={subComunicar}
           modo={subComunicar === "grupos" ? "grupos" : "listados"}
+          versionListado={versionListado}
           chequearAhora={chequeoPendiente}
           onChequeado={() => setChequeoPendiente(false)}
           alumnos={carga.alumnos}
@@ -1407,9 +1415,12 @@ function ListadosPanel({
   docEntriesFuenteEtiqueta,
   idxAnulados,
   onRecargar,
+  versionListado = "alumnos",
 }: {
   /** «Listados por asignatura» (Alumnado / Profesorado) o «Documento de grupos». */
   modo: "listados" | "grupos";
+  /** Para quién es el listado: lo elige el interruptor de la subpestaña «Listados por asignatura». */
+  versionListado?: VersionListado;
   /** Lanza el chequeo de integridad en cuanto el documento esté listo (menú «Comprobar»). */
   chequearAhora?: boolean;
   onChequeado?: () => void;
@@ -1431,7 +1442,7 @@ function ListadosPanel({
   /** Re-leer el Excel del curso y regenerar el documento. */
   onRecargar?: () => void | Promise<void>;
 }) {
-  const [version, setVersion] = useState<VersionListado | "documento">(modo === "grupos" ? "documento" : "alumnos");
+  const version: VersionListado | "documento" = modo === "grupos" ? "documento" : versionListado;
   const [nivelesAgrupacion, setNivelesAgrupacion] = useState<NivelAgrupacion[]>(["asignatura", "curso"]);
   const [modalAccion, setModalAccion] = useState<"html" | null>(null);
   const [tooltip, setTooltip] = useState<{ title: string; lines: string[]; x: number; y: number } | null>(null);
@@ -1727,37 +1738,7 @@ function ListadosPanel({
       {/* ── Barra superior ────────────────────────────────────────────────── */}
       <div className="shrink-0 border-b border-[var(--tc-border)] bg-[var(--tc-card)] px-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2">
         <div className="flex items-center gap-3 min-w-0">
-          {modo === "listados" ? (
-            /* Para quién es el listado */
-            <div role="group" aria-label="Para quién es el listado" className="flex items-center bg-[var(--tc-bg-panel)] rounded-lg p-0.5">
-              <button
-                onClick={() => setVersion("alumnos")}
-                aria-pressed={version === "alumnos"}
-                {...tip("Para el alumnado", ["Nombre completo + Especialidad, para publicar."])}
-                className={
-                  "px-2.5 py-1 text-[12px] font-semibold rounded-md transition " +
-                  (version === "alumnos"
-                    ? "bg-[var(--tc-card)] text-[var(--tc-primary)] shadow-sm"
-                    : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink-soft)]")
-                }
-              >
-                Para el alumnado
-              </button>
-              <button
-                onClick={() => setVersion("profesores")}
-                aria-pressed={version === "profesores"}
-                {...tip("Para el profesorado", ["Añade email y teléfono del alumno. Uso interno."])}
-                className={
-                  "px-2.5 py-1 text-[12px] font-semibold rounded-md transition " +
-                  (version === "profesores"
-                    ? "bg-[var(--tc-card)] text-[var(--tc-primary)] shadow-sm"
-                    : "text-[var(--tc-ink-mute)] hover:text-[var(--tc-ink-soft)]")
-                }
-              >
-                Para el profesorado
-              </button>
-            </div>
-          ) : (
+          {modo === "grupos" && (
             <span className="text-[12px] text-[var(--tc-ink-mute)]">
               Portada, índice con páginas y una tabla por grupo, listo para publicar.
             </span>
