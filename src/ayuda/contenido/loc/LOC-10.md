@@ -7,7 +7,7 @@ efectos: [nube, correo, equipo, soloAdmin]
 donde: "Local › ficha › «Ampliación de matrícula» (arriba a la derecha) o ⋮ › Ampliación de matrícula…"
 quiero: [ampliacion de matricula, "ampliar matricula", "pasar al curso siguiente", "anexo iv", "informe de ampliacion", "enlace personal", "clave de acceso", "en espera", "autorizar ampliacion"]
 relacionados: [LOC-11, LOC-12, SOL-11, LOC-13, FAQ-05]
-revisado: 1.43.0
+revisado: 1.46.0
 ---
 Un alumno puede **ampliar** su matrícula al curso siguiente durante el año. Lo autoriza el centro y la familia se matricula del nuevo curso por el formulario web.
 
@@ -22,7 +22,7 @@ Un alumno puede **ampliar** su matrícula al curso siguiente durante el año. Lo
 ## Antes de empezar
 
 - Ten **escaneados** los dos documentos: el **Anexo IV** (solicitud de matriculación en más de un curso, de la familia) y el **Informe de ampliación de matrícula** (del Equipo Docente, encabezado por el tutor o la tutora).
-- La matrícula debe tener su **PDF en este equipo**. Si no, ábrelo antes en Gestión Local ([LOC-09](#LOC-09)).
+- La matrícula debe tener su **PDF en este equipo**. Lo ves a la derecha de la ficha ([LOC-09](#LOC-09)).
 - No se puede ampliar una matrícula anulada, una que ya es ampliación, una que ya tiene su ampliación, ni el último curso de la enseñanza.
 
 ## Paso 1 de 2 — Los escaneados

@@ -195,3 +195,51 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .tc-entra-deslizando { animation: none; }
 }
+
+/* Botones del PDF en la ficha (FichaDosColumnas → HerramientasPdf): la fila
+   mide el sitio que tiene y elige el modo (data-rotulos): rótulo completo,
+   corto («Enviar», «Quitar»…) o solo el icono (el título del botón sigue
+   diciendo qué hace). La letra también encoge un poco con el ancho. */
+.herramientas-pdf {
+  container-type: inline-size;
+}
+.herramientas-pdf .etq-corta {
+  display: none;
+}
+.herramientas-pdf button {
+  font-size: clamp(11px, 2.1cqi, 12.5px);
+  white-space: nowrap;
+}
+.herramientas-pdf[data-rotulos="corto"] .etq-larga,
+.herramientas-pdf[data-rotulos="icono"] .etq-larga,
+.herramientas-pdf[data-rotulos="icono"] .etq-corta {
+  display: none;
+}
+.herramientas-pdf[data-rotulos="corto"] .etq-corta {
+  display: inline;
+}
+.herramientas-pdf[data-rotulos="icono"] button {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+/* Nombre de una asignatura en la ficha (columnasAsignaturas.tsx): con varias
+   columnas, hasta tres líneas; con una sola, entero. */
+.nombre-asig {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+[data-columnas="1"] .nombre-asig {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+/* Desplegable de estado de cada asignatura: tan ancho como su texto. */
+.selector-asig {
+  field-sizing: content;
+  min-width: 64px;
+  max-width: 170px;
+}

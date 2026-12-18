@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ContenedorAsignaturas } from "./columnasAsignaturas";
 import QuickPrintBar from "./QuickPrintBar";
 import BotonEnlazarAmpliacion from "./BotonEnlazarAmpliacion";
 import {
@@ -44,6 +45,7 @@ import { useEstadoYCorreo } from "../hooks/useEstadoYCorreo";
 import { cursosStore } from "../api/cursosStore";
 import PdfViewer from "./PdfViewer";
 import HerramientasPdf, { fichaDeSolicitud } from "./HerramientasPdf";
+import FichaDosColumnas, { RejillaCampos, SeccionFicha } from "./FichaDosColumnas";
 import ConfirmDialog from "./ConfirmDialog";
 import TramitarEmailModal from "./TramitarEmailModal";
 import ComprobacionNotasPanel from "./ComprobacionNotasPanel";
@@ -264,16 +266,6 @@ export default function SolicitudDetail({
   const [showAdd, setShowAdd] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [showPrintModal, setShowPrintModal] = useState(false);
-  const [pdfPhase, setPdfPhase] = useState<"idle" | "entering" | "open" | "exiting">("idle");
-  const [pdfOriginRect, setPdfOriginRect] = useState<{ top: number; left: number; right: number; bottom: number } | null>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const pdfContainerRef = useRef<HTMLDivElement>(null);
-  // Marca temporal del último ↑/↓ con el PDF ampliado. Si el cambio de solicitud
-  // ocurre justo después, mantenemos la vista expandida y solo cambiamos el PDF.
-  // Usamos una marca de tiempo (no un booleano) para que una pulsación en el
-  // primer/último elemento —que no cambia de solicitud— no deje el indicador
-  // activado y haga que un clic posterior conserve la ampliación por error.
-  const keepPdfExpandedAtRef = useRef(0);
   const [localPdfBase64, setLocalPdfBase64] = useState<string | null>(null);
   const [addAsignaturaId, setAddAsignaturaId] = useState("");
   const [addEstado, setAddEstado] = useState<EstadoAsignatura>(ESTADO_ASIGNATURA.MATRICULADA);
@@ -295,15 +287,6 @@ export default function SolicitudDetail({
     setAsigSaved(false);
     setMotivosNotas({});
     setLocalPdfBase64(null);
-    const navegacionReciente = Date.now() - keepPdfExpandedAtRef.current < 1000;
-    keepPdfExpandedAtRef.current = 0;
-    if (navegacionReciente) {
-      // Navegación ↑/↓ con el PDF ampliado: conservamos la vista expandida;
-      // el PDF de la nueva solicitud se recarga solo (usePdf depende de rowId).
-    } else {
-      setPdfPhase("idle");
-      setPdfOriginRect(null);
-    }
   }, [solicitud.rowId]);
 
   const pdfQuery = usePdf(
@@ -657,10 +640,6 @@ export default function SolicitudDetail({
 
   function handlePrintBarArrowKey() {
     setShowPrintModal(false);
-    if (pdfPhase === "open") {
-      setPdfPhase("exiting");
-      setTimeout(() => { setPdfPhase("idle"); setPdfOriginRect(null); }, 750);
-    }
   }
 
   async function handleImprimirConOpciones(paginas: string, dosCaras: boolean) {
@@ -688,67 +667,14 @@ export default function SolicitudDetail({
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      // Esc cierra la vista ampliada del PDF (si no hay un cuadro de impresión abierto).
-      if (e.key === "Escape" && pdfPhase === "open" && !showPrintModal) {
-        e.preventDefault();
-        setPdfPhase("exiting");
-        setTimeout(() => { setPdfPhase("idle"); setPdfOriginRect(null); }, 750);
-        return;
-      }
       if ((e.ctrlKey || e.metaKey) && e.key === "p" && !showPrintModal) {
         e.preventDefault();
         setShowPrintModal(true);
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
-        const tag = (document.activeElement as HTMLElement | null)?.tagName;
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-        e.preventDefault();
-        if (pdfPhase === "idle") {
-          if (!cardRef.current || !pdfContainerRef.current) return;
-          const cardRect = cardRef.current.getBoundingClientRect();
-          const pdfRect = pdfContainerRef.current.getBoundingClientRect();
-          setPdfOriginRect({
-            top: pdfRect.top - cardRect.top,
-            left: pdfRect.left - cardRect.left,
-            right: cardRect.right - pdfRect.right,
-            bottom: cardRect.bottom - pdfRect.bottom,
-          });
-          setPdfPhase("entering");
-        } else if (pdfPhase === "open") {
-          setPdfPhase("exiting");
-          setTimeout(() => { setPdfPhase("idle"); setPdfOriginRect(null); }, 750);
-        }
-        return;
-      }
-      // Flechas sin Ctrl mientras el PDF está expandido.
-      if (pdfPhase === "open" && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
-        const tag = (document.activeElement as HTMLElement | null)?.tagName;
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-        // ↑/↓: mantener el PDF ampliado y mostrar el de la solicitud anterior/siguiente.
-        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-          keepPdfExpandedAtRef.current = Date.now();
-          // sin preventDefault — la lista cambia de solicitud; el PDF sigue expandido
-          return;
-        }
-        // ←/→ (sin Ctrl): colapsar y dejar que cambie de pestaña.
-        setShowPrintModal(false);
-        setPdfPhase("exiting");
-        setTimeout(() => { setPdfPhase("idle"); setPdfOriginRect(null); }, 750);
-        // no preventDefault — deja que la navegación de pestañas continúe
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showPrintModal, pdfPhase]);
-
-  useEffect(() => {
-    if (pdfPhase !== "entering") return;
-    const r1 = requestAnimationFrame(() => {
-      requestAnimationFrame(() => { setPdfPhase("open"); });
-    });
-    return () => cancelAnimationFrame(r1);
-  }, [pdfPhase]);
+  }, [showPrintModal]);
 
   const runAction = () => {
     if (!pending) return;
@@ -921,87 +847,100 @@ export default function SolicitudDetail({
     </div>
   );
 
-  // ── Overlay: PDF expandido (FLIP animation desde su posición actual) ──────
-  const pdfTransition = "top 0.75s cubic-bezier(0.4,0,0.2,1), left 0.75s cubic-bezier(0.4,0,0.2,1), right 0.75s cubic-bezier(0.4,0,0.2,1), bottom 0.75s cubic-bezier(0.4,0,0.2,1)";
-  const overlayPdfExpandido = pdfPhase !== "idle" && pdfOriginRect ? (
-    <div
-      className="absolute z-20 flex flex-col rounded-2xl overflow-hidden"
+  // ── Piezas compartidas por las dos fichas ────────────────────────────────
+  const fechaNac = solicitud.fechaNacimiento
+    ? new Date(solicitud.fechaNacimiento).toLocaleDateString("es-ES")
+    : null;
+  const bloquesDatos = (
+    <>
+      <SeccionFicha titulo="Datos personales" completo>
+        <RejillaCampos>
+          <DataField label="D.N.I. / N.I.E." value={solicitud.dni} />
+          <DataField label="Fecha de nacimiento" value={fechaNac} />
+          <DataField label="Teléfono" value={solicitud.telefono} />
+          <DataField label="Correo electrónico" value={solicitud.email} extra={<ContadorEmails email={solicitud.email} />} />
+          <DataField label="Domicilio" value={solicitud.domicilio} />
+          <DataField label="Localidad" value={solicitud.localidad} />
+          <DataField label="Provincia / C.P." value={[solicitud.provincia, solicitud.cp].filter(Boolean).join(" — ")} />
+        </RejillaCampos>
+      </SeccionFicha>
+      <SeccionFicha titulo="Matrícula y pago" completo>
+        <RejillaCampos>
+          <DataField label="Tipo de enseñanza" value={ensenanza} />
+          <DataField label="Curso" value={cursoActual ? `${cursoActual}º` : null} />
+          <DataField label="Especialidad" value={especialidad} />
+          <DataField label="Hora de salida" value={solicitud.horaSalida} />
+          <DataField label="Disponibilidad mañana" value={solicitud.disponibilidadManana ? "Sí" : "No"} />
+          <DataField label="Autorización imagen" value={solicitud.autorizacionImagen ? "Sí" : "No"} />
+          <DataField label="Forma de pago" value={solicitud.formaPago} />
+          <DataField label="Reducción de tasas" value={solicitud.reduccionTasas} />
+        </RejillaCampos>
+      </SeccionFicha>
+    </>
+  );
+
+  const botonContraer = (
+    <button
+      type="button"
+      onClick={() => setAllOpen((v) => !v)}
+      className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-[12px] font-semibold transition-colors shrink-0"
       style={{
-        background: "var(--tc-card)",
-        border: "1px solid var(--tc-border)",
-        boxShadow: "0 1px 2px rgba(45,36,29,0.04), 0 14px 30px -12px rgba(45,36,29,0.10)",
-        top: pdfPhase === "open" ? 0 : pdfOriginRect.top,
-        left: pdfPhase === "open" ? 0 : pdfOriginRect.left,
-        right: pdfPhase === "open" ? 0 : pdfOriginRect.right,
-        bottom: pdfPhase === "open" ? 0 : pdfOriginRect.bottom,
-        transition: pdfPhase === "entering" ? "none" : pdfTransition,
+        color: "var(--tc-ink-soft)",
+        background: "var(--tc-bg-panel)",
+        border: "1px solid var(--tc-border-soft)",
       }}
     >
-      <div
-        className="flex items-center justify-between px-5 py-3 shrink-0"
-        style={{ borderBottom: "1px solid var(--tc-border-soft)" }}
-      >
-        <div className="flex items-center gap-2">
-          <svg className="w-4 h-4" style={{ color: "var(--tc-primary)" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>
-          </svg>
-          <span className="font-display text-sm font-medium" style={{ color: "var(--tc-ink)" }}>
-            Solicitud en PDF — {solicitud.nombre} {solicitud.apellidos}
-          </span>
+      {allOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+      {allOpen ? "Contraer todo" : "Expandir todo"}
+    </button>
+  );
+
+  const visorPdf = (
+    <div
+      className="h-full overflow-hidden rounded-xl"
+      style={{ border: "1px solid var(--tc-border)", background: "var(--tc-bg-panel)" }}
+    >
+      {pdfQuery.isLoading && (
+        <div className="h-full flex items-center justify-center">
+          <Loader2 className="w-5 h-5 animate-spin" style={{ color: "var(--tc-ink-mute)" }} />
         </div>
-        <span className="text-xs select-none" style={{ color: "var(--tc-ink-mute)" }}>
-          ↑/↓ cambia de solicitud · Esc o Ctrl+← para cerrar
-        </span>
-      </div>
-      <div className="flex-1 min-h-0">
-        {pdfBase64 ? (
-          <PdfViewer contentBase64={pdfBase64} fileName={pdfFileName} mimeType={pdfMimeType} />
-        ) : (
-          <div className="h-full flex items-center justify-center text-sm italic" style={{ color: "var(--tc-ink-mute)" }}>
-            No hay PDF disponible para esta solicitud.
+      )}
+      {pdfVacio && (
+        <div
+          className="h-full flex items-center justify-center text-sm italic p-4 text-center"
+          style={{ color: "var(--tc-ink-mute)" }}
+        >
+          Esta solicitud no tiene PDF adjunto.
+        </div>
+      )}
+      {pdfQuery.error && !pdfVacio && !localPdfBase64 && (
+        <div className="p-4 text-sm text-[var(--tc-danger-ink)] flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+          <div>
+            <div>{(pdfQuery.error as Error).message}</div>
+            {pdfQuery.error instanceof FlowError && pdfQuery.error.body && (
+              <pre className="mt-1 text-xs text-[var(--tc-danger-ink)] whitespace-pre-wrap break-all">{pdfQuery.error.body}</pre>
+            )}
           </div>
-        )}
-      </div>
-      <div
-        className="px-5 py-3 shrink-0"
-        style={{ borderTop: "1px solid var(--tc-border-soft)", background: "var(--tc-bg-panel)" }}
-      >
-        {showPrintModal ? (
-          <QuickPrintBar
-            imprimiendo={isGeneratingPdf}
-            onPrint={(paginas, dosCaras) => void handleImprimirConOpciones(paginas, dosCaras)}
-            onCancelar={() => setShowPrintModal(false)}
-            onArrowKey={handlePrintBarArrowKey}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setShowPrintModal(true)}
-            disabled={isGeneratingPdf}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50 transition-colors"
-            style={{ border: "1px solid var(--tc-border)", color: "var(--tc-ink-soft)", background: "var(--tc-card)" }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "var(--tc-bg-panel)"; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "var(--tc-card)"; }}
-            title="Imprimir PDF (Ctrl+P)"
-          >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>
-            </svg>
-            Imprimir PDF
-          </button>
-        )}
-      </div>
+        </div>
+      )}
+      {pdfBase64 && <PdfViewer contentBase64={pdfBase64} fileName={pdfFileName} mimeType={pdfMimeType} />}
     </div>
-  ) : null;
+  );
+  const herramientasPdf = (
+    <HerramientasPdf config={config} ficha={fichaDeSolicitud(solicitud)} pdfBase64={pdfBase64} />
+  );
+  const aparte = {
+    base64: pdfBase64 ?? (pdfVacio ? null : undefined),
+    titulo: `Solicitud en PDF — ${solicitud.nombre} ${solicitud.apellidos}`,
+  };
 
   // ── Tramitados ───────────────────────────────────────────────────────────
   if (isP3) {
     return (
-      <div className="w-full h-full relative">
       <div className="w-full h-full flex flex-col">
         <div
-          className="rounded-xl overflow-hidden flex flex-col"
+          className="rounded-xl overflow-hidden flex flex-col flex-1 min-h-0"
           style={{
             background: "var(--tc-card)",
             border: "1px solid var(--tc-border)",
@@ -1010,100 +949,38 @@ export default function SolicitudDetail({
         >
           {DetailHeader}
 
-          <div className="p-6 space-y-2 flex-1 overflow-y-auto">
-            <div className="flex justify-end mb-1">
-              <button
-                type="button"
-                onClick={() => setAllOpen((v) => !v)}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-semibold transition-colors"
-                style={{
-                  color: "var(--tc-ink-soft)",
-                  background: "var(--tc-bg-panel)",
-                  border: "1px solid var(--tc-border-soft)",
-                }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "var(--tc-card)"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "var(--tc-bg-panel)"; }}
-              >
-                {allOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                {allOpen ? "Contraer todo" : "Expandir todo"}
-              </button>
-            </div>
-
-            <AccordionBlock title="Datos Personales" forceOpen={allOpen}>
-              <div className="grid grid-cols-2 gap-x-8 gap-y-3">
-                <DataField label="Nombre y apellidos" value={`${solicitud.nombre} ${solicitud.apellidos}`} />
-                <DataField label="D.N.I. / N.I.E." value={solicitud.dni} />
-                <DataField
-                  label="Fecha de nacimiento"
-                  value={solicitud.fechaNacimiento ? new Date(solicitud.fechaNacimiento).toLocaleDateString("es-ES") : null}
-                />
-                <DataField label="Correo electrónico" value={solicitud.email} extra={<ContadorEmails email={solicitud.email} />} />
-                <DataField label="Teléfono" value={solicitud.telefono} />
-                <DataField label="Domicilio" value={solicitud.domicilio} />
-                <DataField label="Localidad" value={solicitud.localidad} />
-                <DataField label="Provincia / C.P." value={[solicitud.provincia, solicitud.cp].filter(Boolean).join(" — ")} />
-              </div>
-            </AccordionBlock>
-
-            <AccordionBlock title="Datos de Matrícula" forceOpen={allOpen}>
-              <div className="grid grid-cols-2 gap-x-8 gap-y-3">
-                <DataField label="Tipo de enseñanza" value={ensenanza} />
-                <DataField label="Curso" value={cursoActual ? `${cursoActual}º` : null} />
-                <DataField label="Especialidad" value={especialidad} />
-                <DataField label="Hora de salida" value={solicitud.horaSalida} />
-                <DataField label="Disponibilidad mañana" value={solicitud.disponibilidadManana ? "Sí" : "No"} />
-                <DataField label="Autorización imagen" value={solicitud.autorizacionImagen ? "Sí" : "No"} />
-              </div>
-            </AccordionBlock>
-
-            <AccordionBlock title="Asignaturas" forceOpen={allOpen}>
-              {asignaturasQuery.isLoading && (
-                <div className="flex items-center gap-2 text-sm" style={{ color: "var(--tc-ink-soft)" }}>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Cargando asignaturas...
-                </div>
-              )}
-              <div className="space-y-4">
-                {gruposAsig.map(({ estado, items }) => (
-                  <AsignaturaGroup key={estado} estado={estado} items={items} readOnly forceOpen={allOpen} />
-                ))}
-              </div>
-            </AccordionBlock>
-
-            <AccordionBlock title="Forma de Pago" forceOpen={allOpen}>
-              <div className="grid grid-cols-2 gap-x-8 gap-y-3">
-                <DataField label="Modalidad" value={solicitud.formaPago} />
-                <DataField label="Reducción de tasas" value={solicitud.reduccionTasas} />
-              </div>
-            </AccordionBlock>
-
-            <AccordionBlock title="Solicitud en PDF" defaultOpen={false} forceOpen={allOpen}>
-              <div className="flex justify-end mb-2">
-                <HerramientasPdf config={config} ficha={fichaDeSolicitud(solicitud)} pdfBase64={pdfBase64} />
-              </div>
-              {pdfQuery.isLoading && (
-                <div className="flex items-center gap-2 text-sm" style={{ color: "var(--tc-ink-soft)" }}>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Descargando PDF...
-                </div>
-              )}
-              {pdfVacio && <p className="text-sm italic" style={{ color: "var(--tc-ink-mute)" }}>Esta solicitud no tiene PDF adjunto.</p>}
-              {(pdfQuery.data?.contentBase64 ?? localPdfBase64) && (
-<div className="h-[60vh] max-h-[700px] min-h-[300px]">
-                  <PdfViewer
-                    contentBase64={(pdfQuery.data?.contentBase64 ?? localPdfBase64)!}
-                    fileName={pdfQuery.data?.fileName ?? `matricula_${solicitud.rowId}.pdf`}
-                    mimeType={pdfQuery.data?.mimeType ?? "application/pdf"}
-                  />
-                </div>
-              )}
-            </AccordionBlock>
-          </div>
-
-          {solicitud.docFaltante && (
-            <div className="mx-6 mb-4 p-3 rounded-lg" style={{ background: "var(--tc-warn-bg)", border: "1px solid var(--tc-warn-border)" }}>
-              <p className="text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: "var(--tc-warn-ink)" }}>Observaciones</p>
-              <p className="text-sm whitespace-pre-wrap" style={{ color: "var(--tc-ink-soft)" }}>{solicitud.docFaltante}</p>
-            </div>
-          )}
+          <FichaDosColumnas
+            pdf={visorPdf}
+            herramientas={herramientasPdf}
+            aparte={aparte}
+            izquierda={
+              <>
+                {bloquesDatos}
+                {solicitud.docFaltante && (
+                  <SeccionFicha titulo="Observaciones">
+                    <p
+                      className="text-sm whitespace-pre-wrap p-3 rounded-lg"
+                      style={{ color: "var(--tc-ink-soft)", background: "var(--tc-warn-bg)", border: "1px solid var(--tc-warn-border)" }}
+                    >
+                      {solicitud.docFaltante}
+                    </p>
+                  </SeccionFicha>
+                )}
+                <SeccionFicha titulo="Asignaturas" acciones={botonContraer} completo>
+                  {asignaturasQuery.isLoading && (
+                    <div className="flex items-center gap-2 text-sm" style={{ color: "var(--tc-ink-soft)" }}>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Cargando asignaturas...
+                    </div>
+                  )}
+                  <ContenedorAsignaturas className="space-y-4">
+                    {gruposAsig.map(({ estado, items }) => (
+                      <AsignaturaGroup key={estado} estado={estado} items={items} readOnly forceOpen={allOpen} />
+                    ))}
+                  </ContenedorAsignaturas>
+                </SeccionFicha>
+              </>
+            }
+          />
 
           <div className="px-6 py-4" style={{ borderTop: "1px solid var(--tc-border-soft)" }}>
             {showPrintModal ? (
@@ -1147,15 +1024,12 @@ export default function SolicitudDetail({
           onCancel={() => setPending(null)}
         />
       </div>
-      {overlayPdfExpandido}
-      </div>
     );
   }
 
   // ── Pendiente tramitación / Pendiente validación ─────────────────────────
   return (
     <div
-      ref={cardRef}
       className="h-full flex flex-col rounded-2xl overflow-hidden relative"
       style={{
         background: "var(--tc-card)",
@@ -1165,13 +1039,15 @@ export default function SolicitudDetail({
     >
       {DetailHeader}
 
-      {/* Cuerpo: dos columnas */}
-      <div className="flex-1 min-h-0 flex gap-5 p-6 overflow-hidden items-stretch">
-
-        {/* Columna izquierda: asignaturas + notas */}
-        <div className="overflow-y-auto pr-2 flex flex-col gap-4 shrink-0 h-full" style={{ minWidth: 0 }}>
+      {/* Cuerpo: datos y asignaturas a la izquierda, PDF a la derecha */}
+      <FichaDosColumnas
+        pdf={visorPdf}
+        herramientas={herramientasPdf}
+        aparte={aparte}
+        izquierda={<>
 
           {comprobarNotas && (
+            <div className="min-w-0" style={{ gridColumn: "1 / -1" }}>
             <ComprobacionNotasPanel
               cursoAnteriorTexto={anteriorNotas!.texto}
               archivo={notasGuardadas}
@@ -1194,37 +1070,47 @@ export default function SolicitudDetail({
               onElegirNotas={(id) => guardarDecisionNotas({ notasId: id })}
               onDeshacerEleccion={() => guardarDecisionNotas({ notasId: undefined })}
             />
+            </div>
           )}
 
-          {/* Título sección asignaturas */}
-          <div className="flex items-center justify-between">
-            <h3 className="font-display text-[17px] font-normal" style={{ color: "var(--tc-ink)", letterSpacing: -0.3 }}>
-              Asignaturas matriculadas
-            </h3>
-            <div className="flex items-center gap-2">
-              {asigSaved && (
-                <span className="text-xs flex items-center gap-1" style={{ color: "var(--tc-primary)" }}>
-                  <CheckCircle2 className="w-3 h-3" /> Guardado
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => setAllOpen((v) => !v)}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-semibold transition-colors"
-                style={{
-                  color: "var(--tc-ink-soft)",
-                  background: "var(--tc-bg-panel)",
-                  border: "1px solid var(--tc-border-soft)",
-                }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "var(--tc-card)"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "var(--tc-bg-panel)"; }}
-              >
-                {allOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                {allOpen ? "Contraer todo" : "Expandir todo"}
-              </button>
-            </div>
-          </div>
+          {bloquesDatos}
 
+          {/* Notas del Administrador */}
+          <SeccionFicha titulo="Notas del administrador" completo>
+            <textarea
+              value={docFaltante}
+              onChange={(e) => setDocFaltante(e.target.value.slice(0, 500))}
+              rows={2}
+              maxLength={500}
+              className="w-full text-sm bg-transparent resize-none border-none focus:outline-none placeholder:italic"
+              placeholder="Escribe aquí las observaciones o documentación faltante..."
+              style={{
+                color: "var(--tc-ink-soft)",
+                background: "var(--tc-card)",
+                border: "1px solid var(--tc-border-soft)",
+                borderRadius: 12,
+                padding: "12px 14px",
+                lineHeight: 1.55,
+              }}
+            />
+            {validationError && <p className="mt-1 text-xs text-[var(--tc-danger-ink)]">{validationError}</p>}
+          </SeccionFicha>
+
+          <SeccionFicha
+            titulo="Asignaturas matriculadas"
+            completo
+            acciones={
+              <div className="flex items-center gap-2 shrink-0">
+                {asigSaved && (
+                  <span className="text-xs flex items-center gap-1" style={{ color: "var(--tc-primary)" }}>
+                    <CheckCircle2 className="w-3 h-3" /> Guardado
+                  </span>
+                )}
+                {botonContraer}
+              </div>
+            }
+          >
+          <div className="flex flex-col gap-3">
           {asignaturasQuery.isLoading && (
             <div className="flex items-center gap-2 text-sm" style={{ color: "var(--tc-ink-soft)" }}>
               <Loader2 className="w-4 h-4 animate-spin" /> Cargando asignaturas...
@@ -1239,7 +1125,7 @@ export default function SolicitudDetail({
             <p className="text-sm italic" style={{ color: "var(--tc-ink-mute)" }}>Sin asignaturas matriculadas</p>
           )}
 
-          <div className="space-y-5 min-w-max">
+          <ContenedorAsignaturas className="space-y-4">
             {gruposAsig.map(({ estado, items }) => (
               <AsignaturaGroup
                 key={estado}
@@ -1251,7 +1137,7 @@ export default function SolicitudDetail({
                 onEliminar={eliminarAsig}
               />
             ))}
-          </div>
+          </ContenedorAsignaturas>
 
           {/* Añadir asignatura */}
           {showAdd && !isSoloLectura ? (
@@ -1341,102 +1227,10 @@ export default function SolicitudDetail({
             </div>
           )}
 
-          {/* Notas del Administrador */}
-          <div>
-            {/* Section header */}
-            <div className="flex items-center gap-2 mb-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--tc-ink-soft)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>
-              </svg>
-              <span
-                className="font-display text-[17px] font-normal"
-                style={{ color: "var(--tc-ink-soft)", letterSpacing: -0.3 }}
-              >
-                Notas del Administrador
-              </span>
-              <span
-                className="text-[12px] font-semibold uppercase tracking-wide"
-                style={{ color: "var(--tc-ink-mute)" }}
-              >
-                0 asignaturas
-              </span>
-              <div className="flex-1 h-px" style={{ background: "var(--tc-border-soft)" }} />
-            </div>
-            <textarea
-              value={docFaltante}
-              onChange={(e) => setDocFaltante(e.target.value.slice(0, 500))}
-              rows={3}
-              maxLength={500}
-              className="w-full text-sm bg-transparent resize-none border-none focus:outline-none placeholder:italic"
-              placeholder="Escribe aquí las observaciones o documentación faltante..."
-              style={{
-                color: "var(--tc-ink-soft)",
-                background: "var(--tc-bg-panel)",
-                border: "1px solid var(--tc-border-soft)",
-                borderRadius: 12,
-                padding: "12px 14px",
-                lineHeight: 1.55,
-              }}
-            />
-            {validationError && <p className="mt-1 text-xs text-[var(--tc-danger-ink)]">{validationError}</p>}
           </div>
-        </div>
-
-        {/* Columna derecha: PDF */}
-        <div className="flex-1 min-w-0 flex flex-col gap-4 overflow-hidden h-full">
-          <div className="flex items-center gap-2 pb-1 shrink-0">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--tc-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>
-            </svg>
-            <h3
-              className="font-display text-[17px] font-normal"
-              style={{ color: "var(--tc-ink)", letterSpacing: -0.3 }}
-            >
-              Solicitud en PDF
-            </h3>
-            <div className="ml-auto min-w-0">
-              <HerramientasPdf config={config} ficha={fichaDeSolicitud(solicitud)} pdfBase64={pdfBase64} />
-            </div>
-          </div>
-          <div
-            ref={pdfContainerRef}
-            className="flex-1 min-h-0 overflow-hidden rounded-xl"
-            style={{ border: "1px solid var(--tc-border)", background: "var(--tc-bg-panel)" }}
-          >
-            {pdfQuery.isLoading && (
-              <div className="h-full flex items-center justify-center">
-                <Loader2 className="w-5 h-5 animate-spin" style={{ color: "var(--tc-ink-mute)" }} />
-              </div>
-            )}
-            {pdfVacio && (
-              <div
-                className="h-full flex items-center justify-center text-sm italic p-4 text-center"
-                style={{ color: "var(--tc-ink-mute)" }}
-              >
-                Esta solicitud no tiene PDF adjunto.
-              </div>
-            )}
-            {pdfQuery.error && !pdfVacio && !localPdfBase64 && (
-              <div className="p-4 text-sm text-[var(--tc-danger-ink)] flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                <div>
-                  <div>{(pdfQuery.error as Error).message}</div>
-                  {pdfQuery.error instanceof FlowError && pdfQuery.error.body && (
-                    <pre className="mt-1 text-xs text-[var(--tc-danger-ink)] whitespace-pre-wrap break-all">{pdfQuery.error.body}</pre>
-                  )}
-                </div>
-              </div>
-            )}
-            {(pdfQuery.data?.contentBase64 ?? localPdfBase64) && (
-              <PdfViewer
-                contentBase64={(pdfQuery.data?.contentBase64 ?? localPdfBase64)!}
-                fileName={pdfQuery.data?.fileName ?? `matricula_${solicitud.rowId}.pdf`}
-                mimeType={pdfQuery.data?.mimeType ?? "application/pdf"}
-              />
-            )}
-          </div>
-        </div>
-      </div>
+          </SeccionFicha>
+        </>}
+      />
 
       {/* Footer: acciones */}
       <div
@@ -1590,7 +1384,6 @@ export default function SolicitudDetail({
         onConfirm={runAction}
         onCancel={() => setPending(null)}
       />
-      {overlayPdfExpandido}
     </div>
   );
 }
@@ -1646,18 +1439,19 @@ function AsignaturaGroup({
       </button>
 
       {open && (
-        <div className="space-y-1.5">
+        <div data-rejilla-asig className="grid gap-1.5">
           {items.map((item) => (
             <div
               key={item.rowId}
-              className="grid items-center gap-3 px-4 py-3 rounded-xl"
+              data-fila-asig
+              className="grid items-center gap-1 pl-2.5 pr-1 py-1.5 rounded-xl min-w-0"
               style={{
-                gridTemplateColumns: "1fr auto auto",
+                gridTemplateColumns: "minmax(0, 1fr) auto auto",
                 background: colors.rowBg,
                 border: `1px solid ${colors.rowBorder}`,
               }}
             >
-              <p className="text-sm font-semibold whitespace-nowrap" style={{ color: "var(--tc-ink)" }}>
+              <p data-nombre-asig className="nombre-asig text-[13px] font-semibold" style={{ color: "var(--tc-ink)" }} title={item.nombre}>
                 {item.nombre}
               </p>
               {readOnly ? (
@@ -1671,7 +1465,7 @@ function AsignaturaGroup({
                 <select
                   value={item.estado}
                   onChange={(e) => onCambiarEstado?.(item.rowId, Number(e.target.value) as EstadoAsignatura)}
-                  className="text-xs border rounded-lg px-2 py-1 focus:outline-none"
+                  className="selector-asig text-xs border rounded-lg px-1 py-0.5 focus:outline-none"
                   style={{
                     background: colors.badgeBg,
                     border: `1px solid ${colors.selectBorder}`,
@@ -1728,44 +1522,6 @@ export function EstadoBadge({ estado }: { estado: Solicitud["estado"] }) {
       <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: s.ink }} />
       {s.label}
     </span>
-  );
-}
-
-function AccordionBlock({
-  title,
-  defaultOpen = true,
-  forceOpen,
-  children,
-}: {
-  title: string;
-  defaultOpen?: boolean;
-  forceOpen?: boolean;
-  children: ReactNode;
-}) {
-  const [internalOpen, setInternalOpen] = useState(defaultOpen);
-  const open = forceOpen !== undefined ? forceOpen : internalOpen;
-  return (
-    <div className="rounded-lg overflow-hidden" style={{ border: "1px solid var(--tc-border)" }}>
-      <button
-        type="button"
-        onClick={() => setInternalOpen(!internalOpen)}
-        className="w-full flex items-center justify-between px-4 py-3 transition-colors text-left"
-        style={{ background: "var(--tc-bg-panel)" }}
-        onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = "var(--tc-bg)")}
-        onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = "var(--tc-bg-panel)")}
-      >
-        <span className="text-sm font-semibold" style={{ color: "var(--tc-ink)" }}>{title}</span>
-        <ChevronDown
-          className={`w-4 h-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-          style={{ color: "var(--tc-ink-mute)" }}
-        />
-      </button>
-      {open && (
-        <div className="px-4 py-4" style={{ borderTop: "1px solid var(--tc-border-soft)" }}>
-          {children}
-        </div>
-      )}
-    </div>
   );
 }
 

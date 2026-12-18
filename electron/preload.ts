@@ -73,6 +73,16 @@ const adminAPI = {
       ipcRenderer.invoke("pdf:registerBlob", { base64 }),
     unregisterBlob: (id: string): Promise<void> =>
       ipcRenderer.invoke("pdf:unregisterBlob", { id }),
+    /** PDF de la ficha en una ventana aparte (disposición B); la reutiliza si ya está abierta. */
+    abrirVentanaAparte: (base64: string | null, titulo: string): Promise<void> =>
+      ipcRenderer.invoke("pdf:ventanaAparte:abrir", { base64, titulo }),
+    cerrarVentanaAparte: (): Promise<void> => ipcRenderer.invoke("pdf:ventanaAparte:cerrar"),
+    /** Avisa cuando el usuario cierra la ventana aparte (la ficha vuelve a acoplar el PDF). */
+    onVentanaAparteCerrada: (cb: () => void): (() => void) => {
+      const listener = () => cb();
+      ipcRenderer.on("pdf:ventanaAparte:cerrada", listener);
+      return () => ipcRenderer.removeListener("pdf:ventanaAparte:cerrada", listener);
+    },
     getImpresoras: (): Promise<
       { name: string; displayName: string; isDefault: boolean }[]
     > => ipcRenderer.invoke("pdf:getImpresoras"),

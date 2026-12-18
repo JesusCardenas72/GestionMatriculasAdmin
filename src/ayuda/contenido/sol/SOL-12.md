@@ -4,15 +4,15 @@ titulo: El PDF de la solicitud — añadir, quitar hojas, deshacer y enviar
 zona: SOL
 tipo: procedimiento
 efectos: [nube, correo, deshacer, soloAdmin]
-donde: "Ficha de la solicitud › Solicitud en PDF › botones de la derecha"
+donde: "Ficha de la solicitud › columna del PDF › barra de herramientas"
 quiero: [añadir documento, "escanear documento", "adjuntar al pdf", "quitar hojas", "borrar una pagina", "deshacer ultimo cambio", "enviar al alumno", "enviar el pdf", justificante]
 relacionados: [SOL-09, LOC-09, FAQ-13, FAQ-02]
-revisado: 1.43.0
+revisado: 1.46.0
 ---
 Encima del PDF de cada solicitud hay cuatro herramientas. Están en las tres pestañas y en Local, pero no en Solo Lectura.
 
 :::esquema Herramientas del PDF
-| ~Solicitud en PDF x2 | !Deshacer último cambio (4) | !Enviar al alumno (3) | !Quitar hojas (2) | !Añadir documento (1) |
+| ~ x2 | !Deshacer último cambio (4) | !Enviar al alumno (3) | !Quitar hojas (2) | !Añadir documento (1) |
 | ~Visor del PDF x6 |
 1. **Añadir documento**: pega al final un PDF o una imagen (JPG, PNG).
 2. **Quitar hojas**: eliges las hojas que sobran viendo cómo quedará.

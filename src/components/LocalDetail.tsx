@@ -1,4 +1,5 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ContenedorAsignaturas } from "./columnasAsignaturas";
 import type { EstadoCampoEditado } from "../api/types";
 import { toTitleCase } from "../utils/formatText";
 import { soloCambiados } from "../utils/cambiosFicha";
@@ -51,7 +52,7 @@ import { ContadorEmails } from "./ContadorEmails";
 import MenuEmails from "./MenuEmails";
 import SegundoPagoChip from "./SegundoPagoChip";
 import type { SituacionSegundoPago } from "../utils/pagosFraccionados";
-import { AlertTriangle, Check, ChevronDown, ChevronUp, Cloud, CloudDownload, Eye, FileText, Link2Off, Loader2, Mail, MoreHorizontal, Plus, Trash2, TrendingUp, Undo2 } from "lucide-react";
+import { AlertTriangle, Check, Cloud, CloudDownload, Eye, Link2Off, Loader2, Mail, MoreHorizontal, Plus, Trash2, TrendingUp, Undo2 } from "lucide-react";
 import {
   ESTADO_ASIGNATURA,
   ESTADO_ASIGNATURA_LABEL,
@@ -76,6 +77,7 @@ import { norm } from "../utils/horarioExcel";
 import { useProfesorado } from "../hooks/useProfesorado";
 import type { AppConfig } from "../../electron/config-store";
 import HerramientasPdf from "./HerramientasPdf";
+import FichaDosColumnas, { ESTILO_REJILLA, SeccionFicha } from "./FichaDosColumnas";
 import ActivarAmpliacionModal from "./modals/ActivarAmpliacionModal";
 import CorreosEnviadosAmpliacionModal from "./modals/CorreosEnviadosAmpliacionModal";
 import ConfirmDialog from "./ConfirmDialog";
@@ -258,7 +260,6 @@ export default function LocalDetail({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const [allOpen, setAllOpen] = useState(true);
   const [form, setForm] = useState<FormData>(() => initForm(m));
   const [items, setItems] = useState<AsignaturaEdit[]>(() => m.asignaturas.map((a) => ({ ...a })));
   const [showAdd, setShowAdd] = useState(false);
@@ -267,7 +268,6 @@ export default function LocalDetail({
   const [showPdfPreview, setShowPdfPreview] = useState(false);
   const [pdfBase64Preview, setPdfBase64Preview] = useState<string | null>(null);
   const [loadingPdf, setLoadingPdf] = useState(false);
-  const [showInlinePdf, setShowInlinePdf] = useState(true);
 
   // Rango de fechas (Horarios → Excel de Horarios, apartado 1) durante el cual se muestra
   // el selector «Sustituye al alumno fantasma». Fuera del rango no aparece.
@@ -351,28 +351,27 @@ export default function LocalDetail({
   }, [m, sustitutoReal, todosTemporales]);
 
 
-  async function loadInlinePdf() {
-    if (pdfBase64Preview && showInlinePdf) {
-      setShowInlinePdf(false);
-      return;
-    }
-    if (pdfBase64Preview) {
-      setShowInlinePdf(true);
-      return;
-    }
-    setLoadingPdf(true);
-    try {
-      let base64 = await cursosStore.leerPdf(curso, pdfKey);
-      if (!base64 && m.localId) {
-        base64 = await cursosStore.leerPdf(curso, m.localId);
-      }
-      if (!base64) return;
-      setPdfBase64Preview(base64);
-      setShowInlinePdf(true);
-    } finally {
+  // PDF del panel derecho: se carga al cambiar de matrícula y también cuando
+  // llega a este equipo con la ficha abierta (descarga de fondo).
+  useEffect(() => {
+    if (!m._tienePdf) {
       setLoadingPdf(false);
+      return;
     }
-  }
+    let cancelado = false;
+    setLoadingPdf(true);
+    (async () => {
+      try {
+        let base64 = await cursosStore.leerPdf(curso, pdfKey);
+        if (!base64 && m.localId) base64 = await cursosStore.leerPdf(curso, m.localId);
+        if (!cancelado && base64) setPdfBase64Preview(base64);
+      } finally {
+        if (!cancelado) setLoadingPdf(false);
+      }
+    })();
+    return () => { cancelado = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [m.localId, m._tienePdf]);
 
   // Detectar automáticamente si el proceso de fondo ya descargó el PDF
   // aunque el flag _tienePdf todavía no esté actualizado en el registro
@@ -414,22 +413,6 @@ export default function LocalDetail({
     setShowAdd(false);
     setAddCodigo("");
     setPdfBase64Preview(null);
-    setShowInlinePdf(true);
-    // Cargar PDF inline automáticamente al cambiar de matrícula
-    if (m._tienePdf) {
-      setLoadingPdf(true);
-      let cancelled = false;
-      (async () => {
-        try {
-          let base64 = await cursosStore.leerPdf(curso, pdfKey);
-          if (!base64 && m.localId) base64 = await cursosStore.leerPdf(curso, m.localId);
-          if (!cancelled && base64) setPdfBase64Preview(base64);
-        } finally {
-          if (!cancelled) setLoadingPdf(false);
-        }
-      })();
-      return () => { cancelled = true; };
-    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [m.localId]);
 
@@ -566,7 +549,7 @@ export default function LocalDetail({
   return (
     <div className="w-full h-full flex flex-col">
       <div
-        className="rounded-xl overflow-hidden flex flex-col"
+        className="rounded-xl overflow-hidden flex flex-col flex-1 min-h-0"
         style={{
           background: "var(--tc-card)",
           border: "1px solid var(--tc-border)",
@@ -778,8 +761,8 @@ export default function LocalDetail({
               </div>
             )}
 
-            {/* Nombre editable */}
-            <div className="flex gap-2 mb-2">
+            {/* Nombre editable (deja libre a la derecha la franja de e-Mail's, ⋮ y Gestión local) */}
+            <div data-linea-meta className="flex gap-2 mb-2" style={{ paddingRight: anchoAcciones ? anchoAcciones + 12 : 0 }}>
               <input
                 value={form.nombre}
                 onChange={(e) => !readOnly && setField("nombre", e.target.value)}
@@ -804,6 +787,7 @@ export default function LocalDetail({
             {/* Línea 1: Curso | Especialidad (tamaño intermedio entre el meta y el nombre) */}
             {/* paddingRight deja libre la fila de Forma de Pago + e-Mail's + ⋮ (posición absoluta) */}
             <div
+              data-linea-meta
               className="flex flex-wrap items-center gap-x-2.5 gap-y-1"
               style={{ color: "var(--tc-ink-soft)", fontSize: 19, paddingRight: anchoAcciones ? anchoAcciones + 12 : 0 }}
             >
@@ -821,7 +805,7 @@ export default function LocalDetail({
 
             {/* Línea 2: Tutor/a | Unidad (tamaño anterior + 2 pt) */}
             {(tutor || unidad) && (
-              <div className="flex items-center gap-2 mt-1" style={{ color: "var(--tc-ink-soft)", fontSize: 14.5, paddingRight: anchoAcciones ? anchoAcciones + 12 : 0 }}>
+              <div data-linea-meta className="flex items-center gap-2 mt-1" style={{ color: "var(--tc-ink-soft)", fontSize: 14.5, paddingRight: anchoAcciones ? anchoAcciones + 12 : 0 }}>
                 {tutor && (
                   <>
                     <span className="font-bold uppercase tracking-wide" style={{ fontSize: 13 }}>Tutor/a</span>
@@ -919,7 +903,7 @@ export default function LocalDetail({
           </div>
 
             {/* Menús e-Mail's y tres puntos (sin PDF/Nube para temporales) */}
-            <div ref={filaAccionesRef} className="mt-auto flex items-center justify-end gap-2">
+            <div ref={filaAccionesRef} className="mt-auto pt-2 flex items-center justify-end gap-2">
             {!m.esTemporal && (
               <MenuEmails
                 readOnly={readOnly}
@@ -1048,30 +1032,74 @@ export default function LocalDetail({
             </div>
             )}
             </div>
+
+            {/* Gestión local: una línea al pie de la cabecera, sin agrandarla. */}
+            {/* (Los fantasmas no tienen fila e-Mail's: sin franja reservada, no se muestra.) */}
+            {!m.esTemporal && anchoAcciones > 0 && (
+              <InfoGestionLocal
+                key={m.localId}
+                guardadoEn={m._guardadoEn}
+                modificadoEn={m._modificadoEn}
+                rowId={m.rowId}
+                ancho={anchoAcciones}
+              />
+            )}
           </div>
         </div>
 
-        <div className="p-6 space-y-2 flex-1 overflow-y-auto">
-          <div className="flex justify-end mb-1">
-            <button
-              type="button"
-              onClick={() => setAllOpen((v) => !v)}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-semibold transition-colors"
-              style={{
-                color: "var(--tc-ink-soft)",
-                background: "var(--tc-bg-panel)",
-                border: "1px solid var(--tc-border-soft)",
-              }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "var(--tc-card)"; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "var(--tc-bg-panel)"; }}
-            >
-              {allOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-              {allOpen ? "Contraer todo" : "Expandir todo"}
-            </button>
-          </div>
+        {/* Cuerpo en dos columnas: datos a la izquierda, PDF a la derecha. */}
+        <FichaDosColumnas
+          tituloPdf={m.ampliacion ? "PDF de ampliación" : "PDF de matrícula"}
+          aparte={{
+            base64: pdfBase64Preview ?? (m._tienePdf ? undefined : null),
+            titulo: `${m.ampliacion ? "PDF de ampliación" : "PDF de matrícula"} — ${m.nombre} ${m.apellidos}`,
+          }}
+          herramientas={
+            m._tienePdf && config && pdfBase64Preview ? (
+              <HerramientasPdf
+                config={config}
+                ficha={{
+                  clave: pdfKey,
+                  curso,
+                  rowId: m.rowId,
+                  nombre: m.nombre,
+                  apellidos: m.apellidos,
+                  email: m.email,
+                  ensenanzaCurso: m.ensenanzaCurso,
+                  especialidad: m.especialidad,
+                }}
+                pdfBase64={pdfBase64Preview}
+                onPdfCambiado={setPdfBase64Preview}
+              />
+            ) : undefined
+          }
+          pdf={
+            m.esTemporal ? null : pdfBase64Preview ? (
+              <PdfViewer
+                contentBase64={pdfBase64Preview}
+                fileName={`matricula_${m.apellidos}_${m.nombre}.pdf`.replace(/\s+/g, "_")}
+              />
+            ) : (
+              <div
+                className="h-full flex items-center justify-center gap-2 p-6 text-sm text-center rounded-lg"
+                style={{ color: "var(--tc-ink-mute)", border: "1px dashed var(--tc-border)" }}
+              >
+                {loadingPdf ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" /> Cargando PDF…
+                  </>
+                ) : m.ampliacion ? (
+                  "Esta ampliación aún no tiene documento en este equipo."
+                ) : (
+                  "Esta matrícula aún no tiene PDF en este equipo."
+                )}
+              </div>
+            )
+          }
+          izquierda={<>
           {/* Datos Personales */}
-          <AccordionBlock title="Datos Personales" forceOpen={allOpen}>
-            <div className="grid grid-cols-2 gap-x-8 gap-y-3">
+          <SeccionFicha titulo="Datos personales" completo>
+            <div className="grid" style={ESTILO_REJILLA}>
               <EditField
                 label="D.N.I. / N.I.E."
                 value={form.dni}
@@ -1112,7 +1140,6 @@ export default function LocalDetail({
                 estado={estadoCampo("domicilio")}
                 onChange={(v) => setField("domicilio", v)}
                 onBlur={() => saveForm()}
-                className="col-span-2"
                 disabled={readOnly}
               />
               <EditField
@@ -1190,14 +1217,14 @@ export default function LocalDetail({
                   // solo «Ningún alumno fantasma»), para no esconder la opción.
                   if (!m.sustituyeATemporalId && !temporalSustituido && !selectorVisible) return null;
                   return (
-                    <div className="col-span-2">
+                    <div className="min-w-0">
                       <p
                         className="text-xs uppercase tracking-wide mb-0.5"
                         style={{ color: "var(--tc-ink-mute)" }}
                       >
                         Sustituye al alumno fantasma
                       </p>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                         {temporalSustituido ? (
                           <>
                             <span className="text-sm text-[var(--tc-ink)]">{nombreVisibleTemporal(temporalSustituido)}</span>
@@ -1222,7 +1249,7 @@ export default function LocalDetail({
                               value={m.sustituyeATemporalId ?? ""}
                               disabled={readOnly}
                               onChange={(e) => onSave({ sustituyeATemporalId: e.target.value || null, discrepanciaRevisada: false })}
-                              className="text-sm py-1 px-2 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-card)] text-[var(--tc-ink)] max-w-[320px]"
+                              className="text-sm py-1 px-2 rounded-lg border border-[var(--tc-border)] bg-[var(--tc-card)] text-[var(--tc-ink)] w-full min-w-0 max-w-[320px]"
                             >
                               <option value="">— Ningún alumno fantasma —</option>
                               {candidatos.map((t) => (
@@ -1255,7 +1282,7 @@ export default function LocalDetail({
               {/* Ficha de un fantasma: muestra el alumno real vinculado/sustituto
                   y permite romper la relación para rectificar. */}
               {m.esTemporal && sustitutoReal && (
-                <div className="col-span-2">
+                <div className="col-span-full">
                   <p
                     className="text-xs uppercase tracking-wide mb-0.5"
                     style={{ color: "var(--tc-ink-mute)" }}
@@ -1290,11 +1317,11 @@ export default function LocalDetail({
                 </div>
               )}
             </div>
-          </AccordionBlock>
+          </SeccionFicha>
 
           {/* Datos de Matrícula */}
-          <AccordionBlock title="Datos de Matrícula" forceOpen={allOpen}>
-            <div className="grid grid-cols-2 gap-x-8 gap-y-3">
+          <SeccionFicha titulo="Datos de matrícula" completo>
+            <div className="grid" style={ESTILO_REJILLA}>
               <EditField
                 label="Enseñanza y Curso"
                 value={form.ensenanzaCurso}
@@ -1320,8 +1347,7 @@ export default function LocalDetail({
                 onChange={(v) => saveField("horaSalida", v)}
                 disabled={readOnly}
               />
-              <div className="flex flex-col gap-3 pt-1">
-                <ToggleField
+              <ToggleField
                   label="Disponibilidad mañana"
                   checked={form.disponibilidadManana}
                   estado={estadoCampo("disponibilidadManana")}
@@ -1335,9 +1361,6 @@ export default function LocalDetail({
                   onChange={(v) => saveBool("autorizacionImagen", v)}
                   disabled={readOnly}
                 />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-x-8 gap-y-3 mt-4 pt-4" style={{ borderTop: "1px solid var(--tc-border-soft)" }}>
               <div>
                 <ToggleField
                   label="Ampliación"
@@ -1360,14 +1383,57 @@ export default function LocalDetail({
                 disabled={readOnly}
               />
             </div>
-          </AccordionBlock>
+          </SeccionFicha>
+
+          {/* Forma de Pago */}
+          <SeccionFicha titulo="Forma de pago">
+            <div className="grid" style={ESTILO_REJILLA}>
+              <SelectField
+                label="Modalidad"
+                value={form.formaPago}
+                estado={estadoCampo("formaPago")}
+                originalValue={originalValues.current.formaPago}
+                options={FORMAS_PAGO}
+                onChange={(v) => saveField("formaPago", v)}
+                disabled={readOnly}
+              />
+              <SelectField
+                label="Reducción de tasas"
+                value={form.reduccionTasas}
+                estado={estadoCampo("reduccionTasas")}
+                originalValue={originalValues.current.reduccionTasas}
+                options={REDUCCIONES_TASAS}
+                onChange={(v) => saveField("reduccionTasas", v)}
+                disabled={readOnly}
+              />
+            </div>
+          </SeccionFicha>
+
+          {/* Observaciones */}
+          <SeccionFicha titulo="Observaciones">
+            <textarea
+              value={form.docFaltante}
+              onChange={(e) => !readOnly && setField("docFaltante", e.target.value)}
+              onBlur={() => saveForm()}
+              readOnly={readOnly}
+              rows={2}
+              placeholder="Documentación faltante u observaciones..."
+              className={`w-full text-sm border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 resize-none${readOnly ? " cursor-default" : ""}`}
+              style={{
+                borderColor: "var(--tc-border)",
+                background: "var(--tc-card)",
+                ...estiloCampoEditado(estadoCampo("docFaltante")),
+              }}
+            />
+          </SeccionFicha>
 
           {/* Asignaturas */}
-          <AccordionBlock title={`Asignaturas (${listaVisible.length})`} forceOpen={allOpen}>
+          <SeccionFicha titulo={`Asignaturas (${listaVisible.length})`} completo>
             <div className="space-y-3">
               {listaVisible.length === 0 && !showAdd && (
                 <p className="text-sm italic" style={{ color: "var(--tc-ink-mute)" }}>Sin asignaturas</p>
               )}
+              <ContenedorAsignaturas className="space-y-2">
               {(() => {
                 // Agrupar asignaturas por estado
                 const agrupadas: Record<EstadoAsignatura, AsignaturaEdit[]> = {
@@ -1422,33 +1488,35 @@ export default function LocalDetail({
 
                   const estilos = coloresPorEstado[estado as EstadoAsignatura];
 
+                  // Cada grupo ocupa todo el ancho; dentro, tantas columnas como quepan (hasta 3).
                   return (
-                    <div key={estado} className="space-y-2">
+                    <div key={estado} className="min-w-0">
                       <div
-                        className="px-3 py-2 rounded-lg"
+                        className="px-2.5 py-2 rounded-lg"
                         style={{
                           background: estilos.bg,
                           border: `1px solid ${estilos.border}`,
                         }}
                       >
                         <h4
-                          className="text-xs font-bold uppercase tracking-wide mb-2"
+                          className="text-xs font-bold uppercase tracking-wide mb-1.5"
                           style={{ color: estilos.text }}
                         >
                           {estilos.label}
                         </h4>
-                        <div className="space-y-1">
+                        <div data-rejilla-asig className="grid gap-1">
                           {asigs.map((item) => (
                             <div
                               key={item.localId}
-                              className="flex items-center gap-3 p-2 rounded-lg"
+                              data-fila-asig
+                              className="flex items-center gap-1 pl-2 pr-1 py-1 rounded-lg min-w-0"
                               style={{
                                 background: "#fff",
                                 border: `1px solid ${estilos.border}`,
                               }}
                             >
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium truncate" style={{ color: "var(--tc-ink)" }}>
+                                <p data-nombre-asig className="nombre-asig text-[13px] font-medium" style={{ color: "var(--tc-ink)" }} title={item.nombre}>
                                   {item.nombre}
                                 </p>
                               </div>
@@ -1458,7 +1526,7 @@ export default function LocalDetail({
                                   cambiarEstadoAsig(item.localId, Number(e.target.value) as EstadoAsignatura)
                                 }
                                 disabled={readOnly}
-                                className="text-xs border rounded-md px-2 py-1 focus:outline-none focus:ring-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                                className="selector-asig text-xs border rounded-md px-1 py-0.5 shrink-0 focus:outline-none focus:ring-2 disabled:opacity-60 disabled:cursor-not-allowed"
                                 style={{
                                   borderColor: estilos.border,
                                   background: estilos.bg,
@@ -1474,7 +1542,7 @@ export default function LocalDetail({
                               <button
                                 onClick={() => !readOnly && eliminarAsig(item.localId)}
                                 disabled={readOnly}
-                                className="p-1 rounded-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="p-0.5 rounded-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                                 style={{ color: estilos.text }}
                                 onMouseEnter={(e) => {
                                   if (!readOnly) {
@@ -1498,6 +1566,7 @@ export default function LocalDetail({
                   );
                 });
               })()}
+              </ContenedorAsignaturas>
 
               {showAdd && !readOnly ? (
                 <div
@@ -1579,155 +1648,10 @@ export default function LocalDetail({
                 </button>
               )}
             </div>
-          </AccordionBlock>
+          </SeccionFicha>
 
-          {/* Forma de Pago */}
-          <AccordionBlock title="Forma de Pago" forceOpen={allOpen}>
-            <div className="grid grid-cols-2 gap-x-8 gap-y-3">
-              <SelectField
-                label="Modalidad"
-                value={form.formaPago}
-                estado={estadoCampo("formaPago")}
-                originalValue={originalValues.current.formaPago}
-                options={FORMAS_PAGO}
-                onChange={(v) => saveField("formaPago", v)}
-                disabled={readOnly}
-              />
-              <SelectField
-                label="Reducción de tasas"
-                value={form.reduccionTasas}
-                estado={estadoCampo("reduccionTasas")}
-                originalValue={originalValues.current.reduccionTasas}
-                options={REDUCCIONES_TASAS}
-                onChange={(v) => saveField("reduccionTasas", v)}
-                disabled={readOnly}
-              />
-            </div>
-          </AccordionBlock>
-
-          {/* Observaciones */}
-          <AccordionBlock title="Observaciones" defaultOpen={false} forceOpen={allOpen}>
-            <textarea
-              value={form.docFaltante}
-              onChange={(e) => !readOnly && setField("docFaltante", e.target.value)}
-              onBlur={() => saveForm()}
-              readOnly={readOnly}
-              rows={3}
-              placeholder="Documentación faltante u observaciones..."
-              className={`w-full text-sm border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 resize-none${readOnly ? " cursor-default" : ""}`}
-              style={{
-                borderColor: "var(--tc-border)",
-                background: "var(--tc-bg-panel)",
-                ...estiloCampoEditado(estadoCampo("docFaltante")),
-              }}
-            />
-          </AccordionBlock>
-
-          {/* Gestión Local */}
-          <AccordionBlock title="Gestión Local" defaultOpen={false} forceOpen={allOpen}>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium" style={{ color: "var(--tc-ink)" }}>
-                    {m.ampliacion ? "PDF de ampliación" : "PDF de matrícula"}
-                  </p>
-                  <p className="text-xs mt-0.5" style={{ color: "var(--tc-ink-mute)" }}>
-                    {m._tienePdf
-                      ? "PDF disponible localmente"
-                      : m.ampliacion
-                        ? "Genera el documento de ampliación"
-                        : "Descarga el PDF de Dataverse (con documentación adjunta)"}
-                  </p>
-                </div>
-                {m._tienePdf && (
-                  <span
-                    className="px-2 py-0.5 rounded-full text-xs font-semibold"
-                    style={{ background: "var(--tc-primary-tint)", color: "var(--tc-primary)" }}
-                  >
-                    PDF listo
-                  </span>
-                )}
-              </div>
-
-              {m._tienePdf && config && pdfBase64Preview && (
-                <div className="flex justify-end">
-                  <HerramientasPdf
-                    config={config}
-                    ficha={{
-                      clave: pdfKey,
-                      curso,
-                      rowId: m.rowId,
-                      nombre: m.nombre,
-                      apellidos: m.apellidos,
-                      email: m.email,
-                      ensenanzaCurso: m.ensenanzaCurso,
-                      especialidad: m.especialidad,
-                    }}
-                    pdfBase64={pdfBase64Preview}
-                    onPdfCambiado={setPdfBase64Preview}
-                  />
-                </div>
-              )}
-
-              {m._tienePdf && (
-                <div
-                  className="border rounded-lg overflow-hidden"
-                  style={{ borderColor: "var(--tc-border)" }}
-                >
-                  <button
-                    onClick={() => void loadInlinePdf()}
-                    disabled={loadingPdf}
-                    className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium transition-colors"
-                    style={{ background: "var(--tc-bg-panel)", color: "var(--tc-ink)" }}
-                  >
-                    <span className="flex items-center gap-2">
-                      <FileText className="w-4 h-4" style={{ color: "var(--tc-primary)" }} />
-                      {showInlinePdf ? "Ocultar visor PDF" : "Ver PDF en línea"}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 transition-transform duration-200 ${showInlinePdf ? "rotate-180" : ""}`}
-                      style={{ color: "var(--tc-ink-mute)" }}
-                    />
-                  </button>
-                  {showInlinePdf && (
-                    <div className="border-t h-[60vh] max-h-[700px] min-h-[300px]" style={{ borderColor: "var(--tc-border)" }}>
-                      {pdfBase64Preview ? (
-                        <PdfViewer
-                          contentBase64={pdfBase64Preview}
-                          fileName={`matricula_${m.apellidos}_${m.nombre}.pdf`.replace(/\s+/g, "_")}
-                        />
-                      ) : (
-                        <div className="flex items-center justify-center p-8 text-sm" style={{ color: "var(--tc-ink-mute)" }}>
-                          <Loader2 className="w-4 h-4 animate-spin mr-2" /> Cargando PDF...
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div
-                className="pt-3 border-t grid grid-cols-2 gap-x-8 gap-y-2 text-xs"
-                style={{ borderColor: "var(--tc-border-soft)", color: "var(--tc-ink-mute)" }}
-              >
-                <div>
-                  <p className="uppercase tracking-wide">Guardado en local</p>
-                  <p className="mt-0.5" style={{ color: "var(--tc-ink-soft)" }}>{new Date(m._guardadoEn).toLocaleString("es-ES")}</p>
-                </div>
-                <div>
-                  <p className="uppercase tracking-wide">Última modificación</p>
-                  <p className="mt-0.5" style={{ color: "var(--tc-ink-soft)" }}>{new Date(m._modificadoEn).toLocaleString("es-ES")}</p>
-                </div>
-                {m.rowId && (
-                  <div className="col-span-2">
-                    <p className="uppercase tracking-wide">ID Dataverse</p>
-                    <p className="mt-0.5 break-all" style={{ color: "var(--tc-ink-soft)" }}>{m.rowId}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </AccordionBlock>
-        </div>
+          </>}
+        />
 
         {subirError && (
           <p className="mx-6 mb-4 text-sm text-[var(--tc-danger-ink)] bg-[var(--tc-danger-bg)] border border-[var(--tc-danger-border)] rounded-lg px-3 py-2">
@@ -1819,47 +1743,6 @@ export default function LocalDetail({
         }}
         onCancel={() => setConfirmDesactivarAmpliacion(false)}
       />
-    </div>
-  );
-}
-
-function AccordionBlock({
-  title,
-  defaultOpen = true,
-  forceOpen,
-  children,
-}: {
-  title: string;
-  defaultOpen?: boolean;
-  forceOpen?: boolean;
-  children: ReactNode;
-}) {
-  const [internalOpen, setInternalOpen] = useState(defaultOpen);
-  const open = forceOpen !== undefined ? forceOpen : internalOpen;
-  return (
-    <div className="rounded-lg overflow-hidden" style={{ border: "1px solid var(--tc-border)" }}>
-      <button
-        type="button"
-        onClick={() => setInternalOpen(!internalOpen)}
-        className="w-full flex items-center justify-between px-4 py-3 transition-colors text-left"
-        style={{ background: open ? "var(--tc-bg-panel)" : "var(--tc-bg-panel)" }}
-        onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = "var(--tc-bg)")}
-        onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = "var(--tc-bg-panel)")}
-      >
-        <span className="text-sm font-semibold" style={{ color: "var(--tc-ink)" }}>{title}</span>
-        <ChevronDown
-          className={`w-4 h-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-          style={{ color: "var(--tc-ink-mute)" }}
-        />
-      </button>
-      {open && (
-        <div
-          className="px-4 py-4"
-          style={{ borderTop: "1px solid var(--tc-border-soft)" }}
-        >
-          {children}
-        </div>
-      )}
     </div>
   );
 }
@@ -1999,6 +1882,135 @@ function EtiquetaCampoEditado({ estado }: { estado?: EstadoCampoEditado }) {
       {estado === "pendiente" ? "Editado" : "Actualizado"}
     </span>
   );
+}
+
+/**
+ * «Gestión local» (guardado, última modificación e ID de Dataverse) en UNA
+ * línea, al pie de la cabecera bajo e-Mail's y ⋮, en letra pequeña (es
+ * información secundaria). Sin agrandar la cabecera ni tapar nada:
+ *  - el ancho llega, hacia la izquierda, hasta donde terminan el curso y el
+ *    tutor de la cabecera (las líneas `data-linea-meta` que tiene al lado),
+ *    y nunca es menor que la fila e-Mail's + ⋮;
+ *  - la letra se achica (10,5 → 8 px) hasta que la línea cabe;
+ *  - si aun así no cabe, se alinea a la izquierda y se recorta con «…»
+ *    (primero el ID; las fechas solo si hace falta).
+ * Se vuelve a medir al cambiar el tamaño de la ventana o de la cabecera. El
+ * texto completo está siempre en el título (al pasar el ratón).
+ */
+function InfoGestionLocal({
+  guardadoEn,
+  modificadoEn,
+  rowId,
+  ancho,
+}: {
+  guardadoEn: string;
+  modificadoEn: string;
+  rowId: string | null;
+  /** Ancho de la fila e-Mail's + ⋮: el mínimo que ocupa. */
+  ancho: number;
+}) {
+  const cajaRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const caja = cajaRef.current;
+    const columna = caja?.parentElement;
+    const cabecera = columna?.parentElement;
+    if (!caja || !columna || !cabecera) return;
+    const lineas = Array.from(cabecera.querySelectorAll<HTMLElement>("[data-linea-meta]"));
+    const ajustar = () => {
+      // Sitio libre: desde lo último escrito en las líneas de la cabecera que
+      // quedan a la misma altura (nombre, curso, tutor) hasta el borde derecho
+      // de la columna de botones.
+      caja.style.width = `${ancho}px`;
+      const banda = caja.getBoundingClientRect();
+      const derecha = columna.getBoundingClientRect().right;
+      let ocupado = 0;
+      for (const linea of lineas) {
+        for (const hijo of Array.from(linea.children) as HTMLElement[]) {
+          const rect = hijo.getBoundingClientRect();
+          if (rect.bottom <= banda.top || rect.top >= banda.bottom) continue;
+          ocupado = Math.max(ocupado, finTexto(hijo, rect));
+        }
+      }
+      const libre = ocupado ? derecha - ocupado - 16 : columna.getBoundingClientRect().width;
+      caja.style.width = `${Math.max(ancho, Math.floor(libre))}px`;
+      // Ancho que necesita la línea entera (con el ID sin recortar): la suma
+      // de sus partes y los huecos. Primero se achica la letra; solo si ni así
+      // cabe, el ID se recorta con «…».
+      const necesario = () => {
+        const partes = Array.from(caja.children) as HTMLElement[];
+        const hueco = parseFloat(getComputedStyle(caja).columnGap) || 0;
+        return partes.reduce((t, el) => t + el.scrollWidth, 0) + hueco * Math.max(0, partes.length - 1);
+      };
+      let f = LETRA_GESTION_MAX;
+      caja.style.fontSize = `${f}px`;
+      while (f > LETRA_GESTION_MIN && necesario() > caja.clientWidth + 1) {
+        f -= 0.5;
+        caja.style.fontSize = `${f}px`;
+      }
+      // Si ni con la letra más pequeña cabe, se alinea a la izquierda para que
+      // se lea el principio, y se recorta por el final (primero el ID).
+      caja.style.justifyContent = necesario() > caja.clientWidth + 1 ? "flex-start" : "flex-end";
+    };
+    ajustar();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(ajustar);
+    ro.observe(columna);
+    ro.observe(cabecera);
+    lineas.forEach((l) => ro.observe(l));
+    return () => ro.disconnect();
+  }, [guardadoEn, modificadoEn, rowId, ancho]);
+
+  const guardado = fechaHoraCorta(guardadoEn);
+  const modificado = fechaHoraCorta(modificadoEn);
+  const completo = `Gestión local · Guardado en local ${guardado} · Última modificación ${modificado}${rowId ? ` · ID Dataverse ${rowId}` : ""}`;
+  const valor = { color: "var(--tc-ink-soft)" };
+  return (
+    <div
+      ref={cajaRef}
+      data-testid="info-gestion-local"
+      title={completo}
+      className="mt-1 flex items-baseline justify-end gap-x-2.5 whitespace-nowrap overflow-hidden"
+      style={{ width: ancho, lineHeight: 1.25, color: "var(--tc-ink-mute)", fontSize: LETRA_GESTION_MAX, opacity: 0.85 }}
+    >
+      <span className="shrink-0 font-semibold">Gestión local</span>
+      <span className="min-w-0 truncate" style={{ flexShrink: 0.001 }}>
+        Guardado <span style={valor}>{guardado}</span>
+      </span>
+      <span className="min-w-0 truncate" style={{ flexShrink: 0.001 }}>
+        Modificado <span style={valor}>{modificado}</span>
+      </span>
+      {rowId && (
+        <span className="min-w-0 truncate" style={{ flexShrink: 1000 }}>
+          ID <span className="select-all" style={valor}>{rowId}</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+const LETRA_GESTION_MAX = 10.5;
+const LETRA_GESTION_MIN = 8;
+
+/**
+ * Dónde acaba lo escrito en un elemento de la cabecera. En los campos (nombre,
+ * apellidos) el recuadro es más ancho que el texto: se mide el texto.
+ */
+function finTexto(el: HTMLElement, rect: DOMRect): number {
+  if (!(el instanceof HTMLInputElement)) return rect.right;
+  const estilo = getComputedStyle(el);
+  const lienzo = document.createElement("canvas").getContext("2d");
+  if (!lienzo) return rect.right;
+  lienzo.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
+  const texto = el.value || el.placeholder;
+  const ancho = lienzo.measureText(texto).width + parseFloat(estilo.paddingLeft || "0");
+  return Math.min(rect.right, rect.left + ancho);
+}
+
+/** «16/10/2026 12:22» (sin segundos), para la línea de Gestión local. */
+function fechaHoraCorta(iso: string): string {
+  const f = new Date(iso);
+  if (Number.isNaN(f.getTime())) return "—";
+  return `${f.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" })} ${f.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
 }
 
 function ToggleField({

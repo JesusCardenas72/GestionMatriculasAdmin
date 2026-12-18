@@ -4,9 +4,9 @@ titulo: Atajos de teclado
 zona: INI
 tipo: referencia
 efectos: []
-quiero: [atajos de teclado, "teclas", "flechas", "ctrl p", "imprimir rapido", "expandir pdf", "zoom", "teclado"]
-relacionados: [INI-05, INI-08]
-revisado: 1.41.0
+quiero: [atajos de teclado, "teclas", "flechas", "ctrl p", "imprimir rapido", "expandir pdf", "maximizar pdf", "zoom", "teclado"]
+relacionados: [INI-05, INI-08, INI-14]
+revisado: 1.46.0
 ---
 :::aviso nota
 Los atajos funcionan cuando **no** estás escribiendo en un campo de texto. Si no responden, pulsa en una zona vacía de la pantalla y vuelve a probar.
@@ -19,15 +19,16 @@ Los atajos funcionan cuando **no** estás escribiendo en un campo de texto. Si n
 | {{↑}} {{↓}} | Solicitud anterior / siguiente de la lista |
 | {{←}} {{→}} | Pestaña anterior / siguiente |
 
-## El PDF de la solicitud
+## El PDF de la ficha
+
+En Local y en las tres pestañas de matrículas ([INI-14](#INI-14)):
 
 | Teclas | Qué hacen |
 |---|---|
-| {{Ctrl}} + {{→}} | Expandir el PDF |
-| {{Ctrl}} + {{←}} | Cerrar el PDF expandido |
-| {{↑}} {{↓}} (con el PDF expandido) | PDF de la solicitud anterior / siguiente |
-| {{←}} {{→}} (con el PDF expandido) | Cerrar el PDF y cambiar de pestaña |
-| {{Esc}} | Cerrar |
+| {{Ctrl}} + {{→}} | Agranda el PDF un paso (hasta maximizarlo) |
+| {{Ctrl}} + {{←}} | Achica el PDF un paso (hasta minimizarlo) |
+| {{↑}} {{↓}} | Ficha anterior / siguiente; el PDF se queda del mismo tamaño |
+| {{Esc}} | Saca el PDF de maximizado |
 
 ## Impresión rápida
 

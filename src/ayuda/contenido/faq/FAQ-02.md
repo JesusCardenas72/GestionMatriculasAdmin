@@ -5,7 +5,7 @@ zona: FAQ
 tipo: problema
 quiero: [error descarga, "marca de agua", "pdf generado localmente", "no se descarga el pdf", "pdf raro", "falta la documentacion en el pdf"]
 relacionados: [LOC-08, LOC-09, SOL-12]
-revisado: 1.43.0
+revisado: 1.46.0
 ---
 :::problema
 **Síntoma:** el PDF de una matrícula tiene, cruzada, la marca **«ERROR DESCARGA — generado localmente»**.
@@ -20,7 +20,7 @@ revisado: 1.43.0
 2. En Local, abre la ficha de esa matrícula.
 3. Si dice «Pendiente de subir», súbela antes (⋮ › Subir a la Nube) para no perder cambios.
 4. Pulsa **⋮ › «Descargar de la Nube»** ([LOC-08](#LOC-08)).
-5. Abre Gestión Local › «Ver PDF en línea» y comprueba que la marca ha desaparecido.
+5. Mira el PDF a la derecha de la ficha y comprueba que la marca ha desaparecido.
 :::
 
 :::aviso cuidado No trabajes sobre el PDF provisional

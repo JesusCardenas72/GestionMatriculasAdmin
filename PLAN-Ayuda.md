@@ -85,6 +85,7 @@ Las insignias de efecto se indican cuando el artículo describe una acción.
 | INI-11 | Actualizaciones automáticas: la pantalla de actualización, «Reiniciar» y el aviso si no se pudo comprobar | C | |
 | INI-12 | **Nube o este equipo**: qué datos ven todos y cuáles solo este ordenador (espera de ampliación, 2.º pago, recordatorios enviados, versiones del PDF, horarios, profesorado, informes guardados…) | C | |
 | INI-13 | Glosario: nube, Local, flow, tramitar, Pnte. Tramitación/Validación, fantasma, ampliación «N,1», anulación, EE/EP, Delphos, modelo 046, Claustro, CCP… | R | |
+| INI-14 | La ficha y su PDF: disposiciones A/B/C, minimizar/maximizar, ventana aparte, Ctrl+←/→ | P | 💻 |
 
 ### 1 · Solicitudes (SOL) — pestañas Pnte. Tramitación, Pnte. Validación y Tramitado
 

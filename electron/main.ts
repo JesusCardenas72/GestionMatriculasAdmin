@@ -165,6 +165,9 @@ const RENDERER_DIST = path.join(process.env.APP_ROOT, "dist");
 let win: BrowserWindow | null = null;
 /** Ventana del Centro de Ayuda (una sola a la vez). */
 let ayudaWin: BrowserWindow | null = null;
+/** PDF de la ficha en una ventana aparte (disposición B); una sola a la vez. */
+let pdfAparteWin: BrowserWindow | null = null;
+let pdfAparteId: string | null = null;
 
 // ── Diálogos de corrección de horarios ────────────────────────────────────────
 // Almacena los datos de cada sesión de diálogo pendiente, indexados por un UUID.
@@ -258,6 +261,7 @@ function createWindow() {
   // que se cierra a mano con ella.
   win.on("closed", () => {
     if (ayudaWin && !ayudaWin.isDestroyed()) ayudaWin.close();
+    if (pdfAparteWin && !pdfAparteWin.isDestroyed()) pdfAparteWin.close();
   });
   win.on("close", () => {
     if (persistTimer) {
@@ -1069,6 +1073,68 @@ function registerIpcHandlers() {
 
   ipcMain.handle("pdf:unregisterBlob", (_e, payload: { id: string }): void => {
     pdfBlobs.delete(payload.id);
+  });
+
+  // PDF de la ficha en una ventana aparte (disposición B, para un segundo
+  // monitor). Una sola ventana que se reutiliza: al cambiar de alumno se le
+  // carga el PDF nuevo. Si el usuario la cierra, la ficha lo vuelve a acoplar.
+  ipcMain.handle(
+    "pdf:ventanaAparte:abrir",
+    (_e, payload: { base64: string | null; titulo: string }): void => {
+      // Sin PDF (la ficha elegida no lo tiene): la ventana lo dice en vez de
+      // seguir mostrando el del alumno anterior.
+      const id = payload.base64 ? `aparte-${Date.now()}-${Math.random().toString(36).slice(2)}` : null;
+      if (id && payload.base64) pdfBlobs.set(id, Buffer.from(payload.base64, "base64"));
+      const anterior = pdfAparteId;
+      pdfAparteId = id;
+      const titulo = payload.titulo || "Solicitud en PDF";
+      if (!pdfAparteWin || pdfAparteWin.isDestroyed()) {
+        // En el otro monitor, si lo hay (el que no tiene la ventana principal),
+        // ocupando su zona útil; con un solo monitor, una ventana normal.
+        const principal = win && !win.isDestroyed() ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+        const otro = screen.getAllDisplays().find((d) => d.id !== principal.id);
+        pdfAparteWin = new BrowserWindow({
+          ...(otro
+            ? { ...otro.workArea }
+            : { width: 900, height: 1000 }),
+          minWidth: 360,
+          minHeight: 360,
+          title: titulo,
+          autoHideMenuBar: true,
+          icon: path.join(process.env.APP_ROOT || __dirname, "PergaminoIcon.ico"),
+          webPreferences: { contextIsolation: true, nodeIntegration: false, plugins: true },
+        });
+        // El visor pondría el nombre interno del fichero: se mantiene el nuestro.
+        pdfAparteWin.on("page-title-updated", (ev) => ev.preventDefault());
+        if (otro) pdfAparteWin.maximize();
+        pdfAparteWin.on("closed", () => {
+          pdfAparteWin = null;
+          if (pdfAparteId) pdfBlobs.delete(pdfAparteId);
+          pdfAparteId = null;
+          if (win && !win.isDestroyed()) {
+            win.webContents.send("pdf:ventanaAparte:cerrada");
+            // Que la ficha vuelva a pintarse delante (el visor se monta de nuevo).
+            if (!win.isMinimized()) win.focus();
+          }
+        });
+      } else {
+        pdfAparteWin.setTitle(titulo);
+      }
+      if (id) {
+        void pdfAparteWin.loadURL(`localpdf://${id}#view=FitH`);
+      } else {
+        const html =
+          '<!doctype html><meta charset="utf-8"><body style="margin:0;height:100vh;display:flex;' +
+          "align-items:center;justify-content:center;font:15px 'Segoe UI',sans-serif;" +
+          'background:#f7f1e8;color:#75624f">Esta ficha no tiene PDF.</body>';
+        void pdfAparteWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+      }
+      if (anterior) pdfBlobs.delete(anterior);
+    },
+  );
+
+  ipcMain.handle("pdf:ventanaAparte:cerrar", (): void => {
+    if (pdfAparteWin && !pdfAparteWin.isDestroyed()) pdfAparteWin.close();
   });
 
   ipcMain.handle(

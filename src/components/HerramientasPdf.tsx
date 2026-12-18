@@ -236,6 +236,7 @@ export default function HerramientasPdf({ config, ficha, pdfBase64, onPdfCambiad
           type="button"
           onClick={() => void prepararDeshacer()}
           disabled={ocupado || !!motivoNoEditable}
+          aria-label="Deshacer último cambio"
           className={claseBoton}
           style={estiloBoton}
           title={
@@ -244,7 +245,8 @@ export default function HerramientasPdf({ config, ficha, pdfBase64, onPdfCambiad
           }
         >
           <Undo2 className="w-3.5 h-3.5" />
-          Deshacer último cambio
+          <span className="etq-larga">Deshacer último cambio</span>
+          <span className="etq-corta">Deshacer</span>
         </button>
       )}
       <button
@@ -254,34 +256,40 @@ export default function HerramientasPdf({ config, ficha, pdfBase64, onPdfCambiad
           setCorreoAbierto(true);
         }}
         disabled={ocupado || !!motivoSinCorreo}
+        aria-label="Enviar al alumno"
         className={claseBoton}
         style={estiloBoton}
         title={motivoSinCorreo ?? "Envía al alumno un correo con la solicitud completa en PDF"}
       >
         <Mail className="w-3.5 h-3.5" />
-        Enviar al alumno
+        <span className="etq-larga">Enviar al alumno</span>
+        <span className="etq-corta">Enviar</span>
       </button>
       <button
         type="button"
         onClick={() => pdfBase64 && abrir({ tipo: "quitar", actual: pdfBase64 })}
         disabled={ocupado || !!motivoNoEditable || !pdfBase64}
+        aria-label="Quitar hojas"
         className={claseBoton}
         style={estiloBoton}
         title={motivoNoEditable ?? "Elige hojas del PDF para quitarlas; antes de guardar verás cómo queda"}
       >
         <FileMinus className="w-3.5 h-3.5" />
-        Quitar hojas
+        <span className="etq-larga">Quitar hojas</span>
+        <span className="etq-corta">Quitar</span>
       </button>
       <button
         type="button"
         onClick={() => void elegirDocumento()}
         disabled={ocupado || !!motivoNoEditable || !pdfBase64}
+        aria-label="Añadir documento"
         className={claseBoton}
         style={estiloBoton}
         title={motivoNoEditable ?? "Añade un PDF o una imagen (JPG, PNG) al final de la solicitud"}
       >
         {trabajando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FilePlus className="w-3.5 h-3.5" />}
-        Añadir documento
+        <span className="etq-larga">Añadir documento</span>
+        <span className="etq-corta">Añadir</span>
       </button>
 
       {pdfBase64 && (

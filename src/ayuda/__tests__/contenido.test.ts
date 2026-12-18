@@ -11,7 +11,7 @@ import { construirHtmlAyuda } from "../exportarHtml";
 
 describe("contenido del Centro de Ayuda", () => {
   it("hay artículos de Fase 1 (INI, PRO y HOR) y Fase 2 (SOL, LOC y FAQ)", () => {
-    expect(ARTICULOS.filter((a) => a.zona === "INI")).toHaveLength(13);
+    expect(ARTICULOS.filter((a) => a.zona === "INI")).toHaveLength(14);
     expect(ARTICULOS.filter((a) => a.zona === "PRO")).toHaveLength(13);
     expect(ARTICULOS.filter((a) => a.zona === "HOR").length).toBeGreaterThanOrEqual(6);
     expect(ARTICULOS.filter((a) => a.zona === "SOL")).toHaveLength(15);
