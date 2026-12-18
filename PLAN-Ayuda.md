@@ -130,6 +130,7 @@ Las insignias de efecto se indican cuando el artículo describe una acción.
 | LOC-17 | Marcar el 2.º pago y los filtros de forma de pago | P | 💻 |
 | LOC-18 | Vincular una matrícula real con su alumno fantasma («Sustituye a…») | P | 💻 |
 | LOC-19 | Borrar una matrícula de Local | P | 💻 ⛔ 🔒 |
+| LOC-20 | Pago de la tasa para becarios rechazados (beca no admitida, Modelo 046) | P | ✉️ |
 
 ### 3 · Informes (INF)
 

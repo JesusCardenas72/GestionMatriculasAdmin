@@ -6,8 +6,8 @@ tipo: procedimiento
 efectos: [correo, soloAdmin]
 donde: "Local › ficha › e-Mail's › Genérico"
 quiero: [correo generico, "escribir al alumno", "mandar un correo", "enviar un aviso", "adjuntar archivo", "enviar el pdf de la matricula", "mensaje libre", "e-mail's", "plantilla de correo", "color del correo", "icono del correo"]
-relacionados: [LOC-15, SOL-10, LOC-16]
-revisado: 1.44.0
+relacionados: [LOC-15, SOL-10, LOC-16, LOC-20]
+revisado: 1.47.0
 ---
 Para cualquier aviso que no encaja en los otros correos. Junto al botón ⋮ de la ficha está **e-Mail's**, con todos los correos al alumno.
 
@@ -17,12 +17,14 @@ Para cualquier aviso que no encaja en los otros correos. Junto al botón ⋮ de 
 | Situación de la matrícula (2) x2 | ~Tramitada o documentación pendiente x3 |
 | Horario (3) x2 | ~Su horario de clases x3 |
 | Certificado horario (3) x2 | ~Firmado por Secretaría x3 |
+| Pago tasas de becarios rechazados (4) x2 | ~Beca no admitida: tasa y Modelo 046 x3 |
 | #Envío a varios alumnos x5 |
-| Recordatorio 2.º plazo de la tasa (4) x2 | ~A todos los de pago fraccionado x3 |
+| Recordatorio 2.º plazo de la tasa (5) x2 | ~A todos los de pago fraccionado x3 |
 1. **Genérico**: texto libre y adjuntos. Es el que explica este artículo.
 2. **Situación de la matrícula**: vuelve a enviar el correo de tramitada o de documentación pendiente ([LOC-15](#LOC-15)).
 3. **Horario** y **Certificado horario**: el horario de clases y su certificado firmado ([LOC-15](#LOC-15)).
-4. **Recordatorio 2.º plazo de la tasa**: un correo a cada familia con pago fraccionado ([LOC-16](#LOC-16)).
+4. **Pago tasas de becarios rechazados**: a quien no le admitieron la beca, cuánto debe pagar y cómo hacerlo con el Modelo 046 ([LOC-20](#LOC-20)).
+5. **Recordatorio 2.º plazo de la tasa**: un correo a cada familia con pago fraccionado ([LOC-16](#LOC-16)).
 :::
 
 ## Cómo se hace

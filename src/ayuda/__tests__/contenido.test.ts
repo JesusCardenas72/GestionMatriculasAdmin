@@ -15,7 +15,7 @@ describe("contenido del Centro de Ayuda", () => {
     expect(ARTICULOS.filter((a) => a.zona === "PRO")).toHaveLength(13);
     expect(ARTICULOS.filter((a) => a.zona === "HOR").length).toBeGreaterThanOrEqual(6);
     expect(ARTICULOS.filter((a) => a.zona === "SOL")).toHaveLength(15);
-    expect(ARTICULOS.filter((a) => a.zona === "LOC")).toHaveLength(19);
+    expect(ARTICULOS.filter((a) => a.zona === "LOC")).toHaveLength(20);
     expect(ARTICULOS.filter((a) => a.zona === "FAQ").length).toBeGreaterThanOrEqual(8);
   });
 

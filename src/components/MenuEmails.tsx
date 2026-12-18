@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Award, BellRing, CalendarClock, ChevronDown, ClipboardCheck, Mail, PenLine } from "lucide-react";
+import { Award, BellRing, CalendarClock, ChevronDown, ClipboardCheck, Mail, PenLine, Receipt } from "lucide-react";
 
 export interface OpcionEmail {
   id: string;
@@ -23,6 +23,11 @@ interface Props {
   onGenerico: () => void;
   onHorario: () => void;
   onCertificadoHorario: () => void;
+  /**
+   * Pago de la tasa a quien solicitó beca y no se la admitieron. Sin ella (p. ej.
+   * en las filas de Horarios › Comunicar) la opción no aparece.
+   */
+  onBecaRechazada?: () => void;
   /** Envío masivo del recordatorio del 2.º plazo (pago fraccionado). */
   onRecordatorioFraccionado: () => void;
   /**
@@ -47,7 +52,7 @@ interface Props {
   motivos?: Partial<Record<IdOpcionEmail, string | null>>;
 }
 
-export type IdOpcionEmail = "generico" | "situacion" | "horario" | "certificado" | "fraccionado";
+export type IdOpcionEmail = "generico" | "situacion" | "horario" | "certificado" | "becaRechazada" | "fraccionado";
 
 const SOLO_LECTURA = "No disponible en modo Solo Lectura";
 
@@ -62,6 +67,7 @@ export default function MenuEmails({
   onGenerico,
   onHorario,
   onCertificadoHorario,
+  onBecaRechazada,
   onRecordatorioFraccionado,
   compacto = false,
   sinMatricula = null,
@@ -120,6 +126,20 @@ export default function MenuEmails({
       fondo: "var(--tc-violet-bg)",
       onClick: onCertificadoHorario,
     },
+    ...(onBecaRechazada
+      ? [
+          {
+            id: "becaRechazada",
+            etiqueta: "Pago tasas de becarios rechazados",
+            descripcion: "Beca no admitida: tasa y Modelo 046",
+            icono: Receipt,
+            tinta: "var(--tc-danger-ink)",
+            fondo: "var(--tc-danger-bg)",
+            onClick: onBecaRechazada,
+            noDisponible: readOnly ? SOLO_LECTURA : sinMatricula,
+          },
+        ]
+      : []),
   ];
   const opciones = base.map((o) => {
     const id = o.id as IdOpcionEmail;

@@ -32,6 +32,7 @@ import { construirCargaDesdeStore } from "../utils/horariosPersistencia";
 import type { HorarioAlumno } from "../horarios/types";
 import { CertificadoHorarioModal } from "../components/modals/CertificadoHorarioModal";
 import CorreoGenericoModal from "../components/modals/CorreoGenericoModal";
+import PagoBecaRechazadaModal from "../components/modals/PagoBecaRechazadaModal";
 import RecordatorioFraccionadoModal from "../components/modals/RecordatorioFraccionadoModal";
 import { ConflictoNubeModal } from "../components/modals/ConflictoNubeModal";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -722,6 +723,7 @@ export default function LocalScreen({ config }: Props) {
 
   const [showCorreoGenerico, setShowCorreoGenerico] = useState(false);
   const [showRecordatorioFraccionado, setShowRecordatorioFraccionado] = useState(false);
+  const [showBecaRechazada, setShowBecaRechazada] = useState(false);
 
   const [certificado, setCertificado] = useState<{
     alumno: HorarioAlumno;
@@ -1415,6 +1417,7 @@ export default function LocalScreen({ config }: Props) {
                 onBorrar={() => { if (!isSoloLectura) void handleBorrar(); }}
                 onEnviarCorreo={() => void handleEnviarCorreo()}
                 onCorreoGenerico={() => { if (!isSoloLectura) setShowCorreoGenerico(true); }}
+                onBecaRechazada={() => { if (!isSoloLectura) setShowBecaRechazada(true); }}
                 onRecordatorioFraccionado={() => { if (!isSoloLectura) setShowRecordatorioFraccionado(true); }}
                 segundoPago={(() => {
                   const situacion = situacionSegundoPago(selected, pagosFraccionados.pagos);
@@ -1460,6 +1463,16 @@ export default function LocalScreen({ config }: Props) {
           matricula={selected}
           onEnviado={() => setShowCorreoGenerico(false)}
           onCancel={() => setShowCorreoGenerico(false)}
+        />
+      )}
+      {showBecaRechazada && selected && !isSoloLectura && (
+        <PagoBecaRechazadaModal
+          key={selected.localId}
+          config={config}
+          curso={curso}
+          matricula={selected}
+          onEnviado={() => setShowBecaRechazada(false)}
+          onCancel={() => setShowBecaRechazada(false)}
         />
       )}
       {showRecordatorioFraccionado && !isSoloLectura && (

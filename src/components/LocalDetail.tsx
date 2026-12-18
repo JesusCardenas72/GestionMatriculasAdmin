@@ -148,6 +148,8 @@ interface Props {
   onEnviarCorreo: () => void;
   /** Correo libre al alumno (menú e-Mail's → Genérico). */
   onCorreoGenerico: () => void;
+  /** Pago de la tasa a quien solicitó beca y no se la admitieron. */
+  onBecaRechazada: () => void;
   /** Recordatorio masivo del 2.º plazo a los de pago fraccionado. */
   onRecordatorioFraccionado: () => void;
   /** 2.º pago de la tasa (solo con pago fraccionado); null si no tiene. */
@@ -214,6 +216,7 @@ export default function LocalDetail({
   onBorrar,
   onEnviarCorreo,
   onCorreoGenerico,
+  onBecaRechazada,
   onRecordatorioFraccionado,
   segundoPago,
   onMarcarSegundoPago,
@@ -912,6 +915,7 @@ export default function LocalDetail({
                 onSituacion={estado != null ? onEnviarCorreo : null}
                 onHorario={onEnviarHorario}
                 onCertificadoHorario={onCertificadoHorario}
+                onBecaRechazada={onBecaRechazada}
                 onRecordatorioFraccionado={onRecordatorioFraccionado}
               />
             )}

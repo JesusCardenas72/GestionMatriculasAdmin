@@ -107,6 +107,24 @@ export function calcularSegundoPago(m: {
   repetidor?: boolean;
   asignaturas?: { estado: number }[];
 }): SegundoPago | null {
+  const base = parteAcademicaBase(m);
+  if (!base) return null;
+  const { multiplicador } = resolverReduccion(m.reduccionTasas);
+  const parteAcademica = Math.round(base.acad * multiplicador * 100) / 100;
+  return { parteAcademica, segundoPago: Math.round((parteAcademica / 2) * 100) / 100 };
+}
+
+interface DatosTasa {
+  ensenanzaCurso: string;
+  repetidor?: boolean;
+  asignaturas?: { estado: number }[];
+}
+
+/**
+ * Parte académica sin reducción (curso, repetición, pendientes y
+ * convalidadas), con las reglas de la calculadora del formulario web.
+ */
+function parteAcademicaBase(m: DatosTasa): { acad: number; repite: boolean; nivel: number } | null {
   const match = (m.ensenanzaCurso ?? "").match(/^([A-Z]{2})(\d+)/);
   if (!match) return null;
   const nivel = parseInt(match[2], 10);
@@ -134,10 +152,66 @@ export function calcularSegundoPago(m: {
     acad = tasaCurso + costePendientes;
   }
   acad = Math.max(0, acad - convalidadas * precio);
+  return { acad, repite, nivel };
+}
 
-  const { multiplicador } = resolverReduccion(m.reduccionTasas);
-  const parteAcademica = Math.round(acad * multiplicador * 100) / 100;
-  return { parteAcademica, segundoPago: Math.round((parteAcademica / 2) * 100) / 100 };
+/** Descuento de la matrícula de honor (una asignatura), igual en EE y EP. */
+export const DESCUENTO_MATRICULA_HONOR = 58;
+const APERTURA_EXPEDIENTE = 25;
+
+export interface ReduccionesTasa {
+  /** Familia numerosa general: 50 % de toda la tasa. */
+  familiaNumerosaGeneral: boolean;
+  /** Matrícula de honor: −58 € de la parte académica. */
+  matriculaHonor: boolean;
+}
+
+export interface TasaCompleta {
+  /** Servicios generales (+20 % si repite). */
+  serviciosGenerales: number;
+  /** Apertura de expediente (solo el primer año), 0 si no corresponde. */
+  aperturaExpediente: number;
+  /** Parte académica antes de la matrícula de honor y de la reducción. */
+  parteAcademica: number;
+  /** Lo que se descuenta por matrícula de honor (0 si no tiene). */
+  descuentoHonor: number;
+  /** Lo que se descuenta por familia numerosa general (0 si no tiene). */
+  descuentoFamiliaNumerosa: number;
+  /** Importe a pagar. */
+  total: number;
+}
+
+const centimos = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Tasa completa de la matrícula (pago único), con la regla de la calculadora
+ * del formulario matriculacion-digital (`shared/src/calculadora.ts`): gastos
+ * administrativos (servicios generales y, el primer año, apertura de
+ * expediente, +20 % si repite) más la parte académica, menos 58 € por
+ * matrícula de honor; la familia numerosa general reduce todo a la mitad.
+ */
+export function calcularTasaCompleta(
+  m: DatosTasa,
+  reducciones: ReduccionesTasa,
+  primerAno: boolean,
+): TasaCompleta | null {
+  const base = parteAcademicaBase(m);
+  if (!base) return null;
+  const rep = base.repite ? 1.2 : 1;
+  const serviciosGenerales = centimos(SERVICIOS_GENERALES * rep);
+  const aperturaExpediente = primerAno ? centimos(APERTURA_EXPEDIENTE * rep) : 0;
+  const parteAcademica = centimos(base.acad);
+  const descuentoHonor = reducciones.matriculaHonor ? Math.min(DESCUENTO_MATRICULA_HONOR, parteAcademica) : 0;
+  const sinReduccion = serviciosGenerales + aperturaExpediente + parteAcademica - descuentoHonor;
+  const total = centimos(reducciones.familiaNumerosaGeneral ? sinReduccion * 0.5 : sinReduccion);
+  return {
+    serviciosGenerales,
+    aperturaExpediente,
+    parteAcademica,
+    descuentoHonor,
+    descuentoFamiliaNumerosa: centimos(sinReduccion - total),
+    total,
+  };
 }
 
 function ensenanzaClave(ensenanzaCurso: string): "profesional" | "elemental" {

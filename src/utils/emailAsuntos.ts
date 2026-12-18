@@ -56,3 +56,8 @@ export function asuntoGenerico(): string {
 export function asuntoRecordatorioSegundoPlazo(curso: string): string {
   return `Recordatorio: pago del 2.º plazo de la tasa de matrícula — Curso ${curso}`;
 }
+
+/** Pago de la tasa a quien solicitó beca y no se la han admitido. */
+export function asuntoPagoBecaRechazada(curso: string): string {
+  return `Beca no admitida: pago de la tasa de matrícula — Curso ${curso}`;
+}
