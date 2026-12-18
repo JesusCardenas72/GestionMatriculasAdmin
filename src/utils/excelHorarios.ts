@@ -5,6 +5,7 @@ import { ESTADO_ASIGNATURA } from '../api/types';
 import {
   ESTADO_ASIGNATURA_LABELS,
   ESTADO_TRAMITE_LABELS,
+  formatoEurosCelda,
   type CampoMeta,
 } from '../data/informesConfig';
 import {
@@ -80,6 +81,7 @@ function formatValor(fila: FilaInforme, campo: CampoMeta): string {
     const [y, m, d] = str.split('-');
     return d && m && y ? `${d}/${m}/${y}` : str;
   }
+  if (campo.formato === 'euros' && typeof val === 'number') return formatoEurosCelda(val);
   return String(val);
 }
 

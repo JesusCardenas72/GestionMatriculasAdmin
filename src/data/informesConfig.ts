@@ -9,6 +9,13 @@ export interface CampoMeta {
   tipo: 'texto' | 'booleano' | 'fecha' | 'numero' | 'estado' | 'estado_asignatura';
   /** El valor del filtro se elige de una lista derivada de los datos cargados */
   valorType?: 'select_data';
+  /** Número que se muestra como importe («116,00 €»). En el Excel sale como número. */
+  formato?: 'euros';
+}
+
+/** Valor de una celda de importe: «116,00 €». */
+export function formatoEurosCelda(n: number): string {
+  return n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 }
 
 export const CAMPOS_META: CampoMeta[] = [
@@ -161,12 +168,16 @@ export const CAMPOS_NOTAS_ANTERIOR: CampoMeta[] = [
 ];
 
 /**
- * 2.º pago de la tasa (pago fraccionado), marcado en la ficha de Local. Salen
- * en el grupo «Matrícula» de los dos modos de alumnado.
+ * Pago fraccionado: importes de los dos pagos (calculados) y el 2.º pago
+ * marcado en la ficha de Local. Salen en el grupo «Matrícula» de los dos modos
+ * de alumnado; vacíos en quien no tiene pago fraccionado con tasa.
  */
 export const CAMPOS_PAGO: CampoMeta[] = [
-  { key: 'pagado2Plazo', label: 'Pagado 2.º plazo', tipo: 'texto', valorType: 'select_data' },
-  { key: 'fecha2Plazo',  label: 'Fecha 2.º pago',   tipo: 'fecha' },
+  { key: 'importe1Pago',   label: 'Importe 1.er pago',  tipo: 'numero', formato: 'euros' },
+  { key: 'importe2Pago',   label: 'Importe 2.º pago',   tipo: 'numero', formato: 'euros' },
+  { key: 'situacion2Pago', label: 'Situación 2.º pago', tipo: 'texto' },
+  { key: 'pagado2Plazo',   label: 'Pagado 2.º plazo',   tipo: 'texto', valorType: 'select_data' },
+  { key: 'fecha2Plazo',    label: 'Fecha 2.º pago',     tipo: 'fecha' },
 ];
 
 /** Claves del modo profesorado (ficha + carga docente + horario complementario). */
@@ -316,6 +327,30 @@ export const INFORMES_PREDEFINIDOS: ConfigInforme[] = [
     orden: [
       { id: 'o1', campo: 'ensenanzaCurso', direccion: 'asc' },
       { id: 'o2', campo: 'apellidos',      direccion: 'asc' },
+    ],
+  },
+  {
+    id: 'pago-fraccionado',
+    nombre: 'Pago fraccionado',
+    descripcion: 'Alumnos con pago fraccionado: importe del 1.er y del 2.º pago y si el 2.º ya está pagado (con su fecha) o pendiente',
+    predefinido: true,
+    modo: 'alumno',
+    camposVisibles: [
+      'apellidos',
+      'nombre',
+      'ensenanzaCurso',
+      'especialidad',
+      'reduccionTasas',
+      'importe1Pago',
+      'importe2Pago',
+      'situacion2Pago',
+    ],
+    filtros: [
+      { id: 'f1', campo: 'situacion2Pago', operador: 'no_vacio', valor: '' },
+    ],
+    orden: [
+      { id: 'o1', campo: 'apellidos', direccion: 'asc' },
+      { id: 'o2', campo: 'nombre',    direccion: 'asc' },
     ],
   },
   {

@@ -6,8 +6,10 @@ import {
   enriquecerFilasConPago,
   fechaCorta,
   hoyIso,
+  importesFraccionado,
   pagoDe,
   situacionSegundoPago,
+  textoSituacionSegundoPago,
 } from "./pagosFraccionados";
 import { alumnosSegundoPlazo } from "./recordatorioFraccionado";
 
@@ -86,6 +88,37 @@ describe("2.º pago (pago fraccionado)", () => {
       ["Sí", "2026-12-03"],
       ["No", null],
       [null, null],
+    ]);
+  });
+
+  it("importes del 1.er y 2.º pago (calculadora del formulario web)", () => {
+    // EP1, primer año: 10 + 25 + 116 = 151 y 116.
+    expect(importesFraccionado({ ensenanzaCurso: "EP1", reduccionTasas: "ninguna" })).toEqual({ primerPago: 151, segundoPago: 116 });
+    // EP3: 10 + 174 = 184 y 174.
+    expect(importesFraccionado({ ensenanzaCurso: "EP3", reduccionTasas: null })).toEqual({ primerPago: 184, segundoPago: 174 });
+    // Familia numerosa general: todo a la mitad (EE3: 5 + 47 = 52 y 47).
+    expect(importesFraccionado({ ensenanzaCurso: "EE3", reduccionTasas: "fam_num_general" })).toEqual({ primerPago: 52, segundoPago: 47 });
+    expect(importesFraccionado({ ensenanzaCurso: "", reduccionTasas: null })).toBeNull();
+  });
+
+  it("situación del 2.º pago: pendiente o con su fecha", () => {
+    expect(textoSituacionSegundoPago(null)).toBe("2.º pago pendiente");
+    expect(textoSituacionSegundoPago({ fecha: "2026-12-09", marcadoEn: "2026-12-09T10:00:00Z" })).toBe("2.º pago 09/12/2026");
+  });
+
+  it("columnas de importe y situación en Informes", () => {
+    const local = m({ rowId: "r1", localId: "l1" });
+    type Fila = { rowId: string; _localId?: string; formaPago: string | null; ensenanzaCurso: string; reduccionTasas: string | null; importe1Pago?: number | null; importe2Pago?: number | null; situacion2Pago?: string | null };
+    const filas: Fila[] = [
+      { rowId: "l1", _localId: "l1", formaPago: "fraccionado", ensenanzaCurso: "EP1", reduccionTasas: "ninguna" },
+      { rowId: "r9", formaPago: "Pago Fraccionado", ensenanzaCurso: "EP3", reduccionTasas: null },
+      { rowId: "r3", formaPago: "unico", ensenanzaCurso: "EP1", reduccionTasas: null },
+    ];
+    const res = enriquecerFilasConPago(filas, [local], { r1: pago });
+    expect(res.map((f) => [f.importe1Pago, f.importe2Pago, f.situacion2Pago])).toEqual([
+      [151, 116, "2.º pago 03/12/2026"],
+      [184, 174, "2.º pago pendiente"],
+      [null, null, null],
     ]);
   });
 });

@@ -1,6 +1,6 @@
 import type { FilaInforme } from '../api/types';
 import type { CampoMeta } from '../data/informesConfig';
-import { ESTADO_ASIGNATURA_LABELS, ESTADO_TRAMITE_LABELS } from '../data/informesConfig';
+import { ESTADO_ASIGNATURA_LABELS, ESTADO_TRAMITE_LABELS, formatoEurosCelda } from '../data/informesConfig';
 import { LOGO_CPM_B64, LOGO_JCCM_B64 } from '../assets/pdf/logos';
 
 function esc(s: string | null | undefined): string {
@@ -29,6 +29,7 @@ function formatValor(s: FilaInforme, campo: CampoMeta): string {
   if (campo.tipo === 'fecha')    return formatFecha(String(val));
   if (campo.tipo === 'estado')   return ESTADO_TRAMITE_LABELS[val as number] ?? String(val);
   if (campo.tipo === 'estado_asignatura') return ESTADO_ASIGNATURA_LABELS[val as number] ?? String(val);
+  if (campo.formato === 'euros' && typeof val === 'number') return formatoEurosCelda(val);
   return String(val) || '—';
 }
 

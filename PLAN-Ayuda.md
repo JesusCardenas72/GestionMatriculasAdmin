@@ -146,7 +146,7 @@ Las insignias de efecto se indican cuando el artículo describe una acción.
 | INF-08 | Corregir una matrícula desde el informe (lápiz) | P | 💻 🔒 |
 | INF-09 | Columnas de horario y el informe «Clases por profesor» | P | |
 | INF-10 | Informes del profesorado y la carga docente | P | |
-| INF-11 | Columnas de pago: «Pagado 2.º plazo» y «Fecha 2.º pago» | R | |
+| INF-11 | Columnas de pago (importe 1.er y 2.º pago, situación, «Pagado 2.º plazo», «Fecha 2.º pago») y el informe «Pago fraccionado» | R | |
 | INF-12 | Certificados de becas: botón Becas → revisar a mano → Excel para combinar en Word | P | 💻 |
 | INF-13 | «El informe no coincide con el formato de horarios»: qué significa | S | |
 

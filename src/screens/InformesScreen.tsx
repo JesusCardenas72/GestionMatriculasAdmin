@@ -75,6 +75,7 @@ import {
   INFORMES_PREDEFINIDOS,
   camposDeModo,
   esCampoHorario,
+  formatoEurosCelda,
   getOperadores,
   type CampoMeta,
 } from '../data/informesConfig';
@@ -202,6 +203,7 @@ function formatCelda(s: FilaInforme, campo: CampoMeta): string {
   if (campo.tipo === 'fecha')    return formatFecha(String(val));
   if (campo.tipo === 'estado')   return ESTADO_TRAMITE_LABELS[val as number] ?? String(val);
   if (campo.tipo === 'estado_asignatura') return ESTADO_ASIGNATURA_LABELS[val as number] ?? String(val);
+  if (campo.formato === 'euros' && typeof val === 'number') return formatoEurosCelda(val);
   return String(val) || '—';
 }
 

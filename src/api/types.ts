@@ -244,7 +244,7 @@ export type CampoKeyTutoria = 'tutor' | 'unidad';
  * la ficha de Local y solo viven en este equipo (no vienen de Dataverse).
  * Vacíos en quien no tiene 2.º pago (pago único, beca, exento…).
  */
-export type CampoKeyPago = 'pagado2Plazo' | 'fecha2Plazo';
+export type CampoKeyPago = 'pagado2Plazo' | 'fecha2Plazo' | 'importe1Pago' | 'importe2Pago' | 'situacion2Pago';
 /**
  * Campos del modo «profesorado»: una fila por profesor/a. Los `prof_*` de ficha
  * salen del almacén de profesorado y los de carga docente (clases, alumnos,
@@ -333,6 +333,12 @@ export interface FilaInforme extends Solicitud, TramosComplementarioFila {
   pagado2Plazo?: string | null;
   /** Fecha del 2.º pago (YYYY-MM-DD) si está hecho. */
   fecha2Plazo?: string | null;
+  /** Importe del 1.er pago (gastos administrativos + mitad de la parte académica). */
+  importe1Pago?: number | null;
+  /** Importe del 2.º pago (la otra mitad de la parte académica). */
+  importe2Pago?: number | null;
+  /** «2.º pago pendiente» o «2.º pago 09/12/2026». */
+  situacion2Pago?: string | null;
   /** Combinado legible del primer tramo: "Día Entrada–Salida". */
   horario1?: string | null;
   /** Combinado legible del segundo tramo. */
